@@ -43,7 +43,7 @@ const norm=s=>(s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
 // ---------- navigation ----------
-function show(id){$$(".screen").forEach(s=>s.classList.remove("on"));$("#s-"+id).classList.add("on");$("#nav").style.display=(id==="ex"||id==="rw")?"none":"flex";$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===id||(id==="path"&&b.dataset.s==="path")));window.scrollTo(0,0)}
+function show(id){$$(".screen").forEach(s=>s.classList.remove("on"));$("#s-"+id).classList.add("on");$("#nav").style.display=(id==="ex"||id==="rw"||id==="inst")?"none":"flex";$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===id||(id==="path"&&b.dataset.s==="path")));window.scrollTo(0,0)}
 $$("#nav button").forEach(b=>b.onclick=()=>{if(b.dataset.s==="train")startTraining();else if(b.dataset.s==="prof"){renderProfile();show("prof")}else{renderPath();show("path")}});
 $$(".years button").forEach(b=>b.onclick=()=>{S.year=+b.dataset.y;save();renderPath()});
 
@@ -246,16 +246,45 @@ $("#ex-quit").onclick=()=>{const b=$("#ex-quit");if(b.dataset.arm){delete b.data
 const IKEY="studio_rev_install_off";let promptEv=null;
 const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-const pathOn=()=>$("#s-path").classList.contains("on");
-addEventListener("beforeinstallprompt",ev=>{ev.preventDefault();promptEv=ev;if(pathOn())renderPath()});
-addEventListener("appinstalled",()=>{promptEv=null;toast("Appli installée.");if(pathOn())renderPath()});
+const isAndroid=()=>/Android/.test(navigator.userAgent);
+const inApp=()=>/Instagram|FBAN|FBAV|Snapchat|TikTok|musical_ly|BytedanceWebview|Line\/|; wv\)/i.test(navigator.userAgent)||(isIOS()&&!/Safari\//.test(navigator.userAgent));
+const isOn=id=>$("#s-"+id).classList.contains("on");
+let installed=false;
+const instOff=()=>{try{return !!localStorage.getItem(IKEY)}catch(e){return false}};
+addEventListener("beforeinstallprompt",ev=>{ev.preventDefault();promptEv=ev;if(isOn("path"))renderPath()});
+addEventListener("appinstalled",()=>{promptEv=null;installed=true;if(isOn("inst"))renderInstall();else{toast("Appli installée.");if(isOn("path"))renderPath()}});
+const TEL=x=>`<svg viewBox="0 0 96 96" aria-hidden="true"><rect x="8" y="4" width="80" height="88" rx="12" fill="#fff" stroke="#19191B" stroke-width="2.5"/>${x}</svg>`;
+const TAP=(x,y,r=13)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#B43B2C" stroke-width="3"/>`;
+const LINES='<path d="M20 20h56M20 30h40" stroke="#E6D3CC" stroke-width="5" stroke-linecap="round"/>';
+const ROW=(y,on)=>`<rect x="16" y="${y}" width="64" height="16" rx="5" fill="${on?"#CFECE5":"#F3EBE3"}"/>`;
+const PLUS='<rect x="62" y="45" width="12" height="12" rx="3" fill="none" stroke="#124942" stroke-width="2"/><path d="M68 48v6M65 51h6" stroke="#124942" stroke-width="2" stroke-linecap="round"/><path d="M22 51h30" stroke="#124942" stroke-width="4" stroke-linecap="round"/>';
+const ICO='<rect x="22" y="34" width="28" height="28" rx="7" fill="#B43B2C"/><text x="34" y="55" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="20" fill="#FFFAF5">S</text><circle cx="44" cy="53" r="2.4" fill="#CFECE5"/>';
+const D={
+ share:TEL(LINES+'<path d="M8 66h80" stroke="#E6D3CC" stroke-width="2"/><path d="M42 74h-3v11h18V74h-3M48 80V69M44 72l4-4 4 4" fill="none" stroke="#124942" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'+TAP(48,77,14)),
+ row:TEL(ROW(20)+ROW(43,1)+ROW(66)+PLUS+'<rect x="13" y="40" width="70" height="22" rx="8" fill="none" stroke="#B43B2C" stroke-width="3"/>'),
+ add:TEL(ICO+'<path d="M58 44h16M58 53h10" stroke="#E6D3CC" stroke-width="4" stroke-linecap="round"/><rect x="50" y="12" width="28" height="13" rx="6.5" fill="#124942"/><path d="M57 18.500h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="46" y="8" width="36" height="21" rx="10" fill="none" stroke="#B43B2C" stroke-width="3"/>'),
+ dots:TEL('<path d="M8 30h80" stroke="#E6D3CC" stroke-width="2"/><rect x="16" y="13" width="42" height="9" rx="4.500" fill="#F3EBE3"/><g fill="#124942"><circle cx="73" cy="12" r="2"/><circle cx="73" cy="18" r="2"/><circle cx="73" cy="24" r="2"/></g><path d="M20 44h56M20 54h40" stroke="#E6D3CC" stroke-width="5" stroke-linecap="round"/>'+TAP(73,18,12)),
+ ok:TEL(ICO+'<path d="M58 44h16M58 53h10" stroke="#E6D3CC" stroke-width="4" stroke-linecap="round"/><rect x="50" y="70" width="28" height="13" rx="6.500" fill="#124942"/><path d="M57 76.500h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="46" y="66" width="36" height="21" rx="10" fill="none" stroke="#B43B2C" stroke-width="3"/>')};
+const STEP=(d,t,p)=>`<li>${D[d]}<div><b>${t}</b>${p?`<small>${p}</small>`:""}</div></li>`;
+const ANDROID=`<ol class="steps">${STEP("dots","Touche ⋮ en haut")}${STEP("row","Ajouter à l'écran d'accueil","Ou « Installer l'application ».")}${STEP("ok","Confirme")}</ol>`;
+function renderInstall(steps){
+  const box=$("#inst"),ios=isIOS();let h;
+  if(installed)h=`<h1>C'est installé.</h1><p>Ferme cette page. Ouvre l'icône.</p>`;
+  else if(inApp())h=`<h1>Ouvre ${ios?"Safari":"Chrome"}</h1><p>Ici, l'appli ne peut pas s'installer.</p><button class="btn" id="i-copy">Copier le lien</button><p class="mini">Puis colle-le dans ${ios?"Safari":"Chrome"}.</p>`;
+  else if(ios)h=`<h1>Installe l'appli</h1><p>3 touches. Une seule fois.</p><ol class="steps">${STEP("share","Touche Partager","Pas visible ? Touche d'abord •••.")}${STEP("row","Sur l'écran d'accueil","Fais défiler la liste.")}${STEP("add","Touche Ajouter")}</ol>`;
+  else h=`<h1>Installe l'appli</h1><p>Une icône. Même sans réseau.</p>${steps?ANDROID:`<button class="btn" id="i-go">Installer</button>`}`;
+  const begun=ios&&!installed&&Object.keys(S.lessons).length;
+  box.innerHTML=`<img class="i-ico" src="icones/icone-192.png" alt="">${h}${begun?`<div class="i-code"><b>Déjà commencé ?</b> ${progCode()?`Note ton code : <span>${progCode()}</span>`:`Prends d'abord ton code dans le Carnet.`}</div>`:""}<button class="btn ghost" id="i-skip">${installed?"Rester ici":"Plus tard"}</button>`;
+  $("#i-skip").onclick=()=>{try{localStorage.setItem(IKEY,"1")}catch(e){}renderPath();show("path")};
+  const g=$("#i-go");if(g)g.onclick=async()=>{const p=promptEv;if(!p){renderInstall(true);return}promptEv=null;p.prompt();let c;try{c=await p.userChoice}catch(e){}if(!installed&&!(c&&c.outcome==="accepted"))renderInstall(true)};
+  const c=$("#i-copy");if(c)c.onclick=async()=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);toast("Lien copié.")}catch(e){const m=box.querySelector(".mini");m.textContent=u;m.style.userSelect="all"}};
+}
+function wantInstall(){return !standalone()&&!instOff()&&(isIOS()||isAndroid())}
 function installCard(){
-  let off=false;try{off=!!localStorage.getItem(IKEY)}catch(e){}
-  if(off||standalone()||!(promptEv||isIOS()))return null;
+  if(standalone()||installed||!(promptEv||isIOS()||isAndroid()))return null;
   const c=document.createElement("div");c.className="today";
-  c.innerHTML=`<div class="tcard"><button class="close" aria-label="Fermer">×</button><div class="ov">Sur ton téléphone</div><h3>Installe l'appli</h3>${promptEv?`<p>Une icône, et ça marche sans réseau.</p><div class="acts"><button class="pill" data-a="inst">Installer</button></div>`:`<p>Touche <b>Partager</b>, puis <b>Sur l'écran d'accueil</b>.</p>`}</div>`;
-  c.querySelector(".close").onclick=()=>{try{localStorage.setItem(IKEY,"1")}catch(e){}c.remove()};
-  const b=c.querySelector('[data-a="inst"]');if(b)b.onclick=async()=>{const p=promptEv;promptEv=null;if(p){p.prompt();try{await p.userChoice}catch(e){}}renderPath()};
+  c.innerHTML=`<div class="tcard i-card"><img src="icones/icone-192.png" alt=""><b>L'appli sur ton écran</b><button class="pill">Installer</button></div>`;
+  c.querySelector(".pill").onclick=()=>{renderInstall();show("inst")};
   return c;
 }
 // ---------- reprise avec prénom + code ----------
@@ -339,7 +368,9 @@ let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if($("
   addEventListener("hashchange",()=>{if(/verif/.test(location.hash))renderVerif()});
   const m=location.hash.match(/u(\d+)/);
   if(m){const u=unit(+m[1]);if(u){S.year=u.year;save()}}
-  renderPath();show("path");
+  renderPath();
+  if(wantInstall()){renderInstall();show("inst");return}
+  show("path");
   if(m)setTimeout(()=>{const el=$("#u"+m[1]);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},150);
 })();
 })();

@@ -221,6 +221,20 @@ img{display:block}
 #pause img{width:56px;height:auto;flex:none}
 #pause .btn{width:auto;padding:8px 14px;font-size:14px;border-radius:10px}
 @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.inst{padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));text-align:center}
+.inst .i-ico{width:76px;height:76px;border-radius:18px;margin:0 auto 14px;box-shadow:0 4px 10px rgba(60,30,20,.2)}
+.inst h1{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:29px;line-height:1.1;margin:0 0 4px}
+.inst p{color:var(--gris);margin:0 0 18px}.inst .mini{margin-top:10px;font-size:14px}
+.steps{list-style:none;margin:0 0 18px;padding:0;text-align:left}
+.steps li{display:flex;align-items:center;gap:16px;padding:10px 0;border-top:1px solid var(--filet)}
+.steps li:first-child{border-top:0}
+.steps svg{width:92px;height:92px;flex:none}
+.steps b{display:block;font-size:17px}.steps small{display:block;font-size:14px;color:var(--gris);margin-top:2px}
+.i-code{background:var(--menthe);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px;text-align:left}
+.i-code span{font-weight:700;white-space:nowrap}
+.inst .btn+.btn{margin-top:12px}
+.i-card{display:flex;align-items:center;gap:12px;padding:10px 14px}
+.i-card img{width:38px;height:38px;border-radius:9px}.i-card b{flex:1;font-size:14.5px}
 </style>
 </head>
 <body>
@@ -232,6 +246,9 @@ img{display:block}
     <div class="sub"><div class="years"><button data-y="1" class="on">1re année</button><button data-y="2">2e année</button></div><span id="nunits"></span></div>
     <div class="path" id="path"></div>
   </section>
+
+  <!-- INSTALLATION -->
+  <section id="s-inst" class="screen"><div class="inst" id="inst"></div></section>
 
   <!-- EXERCICE -->
   <section id="s-ex" class="screen">
