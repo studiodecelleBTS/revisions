@@ -492,6 +492,18 @@ html,body{overscroll-behavior-y:none}#app{overflow:clip;-webkit-user-select:none
 .c-roul{fill:rgba(255,235,220,.3);animation:roul 2.4s linear infinite}@keyframes roul{from{transform:translateY(40px)}to{transform:translateY(112px)}}
 .c-courbe{fill:none;stroke:#FF5A3C;stroke-width:7;stroke-linecap:round;stroke-dasharray:1 2;stroke-dashoffset:1.1;animation:courbe 4s ease-in-out infinite}@keyframes courbe{0%{stroke-dashoffset:1.1;opacity:1}45%,75%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
 @media(prefers-reduced-motion:reduce){.sci svg,.bout,.vitre{display:none}}
+/* ===== finitions ===== */
+#chap .uban{--hc:400px;--py:.5;height:400px}#chap .uban::after{background:linear-gradient(180deg,rgba(10,26,24,.2) 0,rgba(10,26,24,0) 26%,rgba(10,38,34,.05) 42%,rgba(10,38,34,.82) 74%,rgba(10,38,34,.95))}#chap .uban h2{font-size:31px;text-wrap:balance}@media(max-height:700px){#chap .uban{--hc:310px;height:310px}#chap .uban h2{font-size:27px}}
+#s-train .hdr{background:var(--vert);-webkit-backdrop-filter:none;backdrop-filter:none}#s-train .brand{color:#FFFAF5}#s-train .brand i{color:#FFCB8A}
+.rv-top{display:flex;align-items:center;gap:18px;background:var(--vert);color:#FFFAF5;margin:-5px -16px 0;padding:8px 22px 28px;border-radius:0 0 30px 30px}.rv-top .ring{width:92px;height:92px}.rv-top .ring circle{stroke:rgba(255,255,255,.16);stroke-width:4}.rv-top .ring .v{stroke:#FFCB8A}.rv-top .ring text{font:700 11px "Fraunces",Georgia,serif;fill:#FFFAF5}.rv-top b{display:block;font:700 29px/1.1 "Fraunces",Georgia,serif}.rv-top small{display:block;font-size:16px;color:var(--menthe);margin-top:4px}
+.rv-c{position:relative;min-height:80px;padding-bottom:16px}.rv-c s{position:absolute;left:14px;right:14px;bottom:10px;height:4px;border-radius:2px;background:var(--sable);overflow:hidden}.rv-c s em{display:block;height:100%;border-radius:2px;background:var(--vert)}.rv-c.on s{background:rgba(255,255,255,.2)}.rv-c.on s em{background:#FFCB8A}
+.opts{gap:13px}.opts .opt{min-height:72px;font-size:17.5px;border-radius:20px}
+.feu .bar i{background:linear-gradient(90deg,#FFCB8A,#FFF1D6,#FFCB8A,var(--corail),#FFCB8A);background-size:220% 100%;animation:braise 1.6s linear infinite;box-shadow:0 0 14px rgba(255,203,138,.7)}.feu .bar{overflow:visible}@keyframes braise{to{background-position:-220% 0}}
+.xpfloat.combo{display:flex;align-items:center;gap:8px;top:auto;bottom:calc(196px + env(safe-area-inset-bottom));border:0;background:linear-gradient(120deg,var(--terra),var(--corail));color:#fff;font:700 24px "Fraunces",Georgia,serif;padding:12px 24px 12px 18px;box-shadow:0 14px 34px rgba(180,59,44,.42);white-space:nowrap;animation:combo 1.5s var(--ressort) forwards}.combo svg{width:26px;height:26px;fill:#FFCB8A}@keyframes combo{0%{transform:translateX(-50%) scale(.3) rotate(-8deg);opacity:0}22%,72%{transform:translateX(-50%) scale(1) rotate(-2deg);opacity:1}100%{transform:translate(-50%,-70px) scale(.9);opacity:0}}
+.bdg{display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:700;padding:6px 0;transition:transform .14s}.bdg:active{transform:scale(.94)}
+#app>.voile{position:fixed;z-index:20;inset:0;background:rgba(9,36,32,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:24px;animation:eo .22s}#app>.voile[hidden]{display:none}.gb{width:100%;max-width:340px;text-align:center;color:#FFFAF5;perspective:900px}.gbi svg{width:230px;height:230px;margin:0 auto;display:block;filter:drop-shadow(0 20px 30px rgba(0,0,0,.4))}.gbi{animation:piece .9s cubic-bezier(.2,.9,.25,1.1) both}@keyframes piece{from{transform:rotateY(-540deg) scale(.3);opacity:0}}.gbi.lock svg{filter:grayscale(1) opacity(.55)}
+.gb h2{font:700 27px/1.15 "Fraunces",Georgia,serif;margin:22px 0 4px;text-wrap:balance}.gb p{margin:0 0 16px;font-size:16px;color:var(--menthe)}.gbb{height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;margin:0 30px 6px}.gbb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--corail),#FFCB8A)}.gb .btn{margin-top:14px}.gbx{min-height:48px;padding:0 24px;margin-top:6px;color:#fff;font-weight:700}
+@media(max-height:700px){.gbi svg{width:170px;height:170px}}
 </style>
 </head>
 <body>
@@ -554,6 +566,7 @@ html,body{overscroll-behavior-y:none}#app{overflow:clip;-webkit-user-select:none
     <button data-s="train"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Réviser</button>
     <button data-s="prof"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Carnet</button>
   </nav>
+  <div class="voile" id="voile" hidden></div>
   <div class="toast" id="toast"></div>
 </div>
 <script src="data.js"></script>
