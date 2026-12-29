@@ -121,7 +121,7 @@ function dessineUnit(u,P){
         const obj=((u.id+i)%8)+1;
         const tok=l.mix?`<button class="chest ${st} ${st==="done"&&S.last===lid(u.id,i)?"open":""}" style="left:${x}%" ${st==="lock"?"disabled":""} aria-label="${l.t}"><img src="ill/${st==="done"?"coffre_ouvert":"coffre_ferme"}.png" alt=""></button>`:`<button class="md ${st}" style="left:${x}%" ${st==="lock"?"disabled":""} aria-label="${l.t}"><span class="disc ${["","b","s"][i%3]}"></span><img src="ill/obj${obj}.png" alt="">${st==="lock"?`<span class="lk"><svg viewBox="0 0 24 24">${LOCK}</svg></span>`:""}</button>`;
         row.innerHTML=tok+`
-          <div class="lbl ${side} ${st}">${l.t}<small>${(l.mix?"Coffre":"Leçon "+(i+1))+" · "+Math.min(LMAX,l.ex.length)+" exercices"+(st==="cur"&&anyDone?" + "+NRAP+" rappels":"")}</small></div>`;
+          <div class="lbl ${side} ${st}">${l.t}<small>${(l.mix?"Coffre":"Leçon "+(i+1))+" · "+Math.min(LMAX,l.ex.length)+" exercices"+(st==="cur"&&anyDone?" + rappels":"")}</small></div>`;
         if(st!=="lock"){row.querySelector(".md,.chest").onclick=()=>startLesson(u.id,i);row.querySelector(".lbl").onclick=()=>startLesson(u.id,i);row.querySelector(".lbl").style.cursor="pointer"}
         trail.appendChild(row);
       });
@@ -139,7 +139,9 @@ function dessineUnit(u,P){
 const NIV={qcm:1,tf:1,pick:1,spot:1,sort:2,pairs:2,order:2,type:3,voc:4},NIVN=["","Je reconnais","Je comprends","J'écris","Sans aide"];
 const parNiveau=a=>a.map((e,i)=>[e,i]).sort((x,y)=>NIV[x[0].k]-NIV[y[0].k]||x[1]-y[1]).map(x=>x[0]);
 // révisions : les ratées et les anciennes d'abord ; une notion sue revient sous une forme plus dure ; pas de question réussie depuis moins de 2 jours
-function poids(e){const r=S.ex[e.id]||{w:0,n:0,last:0};const age=(Date.now()-(r.last||0))/864e5;let p=1+r.w*3+Math.min(age,30)/10;if(r.n&&!r.w){p*=[0,.5,.8,1.6,2][NIV[e.k]];if(age<2)p*=.03}return p}
+function poids(e){const r=S.ex[e.id]||{w:0,n:0,last:0};const age=(Date.now()-(r.last||0))/864e5;let p=1+r.w*3+Math.min(age,30)/10;if(r.n&&!r.w){p*=[0,.5,.8,1.6,2][NIV[e.k]];}return p}
+// une question juste ne revient pas avant 7 jours ; une ratée ou une nouvelle est toujours disponible
+const REPOS=7,dispo=e=>{const r=S.ex[e.id];return !r||!r.n||r.w>0||Date.now()-(r.last||0)>REPOS*864e5};
 const mots=s=>(s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/(\d)[,.](\d)/g,"$1_$2").replace(/=/g," egal ").replace(/[÷\/]/g," divise ").replace(/[×*]/g," x ").replace(/(^|[^a-z])x(?=\d)/g,"$1x ").replace(/(\d)(?=[a-z])/g,"$1 ").replace(/[^a-z0-9_]+/g," ").replace(/_/g,".").trim().split(" ").filter(Boolean);
 function lev(a,b){let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]}
 const inverse=(a,b)=>{for(let i=0;i<b.length-1;i++)if(a===b.slice(0,i)+b[i+1]+b[i]+b.slice(i+2))return true;return false};
@@ -172,7 +174,7 @@ function startLesson(uid,li){
   // rappel : 4 questions déjà vues (autres leçons faites), en priorité les ratées, comme le 5+5 du quiz d'ouverture
   const pool=[];UNITS.filter(x=>x.open).forEach(x=>x.lessons.forEach((ll,j)=>{if(S.lessons[lid(x.id,j)]&&!(x.id===uid&&j===li))ll.ex.forEach((e,k)=>pool.push({...e,id:`${x.id}-${j}-${k}`,rappel:true,u:x.id}))}));
   const w=poids;
-  const rap=[];let cand=pool.slice();while(rap.length<NRAP&&cand.length){const tot=cand.reduce((s,e)=>s+w(e),0);let r=Math.random()*tot,k=0;for(;k<cand.length;k++){r-=w(cand[k]);if(r<=0)break}k=Math.min(k,cand.length-1);rap.push(cand[k]);cand.splice(k,1)}
+  const rap=[];let cand=pool.filter(dispo);while(rap.length<NRAP&&cand.length){const tot=cand.reduce((s,e)=>s+w(e),0);let r=Math.random()*tot,k=0;for(;k<cand.length;k++){r-=w(cand[k]);if(r<=0)break}k=Math.min(k,cand.length-1);rap.push(cand[k]);cand.splice(k,1)}
   const vi=fresh.filter(e=>e.k==="spot"||e.k==="pick"),te=fresh.filter(e=>!vi.includes(e));vi.forEach((e,k)=>te.splice(Math.min(te.length,1+k*3),0,e));
   const queue=parNiveau(rap).concat(parNiveau(te));
   L={uid,li,title:u.title,queue,idx:0,total:queue.length,ok1:0,seen:{},again:{},mode:"lesson"};
@@ -184,7 +186,8 @@ function startTraining(onlyUnit,onlyLi){
   if(pool.length<6){toast("Termine d'abord une leçon pour t'entraîner.");return}
   // pondération : erreurs récentes et anciens d'abord
   const w=poids;
-  const picked=[];let cand=pool.slice();
+  const picked=[];let cand=pool.filter(dispo);
+  if(!cand.length){toast("Tout est juste. Reviens dans quelques jours.");return}
   while(picked.length<10&&cand.length){const tot=cand.reduce((s,e)=>s+w(e),0);let r=Math.random()*tot,k=0;for(;k<cand.length;k++){r-=w(cand[k]);if(r<=0)break}picked.push(cand[Math.min(k,cand.length-1)]);cand.splice(Math.min(k,cand.length-1),1)}
   L={uid:onlyUnit||0,li:-1,title:onlyUnit?unit(onlyUnit).title:"Entraînement",queue:parNiveau(picked),idx:0,total:picked.length,ok1:0,seen:{},again:{},mode:"train"};
   show("ex");renderEx();
@@ -194,31 +197,33 @@ const RV={u:null,n:10};
 function renderReviser(){
   const us=UNITS.filter(u=>u.open&&u.lessons.length),due=Object.values(S.ex).filter(x=>x.w>0).length;
   if(!RV.u){const b=us.filter(u=>u.lessons.some((l,i)=>S.lessons[lid(u.id,i)]));RV.u=new Set((b.length?b:us.filter(u=>u.year===S.year).slice(0,1)).map(u=>u.id))}
-  const all=us.every(u=>RV.u.has(u.id));
+  const all=us.every(u=>RV.u.has(u.id)),nb=reste([...RV.u]);
   $("#reviser").innerHTML=`${due?`<div class="next"><div class="ov">À consolider</div><h3>${due} erreur${due>1?"s":""} à revoir</h3><button class="btn noir" id="rv-err">Revoir mes erreurs</button></div>`:""}
   <h2 class="qh">Avant l'examen</h2><p class="rv-p">Choisis tes chapitres.</p>
   ${[1,2].map(y=>`<div class="rv-y">${y===1?"1re":"2e"} année</div><div class="rv-g">${us.filter(u=>u.year===y).map(u=>`<button class="rv-c ${RV.u.has(u.id)?"on":""}" data-u="${u.id}" aria-pressed="${RV.u.has(u.id)}" aria-label="Chapitre ${u.id}, ${COURT[u.id]}"><i>${u.id}</i>${COURT[u.id]}</button>`).join("")}</div>`).join("")}
   <button class="lien" id="rv-all">${all?"Tout enlever":"Tout choisir"}</button>
   <div class="rv-n" role="group" aria-label="Nombre de questions">${[10,20].map(n=>`<button class="${RV.n===n?"on":""}" data-n="${n}" aria-pressed="${RV.n===n}">${n} questions</button>`).join("")}</div>
-  <button class="btn" id="rv-go" ${RV.u.size?"":"disabled"}>C'est parti</button>`;
+  ${RV.u.size&&!nb?`<p class="rv-ok">Tout est juste. Bravo !</p><button class="btn vert" id="rv-re">Tout refaire</button>`:`<p class="rv-r">${RV.u.size?`${nb} question${nb>1?"s":""} à faire ou à revoir`:""}</p><button class="btn" id="rv-go" ${RV.u.size?"":"disabled"}>C'est parti</button>`}`;
   const re=()=>{const y=scrollY;renderReviser();scrollTo(0,y)};
   $$("#reviser .rv-c").forEach(b=>b.onclick=()=>{const i=+b.dataset.u;RV.u.has(i)?RV.u.delete(i):RV.u.add(i);re()});
   $$("#reviser .rv-n button").forEach(b=>b.onclick=()=>{RV.n=+b.dataset.n;re()});
   $("#rv-all").onclick=()=>{RV.u=new Set(all?[]:us.map(u=>u.id));re()};
-  $("#rv-go").onclick=()=>startExam([...RV.u],RV.n);
+  if($("#rv-go"))$("#rv-go").onclick=()=>startExam([...RV.u],RV.n);if($("#rv-re"))$("#rv-re").onclick=()=>startExam([...RV.u],RV.n,true);
   if(due)$("#rv-err").onclick=startErreurs;
 }
 function lancer(queue,title,mode){L={uid:0,li:-1,title,queue:parNiveau(queue),idx:0,total:queue.length,ok1:0,seen:{},again:{},mode:"train",exam:mode==="exam",per:{}};show("ex");renderEx()}
 const tous=u=>u.lessons.flatMap((l,i)=>l.ex.map((e,j)=>({...e,id:`${u.id}-${i}-${j}`,u:u.id})));
 function startErreurs(){const p=UNITS.filter(u=>u.open).flatMap(tous).filter(e=>(S.ex[e.id]||{}).w>0).sort((a,b)=>S.ex[b.id].w-S.ex[a.id].w).slice(0,10);if(!p.length){toast("Aucune erreur à revoir.");return}lancer(p,"Mes erreurs","err")}
-// examen : chapitres à parts égales ; la moitié des questions demande d'écrire ou de retrouver sans aide
-function startExam(ids,n){
-  const out=[],vus=new Set(),part=[1,4,2,3,1,3,2,4,1,3],pools=shuffle(ids).map(i=>tous(unit(i)));
-  for(let k=0;out.length<n&&k<n*4;k++){const p=pools[k%pools.length],want=part[(out.length+Math.floor(out.length/10))%10];
-    let c=p.filter(e=>!vus.has(e.id)&&NIV[e.k]===want);if(!c.length)c=p.filter(e=>!vus.has(e.id));if(!c.length)continue;
-    let t=c.reduce((s,e)=>s+poids(e),0),x=Math.random()*t,e=c[c.length-1];for(const y of c){x-=poids(y);if(x<=0){e=y;break}}
-    vus.add(e.id);out.push(e)}
-  lancer(out,"Avant l'examen","exam");
+// examen : d'abord les erreurs (la moitié au plus), puis des nouvelles, chapitres à parts égales et niveaux mélangés
+const reste=ids=>ids.flatMap(i=>tous(unit(i))).filter(dispo).length;
+function startExam(ids,n,refaire){
+  const out=[],vus=new Set(),part=[1,4,2,3,1,3,2,4,1,3],ok=e=>refaire||dispo(e),rate=e=>(S.ex[e.id]||{}).w>0;
+  const pools=shuffle(ids).map(i=>shuffle(tous(unit(i)).filter(ok))),prend=e=>{vus.add(e.id);out.push(e)};
+  shuffle(pools.flat().filter(rate)).sort((a,b)=>S.ex[b.id].w-S.ex[a.id].w).slice(0,n/2).forEach(prend);
+  const tour=f=>{for(let k=0,vide=0;out.length<n&&vide<pools.length;k++){const want=part[(out.length+Math.floor(out.length/10))%10],c=pools[k%pools.length].filter(e=>!vus.has(e.id)&&f(e));
+    if(!c.length){vide++;continue}vide=0;prend(c.find(e=>NIV[e.k]===want)||c[0])}};
+  tour(e=>!rate(e));tour(()=>true);
+  if(out.length)lancer(out,"Avant l'examen","exam");
 }
 function renderEx(){
   const e=L.queue[L.idx];
