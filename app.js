@@ -139,7 +139,8 @@ function poids(e){const r=S.ex[e.id]||{w:0,n:0,last:0};const age=(Date.now()-(r.
 const mots=s=>(s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/(\d)[,.](\d)/g,"$1_$2").replace(/=/g," egal ").replace(/[÷\/]/g," divise ").replace(/[×*]/g," x ").replace(/(^|[^a-z])x(?=\d)/g,"$1x ").replace(/(\d)(?=[a-z])/g,"$1 ").replace(/[^a-z0-9_]+/g," ").replace(/_/g,".").trim().split(" ").filter(Boolean);
 function lev(a,b){let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]}
 const inverse=(a,b)=>{for(let i=0;i<b.length-1;i++)if(a===b.slice(0,i)+b[i+1]+b[i]+b.slice(i+2))return true;return false};
-const proche=(a,b)=>a===b||(!/\d/.test(b)&&a.length>3&&b.length>4&&(lev(a,b)<=(b.length>8?2:1)||inverse(a,b)));
+const racine=w=>w.length>4?w.replace(/[es]+$/,""):w;
+const proche=(a,b)=>a===b||(racine(a).length>3&&racine(a)===racine(b))||(!/\d/.test(b)&&a.length>3&&b.length>4&&(lev(a,b)<=(b.length>8?2:1)||inverse(a,b)));
 function trouve(T,term,from){let best=-1;term.forEach(x=>{const W=mots(x);for(let i=from;i+W.length<=T.length;i++)if(W.every((w,k)=>proche(T[i+k],w))){if(best<0||i<best)best=i;break}});return best}
 function corrigeVoc(e,txt){const T=mots(txt);let from=0;const ok=e.m.map(t=>{const i=trouve(T,t,from);if(i<0)return false;if(e.ord)from=i+1;return true});const need=e.n||e.m.length;const oui=e.m.filter((t,i)=>ok[i]).map(t=>t[0]);return {need,oui,non:e.m.filter((t,i)=>!ok[i]).map(t=>t[0]),ok:oui.length>=need}}
 
