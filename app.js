@@ -92,7 +92,7 @@ function dessineUnit(u,P){
   const anyDone=Object.keys(S.lessons).length>0;
     const open=u.open&&u.lessons.length;
     const done=u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length;
-    const el=document.createElement("div");el.className="unit";el.id="u"+u.id;
+    const el=document.createElement("div");el.className="unit";el.id="chap-"+u.id;
     const dn=unitDone(u);
     el.innerHTML=`<div class="uban ${open?"":"lock"}"><img src="ill/ch${u.id}.jpg" alt=""><span class="tape"></span>${dn?`<div class="seal">${stampSVG("CHAPITRE VALIDÉ · LE STUDIO · ",unitGolden(u)?"#FFFAF5":"#D8CCC2")}</div>`:""}<div class="tx"><div class="ov">Chapitre ${String(u.id).padStart(2,"0")}${open?` · ${u.lessons.length} étapes`:" · bientôt en classe"}</div><h2>${u.title}</h2>${open?`<div class="line"><i class="grow" style="--w:${100*done/u.lessons.length}%"></i></div><div class="meta"><span>${u.sub||""}</span><span>${done}/${u.lessons.length}</span></div>`:""}</div></div>`;
     const vis=open;
