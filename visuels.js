@@ -51,6 +51,8 @@ const tPrix=svg(220,190,re(12,12,196,166,W,4)+["Pain|0,40 €","Steak|1,60 €",
 const brief=svg(300,250,re(14,10,272,230,W,8)+tx(30,40,17,"Brief client",R,"start")+[["Client","Burger Braise"],["Objectif","300 menus en février"],["Cible","Jeunes actifs"],["Budget","À voir plus tard…"]].map((l,i)=>re(26,56+i*44,248,36,"#FAF4EE",5)+tx(36,78+i*44,12,l[0],G,"start",T)+tx(112,78+i*44,12,l[1],K,"start",T)).join(""),"#F3EBE3");
 const xls=tab([["Poste","Qté","Prix","Coût"],["Flyers","500","0,12","=B2*C2"],["Affiches","20","4,50","=B3*C3"],["Badges","80","0,90","72"],["Tables","6","15","=B5*C5"]]);
 const bud=tab([["Poste","Prévu","Réalisé"],["Salle","950 €","940 €"],["Traiteur","1 200 €","1 180 €"],["Impression","400 €","520 €"],["Sono","300 €","300 €"]],320,32,[140,90,90]);
+// vrais supports fournis par L. Decelle : zones en % de l'image
+const sup=(n,alt)=>`<img src="ill/sup_${n}.jpg" alt="${alt}">`,zp=(W,H,l)=>l.map(([t,x,y,w,h,ok])=>({l:t,x:x*W/100,y:y*H/100,w:w*W/100,h:h*H/100,ok:!!ok}));
 const z=(l,x,y,w,h,ok)=>({l,x,y,w,h,ok:!!ok});
 const lig=(n,y,h,a,w=320)=>Array.from({length:n},(_,i)=>z(a[i][0],0,y+i*h,w,h,a[i][1]));
 
@@ -64,7 +66,7 @@ const V_={
 "3-2":[{k:"spot",q:"Touche la faute de charte.",svg:fEtire,s:[240,320],z:[z("Slogan",26,20,188,36),z("Burger",50,62,140,130),z("Offre",40,200,160,28),z("Logo étiré",16,250,192,52,1)],w:"Le logo est étiré. On ne le déforme jamais."},
  {k:"pick",q:"Quel flyer respecte la charte ?",v:[flyer(R,G),flyer(V,"#2F6FD0")],a:0,w:"Le violet et le bleu ne sont pas dans la charte."}],
 "3-3":[{k:"pick",q:"On agrandit le logo. Lequel est vectoriel ?",v:[vec,pix],a:0,w:"Des tracés, donc net à toutes les tailles."}],
-"4-0":[{k:"spot",q:"Touche le point d'entrée.",svg:aBurger,s:[240,320],z:[z("Accroche",0,0,240,44),z("Burger",14,62,212,204,1),z("Détails",18,270,100,36),z("Logo",146,268,90,40)],w:"Le plus gros, le plus contrasté : on le voit en premier."},
+"4-0":[{k:"spot",q:"Touche le point d'entrée.",svg:sup("concert","Affiche du concert Écho de nuit"),s:[1086,1448],z:zp(1086,1448,[["Le titre",3,1,94,47,1],["La photo",0,49,100,35],["Les informations",3,85,50,13],["L'emblème",80,89,18,10]]),w:"Le titre : le plus gros, le plus contrasté."},
  {k:"pick",q:"Quelle affiche a un seul point d'entrée ?",v:[aUn,aDeux],a:0,w:"À côté, tout crie en même temps : l'œil hésite."}],
 "4-1":[{k:"spot",q:"Lecture en Z : où va l'appel à l'action ?",svg:aZ,s:[240,320],z:[z("À gauche",8,84,60,28),z("En bas à gauche",26,278,66,28),z("En bas à droite",150,278,66,28,1)],w:"L'œil finit en bas à droite."}],
 "4-2":[{k:"spot",q:"Touche l'élément mal aligné.",svg:aDecale,s:[240,320],z:[z("Accroche",20,30,190,34),z("Image",28,78,184,116),z("Offre",52,208,150,26,1),z("Bouton",28,278,104,24)],w:"Tout part du même bord, sauf l'offre."},
@@ -72,8 +74,9 @@ const V_={
 "4-3":[{k:"pick",q:"Quel titre se lit à 3 mètres ?",v:[tGros,tFin],a:0,w:"Grand, court, contrasté."}],
 "4-4":[{k:"pick",q:"Quel cadrage donne faim ?",v:[cGros,cLoin],a:0,w:"Gros plan : on ne voit que le produit."},
  {k:"spot",q:"Où poser le texte ?",svg:photo,s:[320,220],z:[z("Zone calme",10,24,136,172,1),z("Sur le burger",152,40,142,132),z("Sur la salade",166,178,142,38)],w:"Une zone calme : le texte reste lisible."}],
-"4-5":[{k:"spot",q:"Touche l'appel à l'action.",svg:aCTA,s:[240,320],z:[z("Accroche",28,20,184,36),z("Burger",48,66,144,136),z("Preuve",22,212,196,22),z("Appel à l'action",22,242,196,34,1),z("Mention",22,290,196,22)],w:"Un verbe d'action et un rendez-vous."}],
+"4-5":[{k:"spot",q:"Touche l'appel à l'action.",svg:sup("cafe","Affiche Pause café du Café Moka"),s:[1122,1402],z:zp(1122,1402,[["L'accroche",8,3,86,14],["Le produit",31,18,37,38],["La date",12,61.5,76,13.5],["L'appel à l'action",17,76,66,10,1],["La marque",35,87,30,11]]),w:"« Réserve ta place » : un verbe, un bouton visible."}],
 "4-7":[{k:"spot",q:"Touche le fond perdu.",svg:fond,s:[320,240],z:[z("Fond perdu",20,16,280,208,1),z("Entre la coupe et le contenu",38,34,244,172),z("Zone de contenu",66,62,188,116)],w:"3 mm autour, coupés au massicot."}],
+"4-8":[{k:"spot",q:"Que voit-on en premier ?",svg:sup("parfum","Publicité du parfum Atelier Sillage"),s:[1086,1448],z:zp(1086,1448,[["L'accroche",7,4,86,8],["Le flacon",20,15,58,66,1],["Le descriptif",28,86.5,42,7],["La marque",76,90.5,23,7.5]]),w:"Le flacon : grand, au centre, dans la lumière."}],
 "9-2":[{k:"spot",q:"Touche la cellule à corriger.",svg:xls,s:[320,150],z:[z("D2",252,30,68,30),z("D3",252,60,68,30),z("D4",252,90,68,30,1),z("D5",252,120,68,30)],w:"72 est tapé à la main. Il faut =B4*C4."}],
 "9-5":[{k:"spot",q:"Touche le poste en dépassement.",svg:bud,s:[320,160],z:lig(4,32,32,[["Salle"],["Traiteur"],["Impression",1],["Sono"]]),w:"520 € dépensés pour 400 € prévus."}]
 };

@@ -192,7 +192,7 @@ function renderEx(){
   if(e.k==="qcm"||e.k==="tf"){
     const choices=e.k==="tf"?["Vrai","Faux"]:e.c;
     const order=e.k==="tf"?[0,1]:shuffle(choices.map((c,i)=>i));
-    B.innerHTML=ov+`<div class="ex-q">${e.k==="tf"?e.s:e.q}</div><div class="ex-h">${e.k==="tf"?"Vrai ou faux ?":"Choisis la bonne réponse."}</div><div class="opts">${order.map((ci,n)=>`<button class="opt" data-i="${ci}"><span class="k">${"ABCD"[n]}</span><span>${choices[ci]}</span></button>`).join("")}</div><div class="fb" id="fb"></div>`;
+    B.innerHTML=ov+`<div class="ex-q">${e.k==="tf"?e.s:e.q}</div>${e.img?`<img class="sup" src="ill/${e.img[0]}.jpg" alt="${e.img[1]}">`:""}<div class="ex-h">${e.k==="tf"?"Vrai ou faux ?":"Choisis la bonne réponse."}</div><div class="opts">${order.map((ci,n)=>`<button class="opt" data-i="${ci}"><span class="k">${"ABCD"[n]}</span><span>${choices[ci]}</span></button>`).join("")}</div><div class="fb" id="fb"></div>`;
     $$("#ex-body .opt").forEach(o=>o.onclick=()=>{$$("#ex-body .opt").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");L.state.pick=+o.dataset.i;btn.disabled=false});
   } else if(e.k==="pick"){
     const order=shuffle(e.v.map((x,i)=>i));
@@ -200,7 +200,7 @@ function renderEx(){
     $$("#ex-body .opt").forEach(o=>o.onclick=()=>{$$("#ex-body .opt").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");L.state.pick=+o.dataset.i;btn.disabled=false});
   } else if(e.k==="spot"){
     const [w,h]=e.s;
-    B.innerHTML=ov+`<div class="ex-q">${e.q}</div><div class="spot" style="aspect-ratio:${w}/${h};max-width:${w>=h?390:Math.round(400*w/h)}px">${e.svg}${e.z.map((p,i)=>`<button class="zone" data-i="${i}" aria-label="${p.l}" style="left:${100*p.x/w}%;top:${100*p.y/h}%;width:${100*p.w/w}%;height:${100*p.h/h}%"></button>`).join("")}</div><div class="fb" id="fb"></div>`;
+    B.innerHTML=ov+`<div class="ex-q">${e.q}</div><div class="spot" style="aspect-ratio:${w}/${h};max-width:${w>=h?390:Math.round((w>600?450:400)*w/h)}px">${e.svg}${e.z.map((p,i)=>`<button class="zone" data-i="${i}" aria-label="${p.l}" style="left:${100*p.x/w}%;top:${100*p.y/h}%;width:${100*p.w/w}%;height:${100*p.h/h}%"></button>`).join("")}</div><div class="fb" id="fb"></div>`;
     $$("#ex-body .zone").forEach(o=>o.onclick=()=>{$$("#ex-body .zone").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");L.state.pick=+o.dataset.i;btn.disabled=false});
   } else if(e.k==="type"){
     B.innerHTML=ov+`<div class="ex-q">${e.q}</div><div class="ex-h">Écris la réponse.</div><input class="inp" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse"><div class="fb" id="fb"></div>`;

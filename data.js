@@ -153,7 +153,7 @@ window.UNITS = [
   {k:"sort", t:"Quel principe est en jeu ?", cats:["Contraste","Proximité","Alignement","Espaces blancs"], items:[["Gros titre, petit texte",0],["Le prix collé à son plat",1],["Tout sur les mêmes bords",2],["Des marges autour du titre",3],["Les horaires loin de l'adresse : raté",1],["Un bloc décalé de 3 mm : raté",2]], w:"Contraste, proximité, alignement, blanc."},
   {k:"tf", s:"Remplir tout l'espace de l'affiche la rend plus efficace.", a:false, w:"Les espaces blancs font respirer et guident l'œil."},
   {k:"type", q:"Faire ressortir un élément par la taille ou la couleur : principe de…", a:"contraste", alt:["contraste"], w:"Contraste."},
-  {k:"qcm", q:"L'affiche 1 du test des 3 secondes échouait parce qu'elle cumulait…", c:["trop de couleurs de charte","l'absence des 4 principes","un logo trop grand"], a:1, w:"Pas de contraste, de proximité, d'alignement ni de blanc."},
+  {k:"qcm", img:["sup_expo","Affiche de l'exposition Regards sur la ville"], q:"Titre, photo, infos : quel principe les relie ?", c:["l'alignement à gauche","le centrage","le désordre voulu"], a:0, w:"Tout part du même bord gauche."},
   {k:"tf", s:"L'alignement se voit surtout quand il manque.", a:true, w:"Un élément décalé saute aux yeux."}
  ]},
  { t:"Typo et couleur", ex:[
