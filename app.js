@@ -51,7 +51,7 @@ const ONGLET={path:0,train:1,prof:2},calme=()=>matchMedia("(prefers-reduced-moti
 // copie de l'écran quitté : il sort pendant que le nouveau entre
 function fantome(old,mvt){const y=scrollY,w=document.createElement("div");w.className="fantome "+mvt;w.setAttribute("aria-hidden","true");w.inert=true;
   const c=old.cloneNode(true);c.classList.remove("entre");c.style.marginTop=-y+"px";const h=c.querySelector(".hdr");if(h&&getComputedStyle(old.querySelector(".hdr")).position==="sticky"){h.style.position="relative";h.style.top=y+"px"}
-  const b=old.querySelector(".ex-body");w.appendChild(c);$("#app").appendChild(w);if(b)c.querySelector(".ex-body").scrollTop=b.scrollTop;setTimeout(()=>w.remove(),380)}
+  const b=old.querySelector(".ex-body");const A=[...old.querySelectorAll(".sc *")].map(x=>x.getAnimations?x.getAnimations()[0]?.currentTime:null);w.appendChild(c);$("#app").appendChild(w);try{c.querySelectorAll(".sc *").forEach((x,i)=>{if(A[i]!=null)x.getAnimations()[0].currentTime=A[i]})}catch(e){}if(b)c.querySelector(".ex-body").scrollTop=b.scrollTop;setTimeout(()=>w.remove(),380)}
 function show(id){const n=$("#s-"+id),old=ICI&&ICI!==id?$("#s-"+ICI):null,a=RANG[ICI]||0,b=RANG[id]||0;
   $$(".fantome").forEach(x=>x.remove());
   const mvt=id==="rw"?"zoom":ICI==="rw"||ICI==="ex"?"descend":id==="ex"?"monte":id==="train"||id==="prof"?"onglet":b>a?"pousse":b<a?"tire":"onglet";
@@ -66,7 +66,7 @@ const TEINTE={"1":"#d88b58","2":"#95684b","3":"#ca8c6d","4":"#f9f8f7","5":"#e39d
 function compte(el,to,pre=""){el.textContent=pre+to;if(calme()||to<2)return;const t0=performance.now(),d=550;(function f(t){const p=Math.min(1,Math.max(0,(t-t0)/d));el.textContent=pre+Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
 // la couverture bouge moins vite que la page
 const colle=()=>$("#s-path").classList.toggle("colle",scrollY>($("#cov").offsetHeight||400)-150);
-let par=0;addEventListener("scroll",()=>{if(isOn("path")){colle();if(!calme()&&scrollY<520){const c=$("#cov .hero"),t=$("#cov .ht");if(c){c.style.transform=`translateY(${Math.max(0,scrollY)*.35}px)`;t.style.opacity=Math.max(0,1-scrollY/300)}}}if(par||!isOn("chap")||calme())return;par=requestAnimationFrame(()=>{par=0;const im=$("#chap .uban img"),tx=$("#chap .uban .tx"),y=scrollY;if(im&&y<320){im.style.transform=`translateY(${Math.max(0,y)*.4}px) scale(${1+Math.max(0,-y)/400})`;tx.style.opacity=Math.max(0,1-y/210)}})},{passive:true});
+let par=0;addEventListener("scroll",()=>{if(isOn("path")){colle();if(!calme()&&scrollY<520){const c=$("#cov .hero"),t=$("#cov .ht");if(c){c.style.transform=`translateY(${Math.max(0,scrollY)*.35}px)`;t.style.opacity=Math.max(0,1-scrollY/300)}}}if(par||!isOn("chap")||calme())return;par=requestAnimationFrame(()=>{par=0;const im=$("#chap .uban .sc"),tx=$("#chap .uban .tx"),y=scrollY;if(im&&y<320){im.style.transform=`translateY(${Math.max(0,y)*.4}px) scale(${1+Math.max(0,-y)/400})`;tx.style.opacity=Math.max(0,1-y/210)}})},{passive:true});
 $$("#nav button").forEach(b=>b.onclick=()=>{if(b.dataset.s==="train"){renderReviser();show("train")}else if(b.dataset.s==="prof"){renderProfile();show("prof")}else goHome()});
 $$(".years button").forEach(b=>b.onclick=()=>{if(S.year===+b.dataset.y)return;S.year=+b.dataset.y;save();renderPath();const n=$("#s-path");n.classList.remove("entre");void n.offsetWidth;n.classList.add("entre");clearTimeout(n._e);n._e=setTimeout(()=>n.classList.remove("entre"),1100)});
 
@@ -98,7 +98,7 @@ function renderPath(){
   const anyDone=Object.keys(S.lessons).length>0;
   const add=(h,c="today")=>{const d=document.createElement("div");d.className=c;d.innerHTML=h.trim();P.appendChild(d);return d};
   const FL='<svg class="fl" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',PLAY='<span class="play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
-  const hero=(img,ov,h,b,a)=>{const u=unit(img),li=nextLesson(u);$("#cov").innerHTML=`<button class="hero" data-a="${a}"><img src="ill/g${img}.jpg" alt=""><span class="ht"><span class="ov">${ov}</span><b>${h}</b><span class="hseg" aria-hidden="true">${u.lessons.map((l,i)=>`<i class="${S.lessons[lid(u.id,i)]?"f":i===li?"c":""}"></i>`).join("")}</span><span class="hb">${PLAY}${b}</span></span></button>`;COUV=img;return $("#cov .hero")};
+  const hero=(img,ov,h,b,a)=>{const u=unit(img),li=nextLesson(u);$("#cov").innerHTML=`<button class="hero" data-a="${a}">${COUVERTURES(img)}<span class="ht"><span class="ov">${ov}</span><b>${h}</b><span class="hseg" aria-hidden="true">${u.lessons.map((l,i)=>`<i class="${S.lessons[lid(u.id,i)]?"f":i===li?"c":""}"></i>`).join("")}</span><span class="hb">${PLAY}${b}</span></span></button>`;COUV=img;return $("#cov .hero")};
   if(inProg){const li=nextLesson(inProg);hero(inProg.id,`Chapitre ${inProg.id} · ${COURT[inProg.id]}`,inProg.lessons[li].t,`${anyDone?"Continuer":"Commencer"} · ${MIN} min`,"go").onclick=()=>startLesson(inProg.id,li)}
   else hero(units[0].id,"Tout est validé","On garde le rythme ?","S'entraîner","train").onclick=()=>startTraining();
   if(!anyDone)add(`<button class="cell"><span class="ci"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></span><div><b>J'ai déjà un code</b><small>Retrouver ma progression</small></div>${FL}</button>`).firstChild.onclick=()=>{renderProfile();show("prof");const c=$("#r-card");c.open=true;c.scrollIntoView({block:"center"})};
@@ -114,7 +114,7 @@ function dessineUnit(u,P){
     const done=u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length;
     const el=document.createElement("div");el.className="unit";el.id="chap-"+u.id;
     const dn=unitDone(u);
-    el.innerHTML=`<div class="uban ${open?"":"lock"}"><img src="ill/g${u.id}.jpg" alt=""><span class="tape"></span>${dn?`<div class="seal">${stampSVG("CHAPITRE VALIDÉ · LE STUDIO · ",unitGolden(u)?"#FFFAF5":"#D8CCC2")}</div>`:""}<div class="tx"><div class="ov">Chapitre ${String(u.id).padStart(2,"0")}${open?` · ${u.lessons.length} étapes`:" · bientôt en classe"}</div><h2>${u.title}</h2>${open?`<div class="line"><i class="grow" style="--w:${100*done/u.lessons.length}%"></i></div><div class="meta"><span>${u.sub||""}</span><span>${done}/${u.lessons.length}</span></div>`:""}</div></div>`;
+    el.innerHTML=`<div class="uban ${open?"":"lock"}">${open?COUVERTURES(u.id):`<img src="ill/g${u.id}.jpg" alt="">`}<span class="tape"></span>${dn?`<div class="seal">${stampSVG("CHAPITRE VALIDÉ · LE STUDIO · ",unitGolden(u)?"#FFFAF5":"#D8CCC2")}</div>`:""}<div class="tx"><div class="ov">Chapitre ${String(u.id).padStart(2,"0")}${open?` · ${u.lessons.length} étapes`:" · bientôt en classe"}</div><h2>${u.title}</h2>${open?`<div class="line"><i class="grow" style="--w:${100*done/u.lessons.length}%"></i></div><div class="meta"><span>${u.sub||""}</span><span>${done}/${u.lessons.length}</span></div>`:""}</div></div>`;
     const vis=open;
     if(vis){
       const trail=document.createElement("div");trail.className="trail";
