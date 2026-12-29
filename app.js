@@ -45,9 +45,9 @@ const norm=s=>(s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
 // ---------- navigation ----------
-const RANG={path:0,train:0,prof:0,inst:0,chap:1,ex:2,rw:3};let ICI="";
+const RANG={path:0,train:0,jeux:0,jeu:2,prof:0,inst:0,chap:1,ex:2,rw:3};let ICI="";
 const vibre=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-const ONGLET={path:0,train:1,prof:2},calme=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;let SANS=false;
+const ONGLET={path:0,train:1,jeux:2,prof:3},calme=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;let SANS=false;
 // copie de l'écran quitté : il sort pendant que le nouveau entre
 function fantome(old,mvt,duree=380){const y=scrollY,w=document.createElement("div");w.className="fantome "+mvt;w.setAttribute("aria-hidden","true");w.inert=true;
   const c=old.cloneNode(true);c.classList.remove("entre");c.style.marginTop=-y+"px";const h=c.querySelector(".hdr");if(h&&getComputedStyle(old.querySelector(".hdr")).position==="sticky"){h.style.position="relative";h.style.top=y+"px"}
@@ -55,9 +55,10 @@ function fantome(old,mvt,duree=380){const y=scrollY,w=document.createElement("di
 // grandes transitions : cercle (début de leçon), rideau (score), envol (vignette du chapitre vers sa couverture)
 let DOIGT={x:0,y:0,t:0};addEventListener("pointerdown",e=>{DOIGT={x:e.clientX,y:e.clientY,t:Date.now()}},{passive:true,capture:true});
 const ouvreTr=(c,html)=>{$$(".tr").forEach(x=>x.remove());const t=document.createElement("div");t.className="tr "+c;t.setAttribute("aria-hidden","true");t.innerHTML=html;t.onclick=()=>t.remove();$("#app").appendChild(t);return t};
-function cercle(){const A=$("#app").getBoundingClientRect(),W=Math.min(A.width,430),H=innerHeight,ok=Date.now()-DOIGT.t<900,x=ok?Math.max(0,Math.min(W,DOIGT.x-A.left)):W/2,y=ok?DOIGT.y:H*.7,d=2*Math.hypot(Math.max(x,W-x),Math.max(y,H-y))+20,u=L.uid&&unit(L.uid),le=L.mode==="lesson"&&u;
-  const t=ouvreTr("cercle",`<i style="width:${d}px;height:${d}px;left:${x-d/2}px;top:${y-d/2}px"></i><div><span>${le?`Chapitre ${u.id} · ${COURT[u.id]}`:"Révision"}</span><b>${le?u.lessons[L.li].t:L.exam?"Avant l'examen":L.title&&L.title!=="x"?L.title:"Entraînement"}</b><small>${L.total} question${L.total>1?"s":""}</small></div>`);
-  setTimeout(()=>{if(!t.isConnected)return;t.classList.add("leve");const B=$("#ex-body");if(L.idx===0&&!$(".ex-foot").classList.contains("feuille")){B.classList.remove("ent");void B.offsetWidth;B.classList.add("ent")}},980);setTimeout(()=>t.remove(),1450)}
+let TITRE=null;
+function cercle(){const A=$("#app").getBoundingClientRect(),W=Math.min(A.width,430),H=innerHeight,ok=Date.now()-DOIGT.t<900,x=ok?Math.max(0,Math.min(W,DOIGT.x-A.left)):W/2,y=ok?DOIGT.y:H*.7,d=2*Math.hypot(Math.max(x,W-x),Math.max(y,H-y))+20,jt=TITRE,u=L&&L.uid&&unit(L.uid),le=L&&L.mode==="lesson"&&u;
+  const t=ouvreTr("cercle",`<i style="width:${d}px;height:${d}px;left:${x-d/2}px;top:${y-d/2}px"></i>${jt?`<div><span>${jt.ov}</span><b>${jt.b}</b><small>${jt.s}</small></div>`:""}<div ${jt?"hidden":""}><span>${le?`Chapitre ${u.id} · ${COURT[u.id]}`:"Révision"}</span><b>${jt?"":le?u.lessons[L.li].t:L.exam?"Avant l'examen":L.title&&L.title!=="x"?L.title:"Entraînement"}</b><small>${jt?"":`${L.total} question${L.total>1?"s":""}`}</small></div>`);TITRE=null;
+  setTimeout(()=>{if(!t.isConnected)return;t.classList.add("leve");const B=$("#ex-body");if(isOn("ex")&&L.idx===0&&!$(".ex-foot").classList.contains("feuille")){B.classList.remove("ent");void B.offsetWidth;B.classList.add("ent")}},980);setTimeout(()=>t.remove(),1450)}
 function rideau(){const t=ouvreTr("rideau","<i></i><i></i><i></i><i></i>");setTimeout(()=>t.remove(),1300)}
 const vignette=()=>{const q=$(`#path [data-u="${CH}"] .qi`);if(!q)return null;const r=q.getBoundingClientRect();return r.width&&r.top>40&&r.bottom<innerHeight-70?{q,r}:null};
 function envol(u,v,retour,h){const A=$("#app").getBoundingClientRect(),W=Math.min(A.width,430),H=(h||u.offsetHeight)-28,f=u.cloneNode(true);f.querySelectorAll(".tx,.seal").forEach(x=>x.remove());f.classList.add("vol");f.style.cssText=`width:${W}px;height:${H}px;left:${A.left}px;top:0`;
@@ -68,22 +69,22 @@ function envol(u,v,retour,h){const A=$("#app").getBoundingClientRect(),W=Math.mi
   setTimeout(()=>f.remove(),retour?400:520)}
 function show(id){$("#voile").hidden=true;const n=$("#s-"+id),old=ICI&&ICI!==id?$("#s-"+ICI):null,a=RANG[ICI]||0,b=RANG[id]||0;
   $$(".fantome").forEach(x=>x.remove());
-  const mvt=id==="rw"?"zoom":ICI==="rw"||ICI==="ex"?"descend":id==="ex"?"monte":id==="train"||id==="prof"?"onglet":b>a?"pousse":b<a?"tire":"onglet";
+  const mvt=id==="rw"?"zoom":ICI==="rw"||ICI==="ex"||ICI==="jeu"?"descend":id==="ex"?"monte":id==="train"||id==="prof"||id==="jeux"?"onglet":b>a?"pousse":b<a?"tire":"onglet";
   const anim=old&&!SANS&&!calme(),v0=anim&&id==="chap"&&ICI==="path"?vignette():null,cv=anim&&id==="path"&&ICI==="chap"&&scrollY<160?$("#chap .uban"):null;
-  const hv=cv?cv.offsetHeight:0;let fx=!anim?"":id==="ex"?"cercle":id==="rw"?"rideau":v0?"envol":"";$$(".vol,.tr").forEach(x=>x.remove());
+  const hv=cv?cv.offsetHeight:0;if(ICI==="jeu"&&id!=="jeu")JX.stop();let fx=!anim?"":id==="ex"||id==="jeu"&&ICI!=="ex"?"cercle":id==="rw"||id==="jeu"?"rideau":v0?"envol":"";$$(".vol,.tr").forEach(x=>x.remove());
   if(anim){const g=fantome(old,fx==="envol"?"recule2":fx?"fige":cv?"sfondu":mvt,fx==="cercle"?400:fx==="rideau"?530:380);if(cv){const k=g.querySelector(".uban");if(k)k.style.visibility="hidden"}}
   $$("#app>.screen").forEach(x=>x.classList.remove("on","entre","n-pousse","n-tire","n-monte","n-descend","n-zoom","n-onglet"));n.classList.add("on");
   if(old&&!SANS&&!cv)n.classList.add("n-"+(fx==="envol"?"envol":fx?"rien":mvt));
   if(!old||!SANS&&mvt!=="descend"&&mvt!=="tire"){n.classList.add("entre");clearTimeout(n._e);n._e=setTimeout(()=>n.classList.remove("entre"),1100)}
   if(ICI!==id)ICI=id;SANS=false;
-  const N=$("#nav");N.classList.toggle("cache",id==="ex"||id==="rw"||id==="inst");$$("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.s===id||(id==="chap"&&x.dataset.s==="path")));if(id in ONGLET||id==="chap")N.style.setProperty("--o",ONGLET[id]||0);window.scrollTo(0,id==="path"&&RETOUR?YH:0);RETOUR=false;colle();if(fx==="cercle")cercle();if(fx==="rideau"){rideau();n.classList.remove("entre");clearTimeout(n._e);setTimeout(()=>{if(isOn("rw")){n.classList.add("entre");n._e=setTimeout(()=>n.classList.remove("entre"),1500)}},570)}if(fx==="envol")envol($("#chap .uban"),v0);if(cv&&hv){const v=vignette();if(v)envol(cv,v,true,hv)}const tc=id==="ex"||id==="rw"||id==="train"?"#124942":id==="path"?TEINTE[COUV]:id==="chap"?TEINTE[CH]:"#FFFAF5";document.querySelector("meta[name=theme-color]").content=tc}
+  const N=$("#nav");N.classList.toggle("cache",id==="ex"||id==="jeu"||id==="rw"||id==="inst");$$("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.s===id||(id==="chap"&&x.dataset.s==="path")));if(id in ONGLET||id==="chap")N.style.setProperty("--o",ONGLET[id]||0);window.scrollTo(0,id==="path"&&RETOUR?YH:0);RETOUR=false;colle();if(fx==="cercle")cercle();if(fx==="rideau"){rideau();n.classList.remove("entre");clearTimeout(n._e);setTimeout(()=>{if(isOn("rw")){n.classList.add("entre");n._e=setTimeout(()=>n.classList.remove("entre"),1500)}},570)}if(fx==="envol")envol($("#chap .uban"),v0);if(cv&&hv){const v=vignette();if(v)envol(cv,v,true,hv)}const tc=id==="ex"||id==="rw"||id==="train"||id==="jeu"?"#124942":id==="path"?TEINTE[COUV]:id==="chap"?TEINTE[CH]:"#FFFAF5";document.querySelector("meta[name=theme-color]").content=tc}
 const TEINTE={"1":"#d88b58","2":"#95684b","3":"#ca8c6d","4":"#f9f8f7","5":"#e39d75","6":"#f4ad80","7":"#af927f","8":"#b28b6b","9":"#b97956","10":"#b87a60","11":"#9f8270","12":"#be8f69"};
 // chiffres qui montent
 function compte(el,to,pre=""){el.textContent=pre+to;if(calme()||to<2)return;const t0=performance.now(),d=550;(function f(t){const p=Math.min(1,Math.max(0,(t-t0)/d));el.textContent=pre+Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
 // la couverture bouge moins vite que la page
 const colle=()=>$("#s-path").classList.toggle("colle",scrollY>($("#cov").offsetHeight||400)-150);
 let par=0;addEventListener("scroll",()=>{if(isOn("path")){colle();if(!calme()&&scrollY<520){const c=$("#cov .hero"),t=$("#cov .ht");if(c){t.style.opacity=Math.max(0,1-scrollY/300)}}}if(par||!isOn("chap")||calme())return;par=requestAnimationFrame(()=>{par=0;const im=$("#chap .uban .sc"),tx=$("#chap .uban .tx"),y=scrollY;if(im&&y<320){tx.style.opacity=Math.max(0,1-y/210)}})},{passive:true});
-$$("#nav button").forEach(b=>b.onclick=()=>{if(b.dataset.s==="train"){renderReviser();show("train")}else if(b.dataset.s==="prof"){renderProfile();show("prof")}else goHome()});
+$$("#nav button").forEach(b=>b.onclick=()=>{if(b.dataset.s==="train"){renderReviser();show("train")}else if(b.dataset.s==="prof"){renderProfile();show("prof")}else if(b.dataset.s==="jeux"){JX.rendre();show("jeux")}else goHome()});
 $$(".years button").forEach(b=>b.onclick=()=>{if(S.year===+b.dataset.y)return;S.year=+b.dataset.y;save();renderPath();const n=$("#s-path");n.classList.remove("entre");void n.offsetWidth;n.classList.add("entre");clearTimeout(n._e);n._e=setTimeout(()=>n.classList.remove("entre"),1100)});
 
 // ---------- parcours ----------
@@ -119,6 +120,7 @@ function renderPath(){
   else hero(units[0].id,"Tout est validé","On garde le rythme ?","S'entraîner","train").onclick=()=>startTraining();
   if(!anyDone)add(`<button class="cell"><span class="ci"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></span><div><b>J'ai déjà un code</b><small>Retrouver ma progression</small></div>${FL}</button>`).firstChild.onclick=()=>{renderProfile();show("prof");const c=$("#r-card");c.open=true;c.scrollIntoView({block:"center"})};
   if(due)add(`<button class="cell" data-a="err"><span class="ci r"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></span><div><b>À revoir : ${fragiles()[0].t}</b><small>${due} erreur${due>1?"s":""} · 2 min</small></div>${FL}</button>`).firstChild.onclick=()=>startErreurs();
+  if(anyDone&&S.defi!==JX.cle())add(`<button class="cell" data-a="defi"><span class="ci o"><svg viewBox="0 0 24 24"><path d="M13 2.500L4.500 14H11l-1 7.500L19 10h-6.500z"/></svg></span><div><b>Défi du jour</b><small>3 questions · 1 min</small></div>${FL}</button>`).firstChild.onclick=()=>JX.defi();
   const ic=installCard();if(ic)P.appendChild(ic);
   const qs=units.filter(u=>u.open&&u.lessons.length);
   const q=add(`<h2 class="qh">Mes chapitres</h2><div class="quick">${qs.map(u=>{const d=u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length,n=u.lessons.length;return `<button data-u="${u.id}" aria-label="Chapitre ${u.id}, ${u.title}, ${d} leçons sur ${n}"><span class="qi ${d===n?"fait":d?"encours":""}">${u.id}</span><span class="qt"><b>${COURT[u.id]}</b><span class="qb"><i style="width:${100*d/n}%"></i></span></span>${d===n?`<em class="fini"><svg viewBox="0 0 24 24">${CHECK}</svg></em>`:`<em class="qn">${d}/${n}</em>`}${FL}</button>`}).join("")}</div>`);
@@ -235,7 +237,7 @@ function renderReviser(){
   if($("#rv-err"))$("#rv-err").onclick=()=>startErreurs();
   $$("#reviser [data-f]").forEach(b=>b.onclick=()=>startErreurs(...b.dataset.f.split("-").map(Number)));
 }
-function lancer(queue,title,mode){L={uid:0,li:-1,title,queue:parNiveau(queue),idx:0,total:queue.length,ok1:0,seen:{},again:{},mode:"train",exam:mode==="exam",per:{}};show("ex");renderEx()}
+function lancer(queue,title,mode,duel){L={duel,defi:mode==="defi",jeu:mode==="defi"||mode==="duel",uid:0,li:-1,title,queue:parNiveau(queue),idx:0,total:queue.length,ok1:0,seen:{},again:{},mode:"train",exam:mode==="exam",per:{}};show("ex");renderEx()}
 const tous=u=>u.lessons.flatMap((l,i)=>l.ex.map((e,j)=>({...e,id:`${u.id}-${i}-${j}`,u:u.id})));
 const fragiles=()=>UNITS.filter(u=>u.open).flatMap(u=>u.lessons.map((l,i)=>({u:u.id,i,t:l.mix?"Bilan du chapitre":l.t,n:l.ex.reduce((s,e,j)=>s+((S.ex[`${u.id}-${i}-${j}`]||{}).w||0),0)}))).filter(x=>x.n).sort((a,b)=>b.n-a.n);
 function startErreurs(u0,i0){const p=UNITS.filter(u=>u.open).flatMap(tous).filter(e=>typeof u0!=="number"||e.id.startsWith(u0+"-"+i0+"-")).filter(e=>(S.ex[e.id]||{}).w>0).sort((a,b)=>S.ex[b.id].w-S.ex[a.id].w).slice(0,10);if(!p.length){toast("Aucune erreur à revoir.");return}lancer(p,"Mes erreurs","err")}
@@ -298,10 +300,10 @@ function dessineEx(){
   } else if(e.k==="sort"){
     const items=shuffle(e.items.map((it,i)=>({t:it[0],c:it[1],i})));
     L.state={items,pos:0,errors:0,placed:e.cats.map(()=>[])};
-    B.innerHTML=ov+`<div class="ex-q">${e.t}</div><div class="ex-h">Touche la bonne catégorie pour chaque élément.</div>
+    B.innerHTML=ov+`<div class="ex-q">${e.t}</div><div class="ex-h">${e.cats.length===2?"Glisse la carte du bon côté, ou touche.":"Touche la bonne catégorie pour chaque élément."}</div>
       <div class="sort-item" id="s-item"></div>
       <div class="cats ${e.cats.length===3||e.cats.length===5?"c3":""}" id="cats">${e.cats.map((c,i)=>`<button class="cat" data-c="${i}"><b>${c}</b><div class="placed" id="pl${i}"></div></button>`).join("")}</div><div class="fb" id="fb"></div>`;
-    const draw=()=>{const s=L.state;const it=s.items[s.pos];$("#s-item").innerHTML=it?`<span class="cnt">${s.pos+1}/${s.items.length}</span><div class="card-item pop" key="${s.pos}">${it.t}</div>`:``};
+    const draw=()=>{const s=L.state;const it=s.items[s.pos];$("#s-item").innerHTML=it?`<span class="cnt">${s.pos+1}/${s.items.length}</span><div class="card-item pop" key="${s.pos}">${it.t}</div>`:``;const k=$("#s-item .card-item"),K=$$("#cats .cat");if(k&&e.cats.length===2){k.classList.add("gl");JX.glisser(k,d=>{if(d===it.c){JX.envoler(k,d);const q=L;setTimeout(()=>{if(L===q&&isOn("ex"))K[d].click()},230)}else{JX.revenir(k);K[d].click()}},v=>{K[0].style.setProperty("--f",Math.max(0,-v));K[1].style.setProperty("--f",Math.max(0,v))});K.forEach(x=>x.style.setProperty("--f",0))}};
     draw();
     $$("#cats .cat").forEach(b=>b.onclick=()=>{const s=L.state;const it=s.items[s.pos];if(!it)return;const c=+b.dataset.c;
       if(c===it.c){b.classList.add("ok");setTimeout(()=>b.classList.remove("ok"),350);$("#pl"+c).insertAdjacentHTML("beforeend",`<span>${it.t}</span>`);s.pos++;if(s.pos>=s.items.length){btn.disabled=false;setTimeout(()=>btn.click(),250)}else draw()}
@@ -327,7 +329,7 @@ function check(){
   else if(e.k==="pairs"){ok=L.state.errors===0;$$("#pairs .opt").forEach(o=>o.disabled=true);shown=ok?"":`${L.state.errors} erreur${L.state.errors>1?"s":""} en route. `}
   else if(e.k==="order"){ok=L.state.picked.every((v,i)=>v===i);$$("#ord .opt").forEach(o=>{o.disabled=true;const i=+o.dataset.i;const pos=L.state.picked.indexOf(i);o.classList.add(pos===i?"ok":"ko")});shown=ok?"":`Ordre juste : ${e.items.join(" › ")}. `}
   const first=!L.seen[e.id];L.seen[e.id]=true;if(first&&L.exam){const p=L.per[e.u]=L.per[e.u]||[0,0];p[1]++;if(ok)p[0]++}
-  const r=S.ex[e.id]||{w:0,n:0,last:0};r.n++;r.last=Date.now();if(ok){if(first)L.ok1++;r.w=Math.max(0,r.w-1)}else{r.w=Math.min(5,r.w+2);if((L.again[e.id]||0)<2){L.again[e.id]=(L.again[e.id]||0)+1;L.queue.push(e)}}S.ex[e.id]=r;
+  if(L.duel&&ok){if(first)L.ok1++}else{const r=S.ex[e.id]||{w:0,n:0,last:0};r.n++;r.last=Date.now();if(ok){if(first)L.ok1++;r.w=Math.max(0,r.w-1)}else{r.w=Math.min(5,r.w+2);if(!L.duel&&(L.again[e.id]||0)<2){L.again[e.id]=(L.again[e.id]||0)+1;L.queue.push(e)}}S.ex[e.id]=r}
   if(first)L.serie=ok?(L.serie||0)+1:0;$("#s-ex").classList.toggle("feu",(L.serie||0)>=3);
   if(ok&&first){const f=document.createElement("div"),cb=[3,5,8,12,16,20].includes(L.serie);f.className=cb?"xpfloat combo":"xpfloat";f.innerHTML=cb?`<svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-3-2-5-3-7-1 2-2 3-3 3 0-3-1-6-4-8 0 4-4 6-4 11 0 4 3 8 7 8z"/></svg>${L.serie} d'affilée`:"+"+XP_OK+" XP";$("#ex-body").appendChild(f);setTimeout(()=>f.remove(),cb?1500:900);if(cb)vibre([15,40,15,40,30]);flyStars()}
   const fb=$("#fb");fb.className="fb "+(ok?"ok":"ko");fb.innerHTML=`<b>${ok?["Bien joué !","Exact.","Oui !","Parfait."][Math.random()*4|0]:titre||"Pas tout à fait."}</b><span>${shown}${e.k==="voc"&&mots(e.w).join()===mots(e.m.map(t=>t[0]).join(" ")).join()?"":e.w||""}</span>`;
@@ -339,6 +341,7 @@ function check(){
 function flyStars(){try{const tgt=$("#ex-cnt").getBoundingClientRect();const src=($("#ex-body .opt.ok")||$("#ex-body .zone.ok")||$("#ex-body .fb")||$("#ex-body")).getBoundingClientRect();for(let k=0;k<6;k++){const s=document.createElement("div");s.className="star";s.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.3l7.1-.7z"/></svg>';const x0=src.left+src.width*(0.2+0.6*Math.random()),y0=src.top+src.height/2;s.style.left=x0+"px";s.style.top=y0+"px";document.body.appendChild(s);const dx=tgt.left+tgt.width/2-x0,dy=tgt.top+tgt.height/2-y0;s.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${dx*0.5+(Math.random()-0.5)*80}px,${dy*0.5-60}px) scale(1.2)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.4)`,opacity:0}],{duration:700+k*60,easing:"cubic-bezier(.3,.7,.3,1)",delay:k*40}).onfinish=()=>s.remove()}setTimeout(()=>{const c=$("#ex-cnt").parentElement;c.animate([{transform:"scale(1)"},{transform:"scale(1.18)"},{transform:"scale(1)"}],{duration:300})},650)}catch(e){}}
 function next(){document.onkeydown=null;L.idx++;if(L.idx>=L.queue.length)finish();else renderEx()}
 function finish(){
+  if(L.duel){JX.finDuel(L);return}if(L.defi)S.defi=JX.cle();
   touchWeek();const avant=level(S.xp).name;
   let gained=L.ok1*XP_OK,unitJustDone=false;S.xp+=gained;bumpWeek();
   if(L.mode==="lesson"){const k=lid(L.uid,L.li);const firstTime=!S.lessons[k];S.last=firstTime?k:S.last;S.lessons[k]={t:Date.now(),s:L.ok1,n:L.total};if(firstTime){S.xp+=XP_LESSON;gained+=XP_LESSON}else{S.xp+=5;gained+=5}
@@ -353,26 +356,28 @@ function finish(){
   const gr=level(S.xp),monte=gr.name!==avant;
   $("#s-rw").classList.toggle("deblo",!!unitJustDone);$("#s-rw").classList.toggle("sansguide",!!L.exam);
   $("#rw-grade").innerHTML=(monte?`<div class="promo"><span>Promotion dans l'agence</span><s>${avant}</s><b>${gr.name}</b></div>`:"")+(unitJustDone&&!monte?`<div class="grade"><b>${gr.name}</b><div><i style="--w:${gr.next?Math.round(100*(S.xp-gr.from)/(gr.next[0]-gr.from)):100}%"></i></div>${gr.next?`<span>Encore ${gr.next[0]-S.xp} XP : ${gr.next[1]}</span>`:""}</div>`:"")+(L.exam?`<div class="parch">${Object.entries(L.per).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([u,p])=>`<div><b>${u}. ${COURT[u]}</b><span><i style="width:${100*p[0]/p[1]}%"></i></span><em>${p[0]}/${p[1]}</em></div>`).join("")}</div>`:"");
-  $("#rw-title").textContent=L.exam?"Révision finie":unitJustDone?"Badge débloqué !":(L.mode==="train"?"Entraînement fini":"Leçon terminée");
+  $("#rw-title").textContent=L.defi?"Défi réussi !":L.exam?"Révision finie":unitJustDone?"Badge débloqué !":(L.mode==="train"?"Entraînement fini":"Leçon terminée");
   $("#rw-sub").textContent=unitJustDone?u.title:(L.exam?(w=>w[1][0]<w[1][1]?"À revoir d'abord : chapitre "+w[0]+", "+COURT[w[0]]+".":"Tout est juste !")(Object.entries(L.per).sort((x,y)=>x[1][0]/x[1][1]-y[1][0]/y[1][1])[0]):L.mode==="train"?"Les notions ratées reviendront plus souvent.":(u?u.lessons[L.li].t:""));
   $("#rw-bt").textContent=unitJustDone?"Bravo":(L.ok1===L.total?"Sans faute":"Le conseil");
   $("#rw-tip").textContent=unitJustDone?"Tout le chapitre tient. Reviens le visiter dans une semaine avec un entraînement, c'est là que ça devient durable.":(L.ok1===L.total?"Rien à redire. La prochaine leçon t'attend sur le parcours.":TIPS[Math.random()*TIPS.length|0]);
   compte($("#rw-xp"),gained,"+");$("#rw-xp-total").textContent=S.xp;$("#rw-score").textContent=L.ok1+"/"+L.total;$("#rw-left").textContent=left;
   $("#rw-again").style.display=left?"block":"none";
+  $("#rw-pa").hidden=!unitJustDone;$("#rw-pa").onclick=()=>JX.partager(u.id);
   $("#rw-btn").textContent=unitJustDone?"Retour au parcours":"Continuer";
   const c=$("#confetti");c.innerHTML="";if(L.ok1>=L.total*0.7||unitJustDone||monte){const cols=["#B43B2C","#E0876A","#CFECE5","#D9A43B","#124942"];for(let i=0;i<36;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.background=cols[i%5];s.style.animationDelay=(Math.random()*.8+(chest?1.1:0))+"s";c.appendChild(s)}}
   show("rw");
-  $("#rw-btn").onclick=()=>{if(L.exam){renderReviser();show("train");return}if(L.uid)openUnit(L.uid);else goHome()};
+  $("#rw-btn").onclick=()=>{if(L.jeu){JX.aller();return}if(L.exam){renderReviser();show("train");return}if(L.uid)openUnit(L.uid);else goHome()};
   $("#rw-again").onclick=()=>{const wrong=L.queue.filter((e,i)=>i<L.total&&(S.ex[e.id]||{}).w>0);const uniq=[...new Map(wrong.map(e=>[e.id,e])).values()];if(!uniq.length){toast("Tout est juste !");return}L={uid:L.uid,li:L.li,title:L.title,queue:uniq,idx:0,total:uniq.length,ok1:0,seen:{},again:{},mode:"train"};show("ex");renderEx()};
 }
 const closeQuit=()=>{$("#quit").hidden=true;$("#ex-quit").focus()};
 $("#ex-quit").onclick=()=>{$("#quit").hidden=false;$("#q-stay").focus()};
 $("#q-stay").onclick=closeQuit;$("#quit").onclick=ev=>{if(ev.target.id==="quit")closeQuit()};$("#quit").onkeydown=ev=>{ev.stopPropagation();if(ev.key==="Escape")closeQuit()};
-const sortir=()=>{$("#quit").hidden=true;document.onkeydown=null;if(L.exam){renderReviser();show("train")}else if(L.uid)openUnit(L.uid);else goHome()};
+const sortir=()=>{$("#quit").hidden=true;document.onkeydown=null;if(L.jeu)JX.aller();else if(L.exam){renderReviser();show("train")}else if(L.uid)openUnit(L.uid);else goHome()};
 $("#q-go").onclick=sortir;$("#chap-back").onclick=goHome;
 // bouton retour du téléphone
 addEventListener("popstate",ev=>{SANS=!!ev.hasUAVisualTransition;const m=location.hash.match(/^#u(\d+)$/);
   if($("#s-ex").classList.contains("on")){try{history.pushState(null,"",L.uid?"#u"+L.uid:base())}catch(e){}$("#quit").hidden=false;$("#q-stay").focus();return}
+  if(isOn("jeu")){JX.aller();return}
   if(m)openUnit(+m[1],true);else if(!/verif/.test(location.hash))goHome()});
 
 // ---------- installation sur le téléphone ----------
@@ -481,7 +486,8 @@ function compHTML(){
 }
 // un badge touché s'ouvre en grand
 function grandBadge(id,origine){const u=unit(id),ok=unitDone(u),d=u.lessons.filter((l,i)=>S.lessons[lid(id,i)]).length,n=u.lessons.length,v=$("#voile");
-  v.innerHTML=`<div class="gb" role="dialog" aria-modal="true" aria-labelledby="gb-t"><div class="gbi ${ok?"":"lock"}">${badgeSVG(u,ok).replace(/id="b/g,'id="gb').replace(/#b/g,"#gb").replace(/#gb43B2C/gi,"#B43B2C")}</div><h2 id="gb-t">${u.title}</h2><p>${ok?"Badge obtenu":`${d} leçon${d>1?"s":""} sur ${n}`}</p>${ok?"":`<div class="gbb"><i style="width:${100*d/n}%"></i></div>`}<button class="btn" id="gb-go">${ok?"M'entraîner":d?"Continuer":"Commencer"}</button><button class="gbx" id="gb-x">Fermer</button></div>`;
+  v.innerHTML=`<div class="gb" role="dialog" aria-modal="true" aria-labelledby="gb-t"><div class="gbi ${ok?"":"lock"}">${badgeSVG(u,ok).replace(/id="b/g,'id="gb').replace(/#b/g,"#gb").replace(/#gb43B2C/gi,"#B43B2C")}</div><h2 id="gb-t">${u.title}</h2><p>${ok?"Badge obtenu":`${d} leçon${d>1?"s":""} sur ${n}`}</p>${ok?"":`<div class="gbb"><i style="width:${100*d/n}%"></i></div>`}<button class="btn" id="gb-go">${ok?"M'entraîner":d?"Continuer":"Commencer"}</button>${ok?`<button class="btn clair" id="gb-pa">Partager</button>`:""}<button class="gbx" id="gb-x">Fermer</button></div>`;
+  if(ok)$("#gb-pa").onclick=()=>JX.partager(id);
   v.hidden=false;const f=()=>{v.hidden=true;v.innerHTML="";origine&&origine.isConnected&&origine.focus()};v.onclick=e=>{if(e.target===v)f()};v.onkeydown=e=>{e.stopPropagation();if(e.key==="Escape")f()};$("#gb-x").onclick=f;$("#gb-go").onclick=()=>{v.hidden=true;v.innerHTML="";ok?startTraining(id):openUnit(id)};$("#gb-go").focus({preventScroll:true})}
 function renderProfile(){
   const done=UNITS.filter(unitDone),gold=done.filter(unitGolden);
@@ -489,7 +495,7 @@ function renderProfile(){
   const ex=Object.values(S.ex);const acc=ex.length?Math.round(100*ex.filter(r=>!r.w).length/ex.length):0;
   const gr=level(S.xp),pc=gr.next?Math.round(100*(S.xp-gr.from)/(gr.next[0]-gr.from)):100;
   $("#prof").innerHTML=`
-  <div class="moi"><div class="mt"><b>Le Studio<i>.</i></b><span>BTS Communication</span></div><div class="ov">${S.name?S.name.replace(/[<>&"]/g,""):"Mon grade"}</div><h3>${gr.name}</h3><div class="mb"><i style="width:${pc}%"></i></div><p>${gr.next?`Encore ${gr.next[0]-S.xp} XP : ${gr.next[1]}`:"Dernier grade atteint"}</p></div>
+  <div class="moi g${LEVELS.findIndex(l=>l[1]===gr.name)}"><div class="mt"><b>Le Studio<i>.</i></b><span>BTS Communication</span></div><div class="ov">${S.name?S.name.replace(/[<>&"]/g,""):"Mon grade"}</div><h3>${gr.name}</h3><div class="mb"><i style="width:${pc}%"></i></div><p>${gr.next?`Encore ${gr.next[0]-S.xp} XP : ${gr.next[1]}`:"Dernier grade atteint"}</p></div>
   <div class="stats"><div class="stat"><b>${lessons}<em>/${total}</em></b><span>leçons</span></div><div class="stat"><b>${S.xp}</b><span>XP</span></div><div class="stat"><b>${streak()}</b><span>semaine${streak()>1?"s":""}</span></div></div>
   <div class="card"><h3>Mon code pour la prof</h3><p>Écris ton prénom, puis recopie le code sur ton livret ou montre-le en classe.</p><div style="height:8px"></div><input id="p-name" value="${(S.name||"").replace(/"/g,"&quot;")}" placeholder="Ton prénom" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit"><div id="p-code" style="margin-top:10px;font-family:'Fraunces',serif;font-size:19px;letter-spacing:.04em;color:var(--terra);min-height:30px;white-space:nowrap">${progCode()}</div><p style="margin-top:4px;color:var(--gris);font-size:13px">${S.name?"Le code change à chaque leçon finie. Il n'est valable qu'avec ton prénom.":""}</p></div>
   <div class="card"><h3>Mes badges</h3><div class="badges">${UNITS.filter(u=>u.open&&u.lessons.length).map(u=>`<button class="bdg ${unitDone(u)?"":"lock"}" data-b="${u.id}" aria-label="Badge ${COURT[u.id]}${unitDone(u)?", obtenu":", à gagner"}">${badgeSVG(u,unitDone(u))}${COURT[u.id]}</button>`).join("")}</div></div>
@@ -513,12 +519,15 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 // clavier ouvert : la leçon reste dans la partie visible de l'écran
 if(window.visualViewport)visualViewport.addEventListener("resize",()=>{const v=visualViewport,k=innerHeight-v.height>120;$("#s-ex").style.height=k?v.height+"px":"";if(k&&isOn("ex"))scrollTo(0,0)});
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(isOn("path"))renderPath();else if(isOn("chap"))renderChap()},200)});
+const JX=JEUX({$,$$,UNITS,unit,COURT,NIV,shuffle,save,toast,compte,calme,vibre,show,level,dispo,lancer,touchWeek,get S(){return S},titre:t=>{TITRE=t}});
+const venuDuel=()=>{const d=/^#duel=/.test(location.hash)&&JX.lire(location.hash.slice(6));if(/^#duel=/.test(location.hash)){try{history.replaceState(null,"",base())}catch(e){}JX.rendre();show("jeux");if(d)JX.defie(d);else toast("Ce duel n'existe pas.");return true}return false};
 (function init(){
   if(/verif/.test(location.hash)){renderVerif();return}
-  addEventListener("hashchange",()=>{if(/verif/.test(location.hash))renderVerif()});
+  addEventListener("hashchange",()=>{if(/verif/.test(location.hash))renderVerif();else venuDuel()});
   const m=location.hash.match(/u(\d+)/);
   if(m){const u=unit(+m[1]);if(u){S.year=u.year;save()}}
   renderPath();
+  if(venuDuel())return;
   if(wantInstall()){renderInstall();show("inst");return}
   if(m&&unit(+m[1]))openUnit(+m[1],true);else show("path");
 })();
