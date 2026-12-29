@@ -130,6 +130,19 @@ function renderPath(){
   });
 }
 
+// ---------- niveaux et mots attendus ----------
+// 1 je reconnais, 2 je comprends, 3 j'écris un mot, 4 je retrouve tout sans aide
+const NIV={qcm:1,tf:1,pick:1,spot:1,sort:2,pairs:2,order:2,type:3,voc:4},NIVN=["","Je reconnais","Je comprends","J'écris","Sans aide"];
+const parNiveau=a=>a.map((e,i)=>[e,i]).sort((x,y)=>NIV[x[0].k]-NIV[y[0].k]||x[1]-y[1]).map(x=>x[0]);
+// révisions : les ratées et les anciennes d'abord ; une notion sue revient sous une forme plus dure ; pas de question réussie depuis moins de 2 jours
+function poids(e){const r=S.ex[e.id]||{w:0,n:0,last:0};const age=(Date.now()-(r.last||0))/864e5;let p=1+r.w*3+Math.min(age,30)/10;if(r.n&&!r.w){p*=[0,.5,.8,1.6,2][NIV[e.k]];if(age<2)p*=.03}return p}
+const mots=s=>(s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/(\d)[,.](\d)/g,"$1_$2").replace(/=/g," egal ").replace(/[÷\/]/g," divise ").replace(/[×*]/g," x ").replace(/(^|[^a-z])x(?=\d)/g,"$1x ").replace(/(\d)(?=[a-z])/g,"$1 ").replace(/[^a-z0-9_]+/g," ").replace(/_/g,".").trim().split(" ").filter(Boolean);
+function lev(a,b){let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]}
+const inverse=(a,b)=>{for(let i=0;i<b.length-1;i++)if(a===b.slice(0,i)+b[i+1]+b[i]+b.slice(i+2))return true;return false};
+const proche=(a,b)=>a===b||(!/\d/.test(b)&&a.length>3&&b.length>4&&(lev(a,b)<=(b.length>8?2:1)||inverse(a,b)));
+function trouve(T,term,from){let best=-1;term.forEach(x=>{const W=mots(x);for(let i=from;i+W.length<=T.length;i++)if(W.every((w,k)=>proche(T[i+k],w))){if(best<0||i<best)best=i;break}});return best}
+function corrigeVoc(e,txt){const T=mots(txt);let from=0;const ok=e.m.map(t=>{const i=trouve(T,t,from);if(i<0)return false;if(e.ord)from=i+1;return true});const need=e.n||e.m.length;const oui=e.m.filter((t,i)=>ok[i]).map(t=>t[0]);return {need,oui,non:e.m.filter((t,i)=>!ok[i]).map(t=>t[0]),ok:oui.length>=need}}
+
 // ---------- leçon ----------
 let L=null; // {uid, li, queue, idx, total, firstTry:{}, correctFirst, mode, picked, timer}
 const DAILY_MAX=2;
@@ -149,10 +162,10 @@ function startLesson(uid,li){
   const fresh=l.ex.map((e,i)=>({...e,id:`${uid}-${li}-${i}`}));
   // rappel : 4 questions déjà vues (autres leçons faites), en priorité les ratées, comme le 5+5 du quiz d'ouverture
   const pool=[];UNITS.filter(x=>x.open).forEach(x=>x.lessons.forEach((ll,j)=>{if(S.lessons[lid(x.id,j)]&&!(x.id===uid&&j===li))ll.ex.forEach((e,k)=>pool.push({...e,id:`${x.id}-${j}-${k}`,rappel:true,u:x.id}))}));
-  const w=e=>{const r=S.ex[e.id]||{w:0,n:0,last:0};const age=(Date.now()-(r.last||0))/864e5;return 1+r.w*3+Math.min(age,30)/10};
+  const w=poids;
   const rap=[];let cand=pool.slice();while(rap.length<4&&cand.length){const tot=cand.reduce((s,e)=>s+w(e),0);let r=Math.random()*tot,k=0;for(;k<cand.length;k++){r-=w(cand[k]);if(r<=0)break}k=Math.min(k,cand.length-1);rap.push(cand[k]);cand.splice(k,1)}
   const vi=fresh.filter(e=>e.k==="spot"||e.k==="pick"),te=fresh.filter(e=>!vi.includes(e));vi.forEach((e,k)=>te.splice(Math.min(te.length,1+k*3),0,e));
-  const queue=rap.concat(te);
+  const queue=parNiveau(rap).concat(parNiveau(te));
   L={uid,li,title:u.title,queue,idx:0,total:queue.length,ok1:0,seen:{},again:{},mode:"lesson"};
   show("ex");renderEx();
 }
@@ -161,10 +174,10 @@ function startTraining(onlyUnit,onlyLi){
   UNITS.filter(u=>u.open&&(onlyUnit?u.id===onlyUnit:true)).forEach(u=>u.lessons.forEach((l,i)=>{if(S.lessons[lid(u.id,i)]&&(onlyLi===undefined||onlyLi===i))l.ex.forEach((e,j)=>pool.push({...e,id:`${u.id}-${i}-${j}`,u:u.id}))}));
   if(pool.length<6){toast("Termine d'abord une leçon pour t'entraîner.");return}
   // pondération : erreurs récentes et anciens d'abord
-  const w=e=>{const r=S.ex[e.id]||{w:0,n:0,last:0};const age=(Date.now()-(r.last||0))/864e5;return 1+r.w*3+Math.min(age,30)/10-(r.n>3&&!r.w?0.6:0)};
+  const w=poids;
   const picked=[];let cand=pool.slice();
   while(picked.length<10&&cand.length){const tot=cand.reduce((s,e)=>s+w(e),0);let r=Math.random()*tot,k=0;for(;k<cand.length;k++){r-=w(cand[k]);if(r<=0)break}picked.push(cand[Math.min(k,cand.length-1)]);cand.splice(Math.min(k,cand.length-1),1)}
-  L={uid:onlyUnit||0,li:-1,title:onlyUnit?unit(onlyUnit).title:"Entraînement",queue:picked,idx:0,total:picked.length,ok1:0,seen:{},again:{},mode:"train"};
+  L={uid:onlyUnit||0,li:-1,title:onlyUnit?unit(onlyUnit).title:"Entraînement",queue:parNiveau(picked),idx:0,total:picked.length,ok1:0,seen:{},again:{},mode:"train"};
   show("ex");renderEx();
 }
 function renderEx(){
@@ -173,7 +186,7 @@ function renderEx(){
   const fix=L.idx>=L.total;$("#ex-cnt").textContent=fix?"Erreurs":(L.idx+1)+"/"+L.total;
   const B=$("#ex-body");B.innerHTML="";
   const btn=$("#ex-btn");btn.disabled=true;btn.textContent="Vérifier";btn.className="btn";btn.onclick=()=>check();
-  const ov=(fix?`<div class="corr">Dernière étape : corrige ${L.queue.length-L.idx>1?`tes ${L.queue.length-L.idx} erreurs`:"ton erreur"}.</div>`:"")+`<div class="ex-ov">${L.mode==="train"?"Entraînement · "+(unit(e.u||L.uid)?.title||""):(e.rappel?"Rappel · "+(unit(e.u)?.title||""):L.title)}</div>`;
+  const ov=(fix?`<div class="corr">Dernière étape : corrige ${L.queue.length-L.idx>1?`tes ${L.queue.length-L.idx} erreurs`:"ton erreur"}.</div>`:"")+`<div class="ex-ov">${L.mode==="train"?"Entraînement · "+(unit(e.u||L.uid)?.title||""):(e.rappel?"Rappel · "+(unit(e.u)?.title||""):L.title)}</div>`+(fix||e.rappel?"":`<div class="niv" role="img" aria-label="Niveau ${NIV[e.k]} sur 4 : ${NIVN[NIV[e.k]]}">${[1,2,3,4].map(n=>`<i class="${n<=NIV[e.k]?"on":""}"></i>`).join("")}<b>${NIVN[NIV[e.k]]}</b></div>`);
   L.state={};
   if(e.k==="qcm"||e.k==="tf"){
     const choices=e.k==="tf"?["Vrai","Faux"]:e.c;
@@ -191,6 +204,10 @@ function renderEx(){
   } else if(e.k==="type"){
     B.innerHTML=ov+`<div class="ex-q">${e.q}</div><div class="ex-h">Écris la réponse.</div><input class="inp" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse"><div class="fb" id="fb"></div>`;
     const inp=$("#inp");inp.oninput=()=>{btn.disabled=!inp.value.trim()};inp.onkeydown=ev=>{if(ev.key==="Enter"&&!btn.disabled)btn.click()};setTimeout(()=>inp.focus(),50);
+  } else if(e.k==="voc"){
+    const nb=e.n||e.m.length;
+    B.innerHTML=ov+`<div class="ex-q">${e.q}</div><div class="ex-h">Écris de mémoire. Les petites fautes passent.</div><textarea class="inp voc" id="inp" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ta réponse" placeholder="Ta réponse"></textarea><button class="lien sais" id="sais">Je ne sais plus</button><div class="fb" id="fb"></div>`;
+    const inp=$("#inp");inp.oninput=()=>{btn.disabled=!inp.value.trim()};$("#sais").onclick=()=>{inp.value="";check()};setTimeout(()=>inp.focus(),50);
   } else if(e.k==="pairs"){
     const left=shuffle(e.p.map((p,i)=>({t:p[0],i}))),right=shuffle(e.p.map((p,i)=>({t:p[1],i})));
     B.innerHTML=ov+`<div class="ex-q">${e.t}</div><div class="ex-h">Associe les paires.</div><div class="pairs" id="pairs">${left.map((x,n)=>`<button class="opt" data-side="l" data-i="${x.i}">${x.t}</button><button class="opt" data-side="r" data-i="${right[n].i}">${right[n].t}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
@@ -223,19 +240,21 @@ function renderEx(){
   }
 }
 function check(){
-  const e=L.queue[L.idx];let ok=false,shown="";
+  const e=L.queue[L.idx];let ok=false,shown="",titre="";
   if(e.k==="qcm"){ok=L.state.pick===e.a;$$("#ex-body .opt").forEach(o=>{o.disabled=true;if(+o.dataset.i===e.a)o.classList.add("ok");else if(+o.dataset.i===L.state.pick)o.classList.add("ko")})}
   else if(e.k==="pick"){ok=L.state.pick===e.a;$$("#ex-body .opt").forEach(o=>{o.disabled=true;if(+o.dataset.i===e.a)o.classList.add("ok");else if(+o.dataset.i===L.state.pick)o.classList.add("ko")})}
   else if(e.k==="spot"){ok=e.z[L.state.pick].ok;$$("#ex-body .zone").forEach(o=>{o.disabled=true;const i=+o.dataset.i;if(e.z[i].ok)o.classList.add("ok");else if(i===L.state.pick)o.classList.add("ko")});shown=ok?"":`Tu as touché : ${e.z[L.state.pick].l.toLowerCase()}. `}
   else if(e.k==="tf"){ok=(L.state.pick===0)===e.a;$$("#ex-body .opt").forEach(o=>{o.disabled=true;if((+o.dataset.i===0)===e.a)o.classList.add("ok");else if(+o.dataset.i===L.state.pick)o.classList.add("ko")})}
   else if(e.k==="type"){const v=norm($("#inp").value);ok=[e.a,...(e.alt||[])].some(a=>norm(a)===v);$("#inp").disabled=true;$("#inp").style.borderColor=ok?"#2E8B6B":"var(--terra)";shown=ok?"":`Réponse : <b style="display:inline">${e.a.toUpperCase()===e.a?e.a:e.a}</b>. `}
+  else if(e.k==="voc"){const c=corrigeVoc(e,$("#inp").value);ok=c.ok;titre=ok?"":(c.oui.length?`Presque : ${c.oui.length} sur ${c.need}.`:"On le revoit tout de suite.");$("#inp").disabled=true;$("#sais").remove();
+    const manque=ok?[]:c.non.slice(0,Math.max(e.n?c.need-c.oui.length:c.non.length,0));shown=`<span class="mots">${c.oui.map(x=>`<i class="oui">${x}</i>`).join("")}${manque.map(x=>`<i class="non">${x}</i>`).join("")}</span>`}
   else if(e.k==="sort"){ok=L.state.errors===0;$$("#cats .cat").forEach(o=>o.disabled=true);shown=ok?"":`${L.state.errors} erreur${L.state.errors>1?"s":""} en route. `}
   else if(e.k==="pairs"){ok=L.state.errors===0;$$("#pairs .opt").forEach(o=>o.disabled=true);shown=ok?"":`${L.state.errors} erreur${L.state.errors>1?"s":""} en route. `}
   else if(e.k==="order"){ok=L.state.picked.every((v,i)=>v===i);$$("#ord .opt").forEach(o=>{o.disabled=true;const i=+o.dataset.i;const pos=L.state.picked.indexOf(i);o.classList.add(pos===i?"ok":"ko")});shown=ok?"":`Ordre juste : ${e.items.join(" › ")}. `}
   const first=!L.seen[e.id];L.seen[e.id]=true;
   const r=S.ex[e.id]||{w:0,n:0,last:0};r.n++;r.last=Date.now();if(ok){if(first)L.ok1++;r.w=Math.max(0,r.w-1)}else{r.w=Math.min(5,r.w+2);if((L.again[e.id]||0)<2){L.again[e.id]=(L.again[e.id]||0)+1;L.queue.push(e)}}S.ex[e.id]=r;
   if(ok&&first){const f=document.createElement("div");f.className="xpfloat";f.textContent="+"+XP_OK+" XP";$("#ex-body").appendChild(f);setTimeout(()=>f.remove(),900);flyStars()}
-  const fb=$("#fb");fb.className="fb "+(ok?"ok":"ko");fb.innerHTML=`<b>${ok?["Bien joué !","Exact.","Oui !","Parfait."][Math.random()*4|0]:"Pas tout à fait."}</b><span>${shown}${e.w||""}</span>`;
+  const fb=$("#fb");fb.className="fb "+(ok?"ok":"ko");fb.innerHTML=`<b>${ok?["Bien joué !","Exact.","Oui !","Parfait."][Math.random()*4|0]:titre||"Pas tout à fait."}</b><span>${shown}${e.k==="voc"&&mots(e.w).join()===mots(e.m.map(t=>t[0]).join(" ")).join()?"":e.w||""}</span>`;
   const btn=$("#ex-btn");btn.disabled=false;btn.textContent="Continuer";btn.className="btn "+(ok?"vert":"");btn.onclick=()=>next();
   document.onkeydown=ev=>{if(ev.key==="Enter"){document.onkeydown=null;next()}};
   save();
@@ -385,7 +404,7 @@ function renderProfile(){
   <div class="card"><h3>Mes badges</h3><div class="badges">${UNITS.filter(u=>u.open&&u.lessons.length).map(u=>`<div class="${unitDone(u)?"":"lock"}">${badgeSVG(u,unitDone(u))}Ch. ${u.id}</div>`).join("")}</div></div>
   <div class="card" style="display:none"><h3>Mes chapitres validés</h3><p>${done.length?"":"Termine toutes les étapes d'un chapitre pour le tamponner « validé ». Le tampon pâlit après deux semaines sans entraînement."}</p><div class="crowns">${done.map(u=>`<div><svg viewBox="0 0 24 24" fill="none" stroke="${unitGolden(u)?'#B43B2C':'#A39C95'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Ch. ${u.id}</div>`).join("")}</div>${done.length&&gold.length<done.length?`<p style="margin-top:8px">Un tampon pâle redevient rouge avec un entraînement.</p>`:""}</div>
   <div class="card"><h3>Mes compétences</h3>${compHTML()}<div style="height:12px"></div><button class="btn vert" id="p-train">Lancer un entraînement</button></div>
-  <div class="card"><h3>Comment ça marche</h3><p>Des leçons de 3 minutes. On se teste, on ne relit pas. Une réponse ratée revient à la fin, puis dans les entraînements. Objectif : 3 leçons par semaine.</p></div>
+  <div class="card"><h3>Comment ça marche</h3><p>Des leçons de 3 minutes. Du plus facile au plus dur : tu reconnais, tu comprends, tu écris, puis tu retrouves les mots sans aide. Une réponse ratée revient à la fin, puis dans les entraînements. Objectif : 3 leçons par semaine.</p></div>
   <div class="card" id="r-card"><h3>Retrouver ma progression</h3><p>Nouveau téléphone ? Mets ton prénom et ton dernier code.</p><div style="height:8px"></div><input id="r-name" placeholder="Ton prénom" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;margin-bottom:8px"><input id="r-code" placeholder="Ton code" autocapitalize="characters" autocomplete="off" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;margin-bottom:10px"><button class="btn ghost" id="r-go">Retrouver</button><p id="r-out" style="margin-top:8px;color:var(--terra);font-weight:700"></p></div>
   <div class="card" style="border-style:dashed"><h3>Tout effacer</h3><p>La progression est enregistrée sur cet appareil.</p><div style="height:10px"></div><button class="btn ghost" id="p-reset">Repartir de zéro</button></div>`;
   $("#p-train").onclick=()=>startTraining();
