@@ -55,7 +55,7 @@ function badgeSVG(u,earned){const id="b"+u.id+(earned?"e":"l");const col=earned?
 <text font-family="DM Sans,Arial" font-size="9.5" font-weight="700" letter-spacing="1.6" fill="${col}"><textPath href="#${id}p" startOffset="2%">${COMP[u.id]||""} · CHAPITRE ${String(u.id).padStart(2,"0")} · LE STUDIO</textPath></text>
 ${earned?`<g transform="translate(60 106)"><circle r="9" fill="#B43B2C"/><path d="M-4 0l3 3 5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`:""}</svg>`}
 const OPENED={},WEEK_GOAL=3;
-const COURT={1:"Veille",2:"Brief",3:"Identité",4:"Print",5:"Web",6:"Réseaux",7:"Achats",8:"Projet",9:"Budget",10:"Production",11:"Bilan",12:"Éthique"};
+const COURT={1:"Veille",2:"Brief",3:"Identité",4:"Print",5:"Web",6:"Réseaux",7:"Achats",8:"Projet",9:"Budget",10:"Production",11:"Jour J",12:"Déontologie"};
 function weekCount(){const w=weekId();if(S.wk&&S.wk.w===w)return S.wk.n;return Object.values(S.lessons).filter(v=>weekId(new Date(v.t))===w).length}
 function bumpWeek(){const w=weekId(),n=weekCount();S.wk={w,n:n+1}}
 function openUnit(id){const u=unit(id);S.year=u.year;if(!OPENED[u.year])OPENED[u.year]=new Set();OPENED[u.year].add(id);renderPath();show("path");const el=$("#u"+id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
