@@ -242,7 +242,7 @@ function renderEx(){
     $$("#ex-body .opt").forEach(o=>o.onclick=()=>{$$("#ex-body .opt").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");L.state.pick=+o.dataset.i;btn.disabled=false});
   } else if(e.k==="pick"){
     const order=shuffle(e.v.map((x,i)=>i));
-    B.innerHTML=ov+`<div class="ex-q">${e.q}</div><div class="ex-h">Touche l'image.</div><div class="picks n${order.length}">${order.map((i,n)=>`<button class="opt vis" data-i="${i}" aria-label="Image ${"ABC"[n]}">${e.v[i]}<span class="k">${"ABC"[n]}</span></button>`).join("")}</div><div class="fb" id="fb"></div>`;
+    B.innerHTML=ov+`<div class="ex-q">${e.q}</div><div class="ex-h">Touche l'image.</div><div class="picks n${order.length} ${e.g?"g2":""}">${order.map((i,n)=>`<button class="opt vis" data-i="${i}" aria-label="Image ${"ABC"[n]}">${e.v[i]}<span class="k">${"ABC"[n]}</span></button>`).join("")}</div><div class="fb" id="fb"></div>`;
     $$("#ex-body .opt").forEach(o=>o.onclick=()=>{$$("#ex-body .opt").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");L.state.pick=+o.dataset.i;btn.disabled=false});
   } else if(e.k==="spot"){
     const [w,h]=e.s;
