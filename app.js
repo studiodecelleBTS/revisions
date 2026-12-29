@@ -91,7 +91,7 @@ function renderPath(){
   if(due)add(`<button class="cell" data-a="err"><span class="ci r"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></span><div><b>À revoir : ${fragiles()[0].t}</b><small>${due} erreur${due>1?"s":""} · 2 min</small></div>${FL}</button>`).firstChild.onclick=()=>startErreurs();
   const ic=installCard();if(ic)P.appendChild(ic);
   const qs=units.filter(u=>u.open&&u.lessons.length);
-  const q=add(`<h2 class="qh">Mes chapitres</h2><div class="quick">${qs.map(u=>{const d=u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length,n=u.lessons.length;return `<button data-u="${u.id}" aria-label="Chapitre ${u.id}, ${u.title}, ${d} leçons sur ${n}"><img src="ill/ch${u.id}.jpg" alt=""><span class="qt"><b><i>${u.id}</i>${COURT[u.id]}</b><span class="qb"><i style="width:${100*d/n}%"></i></span></span>${d===n?`<em class="fini"><svg viewBox="0 0 24 24">${CHECK}</svg></em>`:`<em class="qn">${d}/${n}</em>`}${FL}</button>`}).join("")}</div>`);
+  const q=add(`<h2 class="qh">Mes chapitres</h2><div class="quick">${qs.map(u=>{const d=u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length,n=u.lessons.length;return `<button data-u="${u.id}" aria-label="Chapitre ${u.id}, ${u.title}, ${d} leçons sur ${n}"><span class="qi ${d===n?"fait":d?"encours":""}">${u.id}</span><span class="qt"><b>${COURT[u.id]}</b><span class="qb"><i style="width:${100*d/n}%"></i></span></span>${d===n?`<em class="fini"><svg viewBox="0 0 24 24">${CHECK}</svg></em>`:`<em class="qn">${d}/${n}</em>`}${FL}</button>`}).join("")}</div>`);
   q.querySelectorAll("button").forEach(b=>b.onclick=()=>openUnit(+b.dataset.u));
 }
 function dessineUnit(u,P){
@@ -124,11 +124,11 @@ function dessineUnit(u,P){
         const st=S.lessons[lid(u.id,i)]?"done":(i===nxt?"cur":"lock");
         const x=xs[i]/W*100; const side=xs[i]>W/2?"L":"R";
         const row=document.createElement("div");row.className="row";
-        const obj=((u.id+i)%8)+1;
-        const tok=l.mix?`<button class="chest ${st} ${st==="done"&&S.last===lid(u.id,i)?"open":""}" style="left:${x}%" ${st==="lock"?"disabled":""} aria-label="${l.t}"><img src="ill/${st==="done"?"coffre_ouvert":"coffre_ferme"}.png" alt=""></button>`:`<button class="md ${st}" style="left:${x}%" ${st==="lock"?"disabled":""} aria-label="${l.t}"><span class="disc ${["","b","s"][i%3]}"></span><img src="ill/obj${obj}.png" alt="">${st==="lock"?`<span class="lk"><svg viewBox="0 0 24 24">${LOCK}</svg></span>`:""}</button>`;
+        const ic=l.mix?`<svg viewBox="0 0 24 24">${TROPHY}</svg>`:st==="done"?`<svg viewBox="0 0 24 24">${CHECK}</svg>`:`<b>${i+1}</b>`;
+        const tok=`<button class="md sobre ${st} ${l.mix?"mix":""}" style="left:${x}%" ${st==="lock"?"disabled":""} aria-label="${l.t}">${ic}</button>`;
         row.innerHTML=tok+`
-          <div class="lbl ${side} ${st}">${l.t}<small>${(l.mix?"Coffre":"Leçon "+(i+1))+" · "+Math.min(LMAX,l.ex.length)+" exercices"+(st==="cur"&&anyDone?" + rappels":"")}</small></div>`;
-        if(st!=="lock"){row.querySelector(".md,.chest").onclick=()=>startLesson(u.id,i);row.querySelector(".lbl").onclick=()=>startLesson(u.id,i);row.querySelector(".lbl").style.cursor="pointer"}
+          <div class="lbl ${side} ${st}">${l.t}<small>${(l.mix?"":"Leçon "+(i+1)+" · ")+Math.min(LMAX,l.ex.length)+" exercices"+(st==="cur"&&anyDone?" + rappels":"")}</small></div>`;
+        if(st!=="lock"){row.querySelector(".md").onclick=()=>startLesson(u.id,i);row.querySelector(".lbl").onclick=()=>startLesson(u.id,i);row.querySelector(".lbl").style.cursor="pointer"}
         trail.appendChild(row);
       });
       const br=document.createElement("div");br.className="badge-row";
