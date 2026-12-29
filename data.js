@@ -160,10 +160,10 @@ window.UNITS = [
   {k:"qcm", q:"Le titre d'une affiche doit se lire à…", c:["30 cm","1 mètre","3 mètres"], a:2, w:"Grand, contrasté, pas tout en capitales."},
   {k:"tf", s:"Un titre tout en capitales se lit mieux de loin.", a:false, w:"Les capitales ralentissent la lecture."},
   {k:"qcm", q:"Combien de typographies sur un support ?", c:["Deux, pas plus","Une par bloc de texte","Autant que de couleurs"], a:0, w:"Deux, celles de la charte."},
-  {k:"qcm", q:"Pour créer des niveaux de texte, on joue sur…", c:["une nouvelle police à chaque niveau","la taille et la graisse","la couleur du fond"], a:1, w:"Jamais une nouvelle police."},
+  {k:"qcm", q:"Pour créer des niveaux de texte, on joue sur…", c:["une nouvelle police à chaque niveau","la taille et le gras","la couleur du fond"], a:1, w:"Jamais une nouvelle police."},
   {k:"sort", t:"Ce que dit la couleur pour un fast-food", cats:["Appétit","Frais","Premium"], items:[["Rouge",0],["Vert",1],["Noir",2],["Orange",0],["Vert d'eau",1]], w:"Rouge : appétit. Vert : frais. Noir : premium."},
   {k:"type", q:"La couleur d'un support doit être celle de la…", a:"charte", alt:["charte","charte graphique"], w:"Et justifiée par ce qu'elle évoque pour la cible."},
-  {k:"type", q:"Gras, demi-gras, léger : on parle de la… de la police", a:"graisse", alt:["graisse"], w:"La graisse hiérarchise sans changer de police."}
+  {k:"type", q:"Pour faire ressortir un mot sans changer de police, on le met en…", a:"gras", w:"Le gras crée un niveau, sans nouvelle police."}
  ]},
  { t:"L'image et le cadrage", ex:[
   {k:"qcm", q:"Le plan qui donne faim :", c:["le plan d'ensemble","le plan rapproché","le gros plan"], a:2, w:"Gros plan = produit. Plan d'ensemble = le lieu."},

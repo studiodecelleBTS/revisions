@@ -1,0 +1,81 @@
+/* Exercices visuels : dessins originaux autour de Burger Braise (marque fictive du cours). Ajoutés à la fin des leçons. */
+(function(){
+const R="#C8402B",G="#1F5A45",C="#FFF4E6",Y="#F0B44C",K="#19191B",V="#7B3FA0",W="#fff",GR="#D9CFC5";
+const F='font-family="Fraunces,Georgia,serif" font-weight="700"',T='font-family="DM Sans,Arial,sans-serif" font-weight="700"';
+const svg=(w,h,x,bg=C)=>`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect width="${w}" height="${h}" fill="${bg}"/>${x}</svg>`;
+const tx=(x,y,s,t,c=K,a="middle",f=F)=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" text-anchor="${a}" ${f}>${t}</text>`;
+const re=(x,y,w,h,c,r=0,o="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${o}/>`;
+const bars=(x,y,w,n=3,c="#8C8782",g=9)=>Array.from({length:n},(_,i)=>re(x,y+i*g,i===n-1?w*.65:w,3.5,c,1.7)).join("");
+const g=(x,y,s,i,sy)=>`<g transform="translate(${x} ${y}) scale(${s} ${sy||s})">${i}</g>`;
+const BUR=`<path d="M-50 -8C-50 -42 -24 -52 0 -52S50 -42 50 -8Z" fill="#D98B3A"/><g fill="#FFE7BF"><ellipse cx="-20" cy="-34" rx="4" ry="2.300"/><ellipse cx="4" cy="-41" rx="4" ry="2.300"/><ellipse cx="25" cy="-31" rx="4" ry="2.300"/><ellipse cx="-4" cy="-25" rx="4" ry="2.300"/></g><path d="M-55 -7Q-45 8 -35 -1Q-24 9 -13 -1Q-2 9 9 -1Q20 9 31 -1Q43 8 55 -7Z" fill="#6FA35A"/><rect x="-50" y="-1" width="100" height="9" rx="4" fill="#D5472F"/><path d="M-52 7H52L36 19L22 9L4 21L-14 9Z" fill="${Y}"/><rect x="-52" y="9" width="104" height="17" rx="8" fill="#6B3420"/><path d="M-52 7H52L38 17L24 9L6 19L-12 9Z" fill="${Y}"/><path d="M-50 28H50V34Q50 46 36 46H-36Q-50 46 -50 34Z" fill="#D98B3A"/>`;
+const bur=(x,y,s)=>g(x,y,s,BUR);
+const FL='M0 -26C6 -14 17 -9 17 6C17 18 9 25 0 25S-17 18 -17 6C-17 -2 -11 -6 -9 -13C-5 -9 -3 -8 -3 -4C1 -9 2 -17 0 -26Z';
+const fl=(x,y,s,c=R)=>g(x,y,s,`<path d="${FL}" fill="${c}"/><path d="M0 2C4 7 8 10 8 15C8 21 4 24 0 24S-8 21 -8 15C-8 10 -3 8 0 2Z" fill="${c===Y?R:Y}"/>`);
+const nom=(x,y,s,c=K,a="middle")=>tx(x,y,s,"Burger Braise",c,a);
+const LOGO=(c1,c2)=>`<path d="${FL}" fill="${c1}" transform="translate(-52 0) scale(.72)"/>`+tx(-34,-1,17,"Burger",c2,"start")+tx(-34,16,17,"Braise",c2,"start");
+const logo=(x,y,s,c1=R,c2=K,sy)=>g(x,y,s,LOGO(c1,c2),sy);
+const pas=(x,y,a,b)=>re(x,y,34,10,R)+re(x+36,y,34,10,G)+re(x+72,y,34,10,Y);
+
+// ---- affiches ----
+const aBurger=svg(240,320,re(0,0,240,44,R)+tx(120,28,13,"Le midi, ça braise.",W)+bur(120,170,1.95)+bars(24,276,86,3)+logo(196,287,.62),"#FFE2C4");
+const aDeux=svg(240,320,re(0,0,240,320,Y)+bur(66,110,1.02)+bur(174,110,1.02)+tx(120,206,31,"NOUVEAU",R)+tx(120,244,31,"-20 %",G)+tx(120,282,31,"OUVERT",V));
+const aUn=svg(240,320,bur(120,140,1.85)+tx(120,268,21,"Croque le feu",W)+tx(120,294,10,"Jeudi, place du Marché",W,"middle",T),G);
+const aAir=svg(240,320,tx(24,56,25,"Croque",R,"start")+tx(24,84,25,"le feu",R,"start")+bur(120,184,1.3)+tx(24,288,11,"Menu midi 9,90 €",K,"start",T)+logo(196,284,.6));
+const aPlein=svg(240,320,re(0,0,240,320,"#FFE2C4")+tx(120,24,19,"Croque le feu !!!",R)+bur(56,74,.85)+bur(176,82,.95)+tx(66,142,14,"Menu midi 9,90 €",G)+tx(182,152,13,"Ouvert 7j/7",V)+bur(188,204,.8)+bars(8,166,118,7,K,8)+tx(62,238,15,"Livraison",R)+bur(52,276,.7)+tx(162,262,16,"NOUVEAU",G)+bars(108,274,124,5,K,8));
+const aAligne=svg(240,320,re(28,30,150,16,R,2)+re(28,52,110,16,R,2)+re(28,90,184,120,"#FFE2C4",4)+bur(120,150,1)+bars(28,230,140,3)+re(28,272,96,24,G,4));
+const aBancal=svg(240,320,re(28,30,150,16,R,2)+re(60,52,110,16,R,2)+re(14,90,184,120,"#FFE2C4",4)+bur(106,150,1)+bars(76,230,140,3)+re(44,272,96,24,G,4));
+const aDecale=svg(240,320,tx(28,54,24,"Croque le feu",R,"start")+re(28,78,184,116,"#FFE2C4",4)+bur(120,137,1)+tx(62,226,14,"Menu midi 9,90 €",K,"start",T)+bars(28,246,130,2)+re(28,278,104,24,G,4)+tx(80,294,11,"Goûtez-le",W,"middle",T));
+const aZ=svg(240,320,tx(20,48,19,"Croque le feu",R,"start")+logo(198,40,.55)+bur(120,160,1.35)+`<path d="M36 72H204L36 262H196" fill="none" stroke="${G}" stroke-width="3" stroke-dasharray="6 6"/><path d="M190 255l10 7-10 7" fill="none" stroke="${G}" stroke-width="3"/>`+["26,246","150,246"].map(p=>{const[x,y]=p.split(",");return `<rect x="${x}" y="${+y+32}" width="66" height="28" rx="5" fill="none" stroke="#8C8782" stroke-width="2" stroke-dasharray="4 4"/>`}).join("")+`<rect x="8" y="84" width="60" height="28" rx="5" fill="${C}" stroke="#8C8782" stroke-width="2" stroke-dasharray="4 4"/>`);
+const aCTA=svg(240,320,tx(120,46,25,"Croque le feu",R)+bur(120,136,1.35)+tx(120,226,12,"Grillé à la flamme, devant vous",K,"middle",T)+re(22,242,196,34,R,6)+tx(120,264,12,"Venez goûter jeudi à midi !",W,"middle",T)+tx(120,304,7,"Pour votre santé, bougez plus. mangerbouger.fr","#6B6B6B","middle",T));
+const aSlogan=svg(240,320,logo(120,40,.95)+bur(120,144,1.35)+tx(120,232,27,"Croque le feu",R)+tx(120,262,11,"Menu midi 9,90 €",K,"middle",T)+tx(120,290,9,"12 rue Nationale · 11 h 30 à 14 h","#6B6B6B","middle",T));
+const tGros=svg(240,200,tx(120,88,50,"Croque",W)+tx(120,140,50,"le feu",W),G);
+const tFin=svg(240,200,tx(120,86,12.5,"CROQUE LE FEU CE MIDI CHEZ","#4C8570","middle",T)+tx(120,106,12.5,"BURGER BRAISE À VILLEFRANCHE","#4C8570","middle",T),G);
+const resto=(x,y,s)=>g(x,y,s,re(-70,-40,140,80,"#EBD3BA",3)+re(-76,-54,152,20,R,3)+tx(0,-39,11,"Burger Braise",W)+re(-56,-20,42,30,"#BFDCD4",2)+re(14,-20,42,30,"#BFDCD4",2)+re(-10,-8,20,48,G,2));
+const cGros=svg(240,200,bur(120,108,2.35),"#F6D2A8");
+const cLoin=svg(240,200,re(0,0,240,130,"#CFE4EC")+re(0,130,240,70,"#CDBFAF")+resto(120,104,1.05)+bur(196,166,.18));
+const photo=svg(320,220,re(0,0,320,220,"#E9C79E")+bur(222,112,1.35)+[[180,194,9],[206,202,7],[236,196,9],[264,203,7],[288,194,9]].map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}" fill="#6FA35A"/><circle cx="${a[0]+11}" cy="${a[1]-7}" r="5" fill="${R}"/>`).join("")+[[176,26],[210,18],[246,28],[284,20]].map(a=>`<path d="M${a[0]} ${a[1]}q8 -9 16 0t16 0" fill="none" stroke="#B98652" stroke-width="4"/>`).join(""));
+const fond=svg(320,240,re(20,16,280,208,"#EFA08A")+re(38,34,244,172,W)+`<rect x="38" y="34" width="244" height="172" fill="none" stroke="${K}" stroke-width="2" stroke-dasharray="7 5"/>`+re(66,62,188,116,"#CFECE5")+bur(160,120,.85)+tx(160,52,9,"trait de coupe",K,"middle",T),"#F3EBE3");
+// ---- logos ----
+const l1=svg(200,150,nom(100,82,25,R),W),l2=svg(200,150,fl(100,76,1.9),W),l3=svg(200,150,logo(104,74,1.45),W);
+const pOui=svg(240,170,`<rect x="46" y="38" width="148" height="86" fill="none" stroke="#8C8782" stroke-width="1.500" stroke-dasharray="5 4"/>`+logo(124,79,1)+tx(120,156,10,"Menu midi 9,90 €",K,"middle",T));
+const pNon=svg(240,170,logo(66,34,1)+tx(66,68,11,"Menu midi 9,90 €",K,"middle",T)+tx(170,24,11,"Nouveau !",G,"middle",T)+tx(170,42,11,"Ouvert 7j/7",G,"middle",T)+bur(150,116,.9));
+const flyer=(c1,c2)=>svg(240,300,re(0,0,240,300,C)+tx(120,24,9,"La charte :","#6B6B6B","middle",T)+pas(67,32)+`<path d="M16 54H224" stroke="${GR}" stroke-width="2"/>`+tx(120,92,25,"Croque le feu",c1)+bur(120,162,1.15)+re(40,226,160,26,c2,5)+tx(120,243,11,"Menu midi 9,90 €",W,"middle",T)+logo(124,277,.6,c1));
+const fEtire=svg(240,320,tx(120,46,25,"Croque le feu",R)+bur(120,128,1.25)+re(40,200,160,28,G,5)+tx(120,218,11,"Menu midi 9,90 €",W,"middle",T)+logo(126,276,1.65,R,K,.62));
+const vec=svg(200,170,`<g transform="translate(100 92) scale(2.900)"><path d="${FL}" fill="${R}"/></g>`);
+const pix=(()=>{const rows=["....1.....","....11....","...111....","..11111...",".1111111..",".11111111.",".11111111.","..111111..","...1111..."];return svg(200,170,rows.map((r,y)=>[...r].map((c,x)=>c==="1"?re(24+x*15.5,16+y*15.5,15.7,15.7,(x+y)%3?R:"#D9644F"):"").join("")).join(""))})();
+// ---- documents ----
+const art=(ok)=>svg(220,190,re(14,12,192,166,W,6)+re(26,24,80,52,"#CFECE5",4)+re(114,26,80,9,K,2)+re(114,41,62,9,K,2)+(ok?tx(114,68,9.5,"12 déc. 2026",R,"start",T)+tx(26,94,9.5,"Par Lina Morel, journaliste",G,"start",T):"")+bars(26,ok?106:94,168,ok?7:8,"#CFC6BD",9.5),"#F3EBE3");
+const mood=svg(220,190,re(12,12,80,74,R,3)+re(98,12,110,46,Y,3)+bur(52,54,.6)+fl(126,36,.7)+re(98,64,52,60,G,3)+re(156,64,52,60,"#EBD3BA",3)+re(12,92,80,86,"#6B3420",3)+tx(182,102,26,"Aa",K)+[R,G,Y,"#EBD3BA"].map((c,i)=>`<circle cx="${112+i*27}" cy="154" r="11" fill="${c}" stroke="#fff" stroke-width="2"/>`).join(""));
+const tab=(rows,w=320,h0=30,cw=[120,66,66,68])=>{let y=0,o="";rows.forEach((r,i)=>{let x=0;r.forEach((c,j)=>{o+=`<rect x="${x}" y="${y}" width="${cw[j]}" height="${h0}" fill="${i?W:"#CFECE5"}" stroke="${GR}"/>`+tx(j&&i?x+cw[j]-7:x+7,y+h0/2+4,11,c,K,j&&i?"end":"start",T);x+=cw[j]});y+=h0});return svg(w,y,o,W)};
+const tPrix=svg(220,190,re(12,12,196,166,W,4)+["Pain|0,40 €","Steak|1,60 €","Fromage|0,35 €","Salade|0,20 €"].map((l,i)=>{const[a,b]=l.split("|");return tx(26,44+i*36,14,a,K,"start",T)+tx(194,44+i*36,14,b,K,"end",T)+`<path d="M22 ${56+i*36}H198" stroke="${GR}"/>`}).join(""),"#F3EBE3");
+const brief=svg(300,250,re(14,10,272,230,W,8)+tx(30,40,17,"Brief client",R,"start")+[["Client","Burger Braise"],["Objectif","300 menus en février"],["Cible","Jeunes actifs"],["Budget","À voir plus tard…"]].map((l,i)=>re(26,56+i*44,248,36,"#FAF4EE",5)+tx(36,78+i*44,12,l[0],G,"start",T)+tx(112,78+i*44,12,l[1],K,"start",T)).join(""),"#F3EBE3");
+const xls=tab([["Poste","Qté","Prix","Coût"],["Flyers","500","0,12","=B2*C2"],["Affiches","20","4,50","=B3*C3"],["Badges","80","0,90","72"],["Tables","6","15","=B5*C5"]]);
+const bud=tab([["Poste","Prévu","Réalisé"],["Salle","950 €","940 €"],["Traiteur","1 200 €","1 180 €"],["Impression","400 €","520 €"],["Sono","300 €","300 €"]],320,32,[140,90,90]);
+const z=(l,x,y,w,h,ok)=>({l,x,y,w,h,ok:!!ok});
+const lig=(n,y,h,a,w=320)=>Array.from({length:n},(_,i)=>z(a[i][0],0,y+i*h,w,h,a[i][1]));
+
+const V_={
+"1-0":[{k:"pick",q:"Quel article tu gardes ?",v:[art(true),art(false)],a:0,w:"Une date et une signature : on peut vérifier."}],
+"1-3":[{k:"pick",q:"Lequel est un moodboard ?",v:[mood,tPrix],a:0,w:"Couleurs, matières, typo : il montre une ambiance."}],
+"2-0":[{k:"spot",q:"Touche la ligne à compléter avec le client.",svg:brief,s:[300,250],z:[z("Client",26,56,248,36),z("Objectif",26,100,248,36),z("Cible",26,144,248,36),z("Budget",26,188,248,36,1)],w:"Sans budget, on ne peut pas proposer juste."}],
+"2-3":[{k:"spot",q:"Touche le slogan.",svg:aSlogan,s:[240,320],z:[z("Logo",56,12,128,54),z("Burger",50,72,140,126),z("Slogan",22,206,196,36,1),z("Offre",50,246,140,24),z("Adresse",40,274,160,26)],w:"Court et facile à retenir."}],
+"3-0":[{k:"pick",q:"Lequel est un logo combiné ?",v:[l1,l2,l3],a:2,w:"Un symbole et un nom, ensemble."}],
+"3-1":[{k:"pick",q:"Quel logo a sa zone de protection ?",v:[pOui,pNon],a:0,w:"Du vide tout autour. Rien ne colle au logo."}],
+"3-2":[{k:"spot",q:"Touche la faute de charte.",svg:fEtire,s:[240,320],z:[z("Slogan",26,20,188,36),z("Burger",50,62,140,130),z("Offre",40,200,160,28),z("Logo étiré",16,250,192,52,1)],w:"Le logo est étiré. On ne le déforme jamais."},
+ {k:"pick",q:"Quel flyer respecte la charte ?",v:[flyer(R,G),flyer(V,"#2F6FD0")],a:0,w:"Le violet et le bleu ne sont pas dans la charte."}],
+"3-3":[{k:"pick",q:"On agrandit le logo. Lequel est vectoriel ?",v:[vec,pix],a:0,w:"Des tracés, donc net à toutes les tailles."}],
+"4-0":[{k:"spot",q:"Touche le point d'entrée.",svg:aBurger,s:[240,320],z:[z("Accroche",0,0,240,44),z("Burger",14,62,212,204,1),z("Détails",18,270,100,36),z("Logo",146,268,90,40)],w:"Le plus gros, le plus contrasté : on le voit en premier."},
+ {k:"pick",q:"Quelle affiche a un seul point d'entrée ?",v:[aUn,aDeux],a:0,w:"À côté, tout crie en même temps : l'œil hésite."}],
+"4-1":[{k:"spot",q:"Lecture en Z : où va l'appel à l'action ?",svg:aZ,s:[240,320],z:[z("À gauche",8,84,60,28),z("En bas à gauche",26,278,66,28),z("En bas à droite",150,278,66,28,1)],w:"L'œil finit en bas à droite."}],
+"4-2":[{k:"spot",q:"Touche l'élément mal aligné.",svg:aDecale,s:[240,320],z:[z("Accroche",20,30,190,34),z("Image",28,78,184,116),z("Offre",52,208,150,26,1),z("Bouton",28,278,104,24)],w:"Tout part du même bord, sauf l'offre."},
+ {k:"pick",q:"Quelle affiche respire ?",v:[aAir,aPlein],a:0,w:"Les blancs guident l'œil."}],
+"4-3":[{k:"pick",q:"Quel titre se lit à 3 mètres ?",v:[tGros,tFin],a:0,w:"Grand, court, contrasté."}],
+"4-4":[{k:"pick",q:"Quel cadrage donne faim ?",v:[cGros,cLoin],a:0,w:"Gros plan : on ne voit que le produit."},
+ {k:"spot",q:"Où poser le texte ?",svg:photo,s:[320,220],z:[z("Zone calme",10,24,136,172,1),z("Sur le burger",152,40,142,132),z("Sur la salade",166,178,142,38)],w:"Une zone calme : le texte reste lisible."}],
+"4-5":[{k:"spot",q:"Touche l'appel à l'action.",svg:aCTA,s:[240,320],z:[z("Accroche",28,20,184,36),z("Burger",48,66,144,136),z("Preuve",22,212,196,22),z("Appel à l'action",22,242,196,34,1),z("Mention",22,290,196,22)],w:"Un verbe d'action et un rendez-vous."}],
+"4-7":[{k:"spot",q:"Touche le fond perdu.",svg:fond,s:[320,240],z:[z("Fond perdu",20,16,280,208,1),z("Entre la coupe et le contenu",38,34,244,172),z("Zone de contenu",66,62,188,116)],w:"3 mm autour, coupés au massicot."}],
+"9-2":[{k:"spot",q:"Touche la cellule à corriger.",svg:xls,s:[320,150],z:[z("D2",252,30,68,30),z("D3",252,60,68,30),z("D4",252,90,68,30,1),z("D5",252,120,68,30)],w:"72 est tapé à la main. Il faut =B4*C4."}],
+"9-5":[{k:"spot",q:"Touche le poste en dépassement.",svg:bud,s:[320,160],z:lig(4,32,32,[["Salle"],["Traiteur"],["Impression",1],["Sono"]]),w:"520 € dépensés pour 400 € prévus."}]
+};
+UNITS.forEach(u=>u.lessons.forEach((l,i)=>{const v=V_[u.id+"-"+i];if(v)l.ex=l.ex.concat(v)}));
+})();
