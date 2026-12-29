@@ -47,11 +47,26 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random(
 // ---------- navigation ----------
 const RANG={path:0,train:0,prof:0,inst:0,chap:1,ex:2,rw:3};let ICI="";
 const vibre=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-function show(id){const n=$("#s-"+id),a=RANG[ICI]||0,b=RANG[id]||0;$$(".screen").forEach(x=>x.classList.remove("on","de-d","de-g","de-b","fondu"));n.classList.add("on");
-  if(ICI&&ICI!==id)n.classList.add(id==="ex"?"de-b":b>a?(id==="rw"?"fondu":"de-d"):b<a?"de-g":"fondu");ICI=id;
-  $("#nav").style.display=(id==="ex"||id==="rw"||id==="inst")?"none":"flex";$$("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.s===id||(id==="chap"&&x.dataset.s==="path")));window.scrollTo(0,0)}
+const ONGLET={path:0,train:1,prof:2},calme=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;let SANS=false;
+// copie de l'écran quitté : il sort pendant que le nouveau entre
+function fantome(old,mvt){const y=scrollY,w=document.createElement("div");w.className="fantome "+mvt;w.setAttribute("aria-hidden","true");w.inert=true;
+  const c=old.cloneNode(true);c.classList.remove("entre");c.style.marginTop=-y+"px";const h=c.querySelector(".hdr");if(h&&getComputedStyle(old.querySelector(".hdr")).position==="sticky"){h.style.position="relative";h.style.top=y+"px"}
+  const b=old.querySelector(".ex-body");w.appendChild(c);$("#app").appendChild(w);if(b)c.querySelector(".ex-body").scrollTop=b.scrollTop;setTimeout(()=>w.remove(),380)}
+function show(id){const n=$("#s-"+id),old=ICI&&ICI!==id?$("#s-"+ICI):null,a=RANG[ICI]||0,b=RANG[id]||0;
+  $$(".fantome").forEach(x=>x.remove());
+  const mvt=id==="rw"?"zoom":ICI==="rw"||ICI==="ex"?"descend":id==="ex"?"monte":id==="train"||id==="prof"?"onglet":b>a?"pousse":b<a?"tire":"onglet";
+  if(old&&!SANS&&!calme())fantome(old,mvt);
+  $$("#app>.screen").forEach(x=>x.classList.remove("on","entre","n-pousse","n-tire","n-monte","n-descend","n-zoom","n-onglet"));n.classList.add("on");
+  if(old&&!SANS)n.classList.add("n-"+mvt);
+  if(!old||!SANS&&mvt!=="descend"&&mvt!=="tire"){n.classList.add("entre");clearTimeout(n._e);n._e=setTimeout(()=>n.classList.remove("entre"),1100)}
+  if(ICI!==id)ICI=id;SANS=false;
+  const N=$("#nav");N.classList.toggle("cache",id==="ex"||id==="rw"||id==="inst");$$("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.s===id||(id==="chap"&&x.dataset.s==="path")));if(id in ONGLET)N.style.setProperty("--o",ONGLET[id]);window.scrollTo(0,0)}
+// chiffres qui montent
+function compte(el,to,pre=""){el.textContent=pre+to;if(calme()||to<2)return;const t0=performance.now(),d=550;(function f(t){const p=Math.min(1,Math.max(0,(t-t0)/d));el.textContent=pre+Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
+// la couverture bouge moins vite que la page
+let par=0;addEventListener("scroll",()=>{if(par||!isOn("chap")||calme())return;par=requestAnimationFrame(()=>{par=0;const im=$("#chap .uban img"),tx=$("#chap .uban .tx"),y=scrollY;if(im&&y<320){im.style.transform=`translateY(${Math.max(0,y)*.4}px) scale(${1+Math.max(0,-y)/400})`;tx.style.opacity=Math.max(0,1-y/210)}})},{passive:true});
 $$("#nav button").forEach(b=>b.onclick=()=>{if(b.dataset.s==="train"){renderReviser();show("train")}else if(b.dataset.s==="prof"){renderProfile();show("prof")}else goHome()});
-$$(".years button").forEach(b=>b.onclick=()=>{S.year=+b.dataset.y;save();renderPath()});
+$$(".years button").forEach(b=>b.onclick=()=>{if(S.year===+b.dataset.y)return;S.year=+b.dataset.y;save();renderPath();const n=$("#s-path");n.classList.remove("entre");void n.offsetWidth;n.classList.add("entre");clearTimeout(n._e);n._e=setTimeout(()=>n.classList.remove("entre"),1100)});
 
 // ---------- parcours ----------
 const COMP={1:"VEILLE CRÉATIVE",2:"STRATÉGIE",3:"IDENTITÉ VISUELLE",4:"PRINT",5:"WEB & UX",6:"SOCIAL MEDIA",7:"ACHATS",8:"PROJET",9:"BUDGET",10:"PRODUCTION",11:"BILAN",12:"DÉONTOLOGIE"};
@@ -72,7 +87,7 @@ function openUnit(id,sansHisto){const u=unit(id);if(!u||!u.lessons.length)return
   renderChap();show("chap")}
 function renderChap(){const u=unit(CH),P=$("#chap");$("#chap-n").textContent="Chapitre "+u.id;P.innerHTML="";dessineUnit(u,P)}
 function renderPath(){
-  $$(".years button").forEach(b=>b.classList.toggle("on",+b.dataset.y===S.year));
+  $$(".years button").forEach(b=>b.classList.toggle("on",+b.dataset.y===S.year));$(".years").classList.toggle("deux",S.year===2);
   $("#xp").textContent=S.xp;$("#streak").textContent=streak();
   const units=UNITS.filter(u=>u.year===S.year);
   $("#nunits").textContent=units.length+" chapitres";
@@ -206,11 +221,11 @@ function renderReviser(){
   const all=us.every(u=>RV.u.has(u.id)),nb=reste([...RV.u]);
   $("#reviser").innerHTML=`${due?`<h2 class="qh prio">À revoir en priorité</h2><div class="liste">${fragiles().slice(0,3).map(x=>`<button data-f="${x.u}-${x.i}"><i class="pt"></i><span><b>${x.t}</b><small>${x.u} · ${COURT[x.u]}</small></span><svg class="fl" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join("")}${due>1?`<button id="rv-err" class="tt">Revoir mes ${due} erreurs</button>`:""}</div>`:""}
   <div class="rv-h"><div><h2 class="qh">Avant l'examen</h2><p class="rv-r">${RV.u.size&&!nb?"Rien à revoir":RV.u.size?`${nb} question${nb>1?"s":""} à faire ou à revoir`:"Choisis tes chapitres."}</p></div><button class="puce" id="rv-all">${all?"Tout enlever":"Tout choisir"}</button></div>
-  ${[1,2].map(y=>`<div class="rv-y">${y===1?"1re":"2e"} année</div><div class="rv-g">${us.filter(u=>u.year===y).map(u=>`<button class="rv-c ${RV.u.has(u.id)?"on":""}" data-u="${u.id}" aria-pressed="${RV.u.has(u.id)}" aria-label="Chapitre ${u.id}, ${COURT[u.id]}"><i>${u.id}</i>${COURT[u.id]}</button>`).join("")}</div>`).join("")}
-  <div class="rv-bas"><div class="rv-n" role="group" aria-label="Nombre de questions">${[10,20].map(n=>`<button class="${RV.n===n?"on":""}" data-n="${n}" aria-pressed="${RV.n===n}">${n} questions</button>`).join("")}</div>${RV.u.size&&!nb?`<p class="rv-ok">Tout est juste. Bravo !</p><button class="btn vert" id="rv-re">Tout refaire</button>`:`<button class="btn" id="rv-go" ${RV.u.size?"":"disabled"}>C'est parti</button>`}</div>`;
+  ${[1,2].map(y=>`<div class="rv-y">${y===1?"1re":"2e"} année</div><div class="rv-g">${us.filter(u=>u.year===y).map(u=>`<button class="rv-c ${RV.u.has(u.id)?"on":""} ${RV.der===u.id?"touche":""}" data-u="${u.id}" aria-pressed="${RV.u.has(u.id)}" aria-label="Chapitre ${u.id}, ${COURT[u.id]}"><i>${u.id}</i>${COURT[u.id]}</button>`).join("")}</div>`).join("")}
+  <div class="rv-bas"><div class="rv-n ${RV.n===20?"deux":""} ${RV.gl?"glisse":""}" role="group" aria-label="Nombre de questions">${[10,20].map(n=>`<button class="${RV.n===n?"on":""}" data-n="${n}" aria-pressed="${RV.n===n}">${n} questions</button>`).join("")}</div>${RV.u.size&&!nb?`<p class="rv-ok">Tout est juste. Bravo !</p><button class="btn vert" id="rv-re">Tout refaire</button>`:`<button class="btn" id="rv-go" ${RV.u.size?"":"disabled"}>C'est parti</button>`}</div>`;
   const re=()=>{const y=scrollY;renderReviser();scrollTo(0,y)};
-  $$("#reviser .rv-c").forEach(b=>b.onclick=()=>{const i=+b.dataset.u;RV.u.has(i)?RV.u.delete(i):RV.u.add(i);re()});
-  $$("#reviser .rv-n button").forEach(b=>b.onclick=()=>{RV.n=+b.dataset.n;re()});
+  $$("#reviser .rv-c").forEach(b=>b.onclick=()=>{const i=+b.dataset.u;RV.u.has(i)?RV.u.delete(i):RV.u.add(i);RV.der=i;re();RV.der=0});
+  $$("#reviser .rv-n button").forEach(b=>b.onclick=()=>{if(RV.n===+b.dataset.n)return;RV.n=+b.dataset.n;RV.gl=1;re();RV.gl=0});
   $("#rv-all").onclick=()=>{RV.u=new Set(all?[]:us.map(u=>u.id));re()};
   if($("#rv-go"))$("#rv-go").onclick=()=>startExam([...RV.u],RV.n);if($("#rv-re"))$("#rv-re").onclick=()=>startExam([...RV.u],RV.n,true);
   if($("#rv-err"))$("#rv-err").onclick=()=>startErreurs();
@@ -235,7 +250,9 @@ function renderEx(){
   const e=L.queue[L.idx];
   $("#ex-bar").style.width=(100*Math.min(L.idx,L.total)/L.total)+"%";
   const fix=L.idx>=L.total;$("#ex-cnt").textContent=fix?"Erreurs":(L.idx+1)+"/"+L.total;
-  const B=$("#ex-body"),F=$(".ex-foot");B.innerHTML="";B.scrollTop=0;F.className="ex-foot";F.querySelectorAll(".fb").forEach(x=>x.remove());
+  const B=$("#ex-body"),F=$(".ex-foot");$$(".exg").forEach(x=>x.remove());
+  if(B.firstChild&&L.idx>0&&!calme()){const g=document.createElement("div");g.className="exg";g.setAttribute("aria-hidden","true");g.inert=true;g.innerHTML=B.innerHTML;g.querySelectorAll(".xpfloat").forEach(x=>x.remove());g.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));g.style.top=B.offsetTop+"px";g.style.height=B.clientHeight+"px";$("#s-ex").appendChild(g);g.scrollTop=B.scrollTop;setTimeout(()=>g.remove(),370)}
+  B.classList.remove("ent");void B.offsetWidth;B.classList.add("ent");B.classList.toggle("suite",L.idx>0);B.innerHTML="";B.scrollTop=0;F.className="ex-foot";F.querySelectorAll(".fb").forEach(x=>x.remove());
   const btn=$("#ex-btn");btn.disabled=true;btn.textContent="Vérifier";btn.className="btn";btn.onclick=()=>check();
   const ov=(fix?`<div class="corr">Dernière étape : corrige ${L.queue.length-L.idx>1?`tes ${L.queue.length-L.idx} erreurs`:"ton erreur"}.</div>`:"")+`<div class="ex-ov">${L.mode==="train"?(L.exam?"Examen · ":"Entraînement · ")+(unit(e.u||L.uid)?.title||""):(e.rappel?"Rappel · "+(unit(e.u)?.title||""):L.title)}</div>`+(fix||e.rappel?"":`<div class="niv" role="img" aria-label="Niveau ${NIV[e.k]} sur 4 : ${NIVN[NIV[e.k]]}">${[1,2,3,4].map(n=>`<i class="${n<=NIV[e.k]?"on":""}"></i>`).join("")}<b>${NIVN[NIV[e.k]]}</b></div>`);
   L.state={};
@@ -254,11 +271,11 @@ function renderEx(){
     $$("#ex-body .zone").forEach(o=>o.onclick=()=>{$$("#ex-body .zone").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");L.state.pick=+o.dataset.i;btn.disabled=false});
   } else if(e.k==="type"){
     B.innerHTML=ov+`<div class="ex-q">${e.q}</div><div class="ex-h">Écris la réponse.</div><input class="inp" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse"><div class="fb" id="fb"></div>`;
-    const inp=$("#inp");inp.oninput=()=>{btn.disabled=!inp.value.trim()};inp.onkeydown=ev=>{if(ev.key==="Enter"&&!btn.disabled)btn.click()};setTimeout(()=>inp.focus(),50);
+    const inp=$("#inp");inp.oninput=()=>{btn.disabled=!inp.value.trim()};inp.onkeydown=ev=>{if(ev.key==="Enter"&&!btn.disabled)btn.click()};setTimeout(()=>inp.focus({preventScroll:true}),50);
   } else if(e.k==="voc"){
     const nb=e.n||e.m.length;
     B.innerHTML=ov+`<div class="ex-q">${e.q}</div><div class="ex-h">Écris de mémoire. Les petites fautes passent.</div><textarea class="inp voc" id="inp" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ta réponse" placeholder="Ta réponse"></textarea><button class="lien sais" id="sais">Je ne sais plus</button><div class="fb" id="fb"></div>`;
-    const inp=$("#inp");inp.oninput=()=>{btn.disabled=!inp.value.trim()};$("#sais").onclick=()=>{inp.value="";check()};setTimeout(()=>inp.focus(),50);
+    const inp=$("#inp");inp.oninput=()=>{btn.disabled=!inp.value.trim()};$("#sais").onclick=()=>{inp.value="";check()};setTimeout(()=>inp.focus({preventScroll:true}),50);
   } else if(e.k==="pairs"){
     const left=shuffle(e.p.map((p,i)=>({t:p[0],i}))),right=shuffle(e.p.map((p,i)=>({t:p[1],i})));
     B.innerHTML=ov+`<div class="ex-q">${e.t}</div><div class="ex-h">Associe les paires.</div><div class="pairs" id="pairs">${left.map((x,n)=>`<button class="opt" data-side="l" data-i="${x.i}">${x.t}</button><button class="opt" data-side="r" data-i="${right[n].i}">${right[n].t}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
@@ -332,7 +349,7 @@ function finish(){
   $("#rw-sub").textContent=unitJustDone?u.title:(L.exam?(w=>w[1][0]<w[1][1]?"À revoir d'abord : chapitre "+w[0]+", "+COURT[w[0]]+".":"Tout est juste !")(Object.entries(L.per).sort((x,y)=>x[1][0]/x[1][1]-y[1][0]/y[1][1])[0]):L.mode==="train"?"Les notions ratées reviendront plus souvent.":(u?u.lessons[L.li].t:""));
   $("#rw-bt").textContent=unitJustDone?"Bravo":(L.ok1===L.total?"Sans faute":"Le conseil");
   $("#rw-tip").textContent=unitJustDone?"Tout le chapitre tient. Reviens le visiter dans une semaine avec un entraînement, c'est là que ça devient durable.":(L.ok1===L.total?"Rien à redire. La prochaine leçon t'attend sur le parcours.":TIPS[Math.random()*TIPS.length|0]);
-  $("#rw-xp").textContent="+"+gained;$("#rw-xp-total").textContent=S.xp;$("#rw-score").textContent=L.ok1+"/"+L.total;$("#rw-left").textContent=left;
+  compte($("#rw-xp"),gained,"+");$("#rw-xp-total").textContent=S.xp;$("#rw-score").textContent=L.ok1+"/"+L.total;$("#rw-left").textContent=left;
   $("#rw-again").style.display=left?"block":"none";
   $("#rw-btn").textContent=unitJustDone?"Retour au parcours":"Continuer";
   const c=$("#confetti");c.innerHTML="";if(L.ok1>=L.total*0.7||unitJustDone||monte){const cols=["#B43B2C","#E0876A","#CFECE5","#D9A43B","#124942"];for(let i=0;i<36;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.background=cols[i%5];s.style.animationDelay=(Math.random()*.8+(chest?1.1:0))+"s";c.appendChild(s)}}
@@ -346,7 +363,7 @@ $("#q-stay").onclick=closeQuit;$("#quit").onclick=ev=>{if(ev.target.id==="quit")
 const sortir=()=>{$("#quit").hidden=true;document.onkeydown=null;if(L.exam){renderReviser();show("train")}else if(L.uid)openUnit(L.uid);else goHome()};
 $("#q-go").onclick=sortir;$("#chap-back").onclick=goHome;
 // bouton retour du téléphone
-addEventListener("popstate",()=>{const m=location.hash.match(/^#u(\d+)$/);
+addEventListener("popstate",ev=>{SANS=!!ev.hasUAVisualTransition;const m=location.hash.match(/^#u(\d+)$/);
   if($("#s-ex").classList.contains("on")){try{history.pushState(null,"",L.uid?"#u"+L.uid:base())}catch(e){}$("#quit").hidden=false;$("#q-stay").focus();return}
   if(m)openUnit(+m[1],true);else if(!/verif/.test(location.hash))goHome()});
 

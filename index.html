@@ -381,6 +381,48 @@ html,body{overscroll-behavior-y:none}#app{overflow:clip;-webkit-user-select:none
 .md.sobre,.md.sobre.lock{width:64px;height:64px;top:12px;border:0;background:#fff;box-shadow:0 2px 10px rgba(60,30,20,.1);color:var(--encre)}.md.sobre b{font-family:"Fraunces",Georgia,serif;font-size:25px}.md.sobre svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .md.sobre.done{background:var(--menthe);color:var(--vert);box-shadow:none}.md.sobre.done::after,.md.sobre.cur::before{display:none}.md.sobre.cur{background:var(--terra);color:#fff;box-shadow:0 6px 16px rgba(180,59,44,.32);animation:none}.md.sobre.cur::after{inset:0}.md.sobre.lock{background:#F1EAE2;color:#8C837B;box-shadow:none}
 .lbl.cur{animation:none}
+/* ===== mouvement ===== */
+:root{--ios:cubic-bezier(.22,.9,.28,1);--ressort:cubic-bezier(.3,1.5,.5,1)}
+.fantome{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:430px;margin-left:min(-50vw,0px);overflow:hidden;pointer-events:none;background:var(--fond)}@media(min-width:430px){.fantome{margin-left:-215px}}.fantome>.screen{display:flex;animation:none!important}.fantome .hdr{animation:none!important}
+#app>.fantome{position:fixed;z-index:0}#app>.fantome.tire,#app>.fantome.descend{z-index:3}
+.screen{background:var(--fond)}
+@keyframes ed{from{transform:translateX(100%)}}@keyframes sg{to{transform:translateX(-26%);filter:brightness(.88)}}@keyframes sd{to{transform:translateX(100%)}}@keyframes eg{from{transform:translateX(-26%)}}
+@keyframes eb{from{transform:translateY(100%)}}@keyframes recule{to{transform:scale(.94);filter:brightness(.85);border-radius:28px}}@keyframes sb{to{transform:translateY(100%)}}@keyframes avance{from{transform:scale(.95)}}
+@keyframes ez{from{opacity:0;transform:scale(.94)}}@keyframes so{to{opacity:0}}@keyframes eo{from{opacity:0}}
+.n-pousse{animation:ed .36s var(--ios);box-shadow:-12px 0 40px rgba(40,20,10,.18)}.fantome.pousse{animation:sg .36s var(--ios) forwards}
+.n-tire{animation:eg .34s var(--ios)}.fantome.tire{animation:sd .34s var(--ios) forwards;box-shadow:-12px 0 40px rgba(40,20,10,.18)}
+.n-monte{animation:eb .36s var(--ios);z-index:2}.fantome.monte{animation:recule .36s var(--ios) forwards}
+.n-descend{animation:avance .34s var(--ios)}.fantome.descend{animation:sb .34s cubic-bezier(.4,0,.7,.4) forwards;border-radius:28px 28px 0 0}
+.n-zoom{animation:ez .36s var(--ios)}.fantome.zoom{animation:so .2s forwards}.n-onglet{animation:eo .22s ease-out}.fantome.onglet{animation:so .14s forwards}
+#s-train.n-tire,#s-train.n-descend{animation:none}
+/* barre du bas : la pastille glisse d'un onglet à l'autre */
+.nav{transition:transform .32s var(--ios)}.nav.cache{transform:translate(-50%,115%);visibility:hidden;transition:transform .3s var(--ios),visibility 0s .3s}
+.nav::after{content:"";position:absolute;top:8px;left:calc(12px + (100% - 24px)/6 - 30px);width:60px;height:32px;border-radius:16px;background:var(--blush);transform:translateX(calc(var(--o,0)*(min(100vw,430px) - 24px)/3));transition:transform .38s var(--ressort);z-index:-1}
+.nav button.on svg{background:none;animation:saute .4s var(--ressort)}@keyframes saute{0%{transform:scale(.8)}}.nav button{transition:color .2s}
+/* sélecteurs : le curseur glisse */
+.years,.rv-n{position:relative;isolation:isolate}.years::before,.rv-n::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;background:#fff;box-shadow:0 1px 4px rgba(60,30,20,.16);transition:transform .32s var(--ios)}.years.deux::before,.rv-n.deux::before{transform:translateX(100%)}
+.years button.on,.rv-n .on{background:none;box-shadow:none}.years button,.rv-n button{transition:color .2s}.rv-n.glisse::before{animation:cur1 .3s var(--ios)}.rv-n.glisse.deux::before{animation:cur2 .3s var(--ios)}@keyframes cur1{from{transform:translateX(100%)}}@keyframes cur2{from{transform:none}}
+.rv-c.touche{animation:rebond .34s var(--ressort)}@keyframes rebond{0%{transform:scale(.88)}}
+/* arrivée en cascade */
+@keyframes arrive{from{opacity:0;transform:translateY(18px)}}@keyframes eclot{from{opacity:0;transform:scale(.6)}}@keyframes rempl{from{width:0}}@keyframes tour{from{stroke-dasharray:0 100}}
+.entre .path>*,.entre #reviser>*:not(.rv-bas),.entre .prof>*{animation:arrive .46s var(--ios) both}
+.entre .path>:nth-child(2),.entre #reviser>:nth-child(2),.entre .prof>:nth-child(2){animation-delay:.05s}.entre .path>:nth-child(3),.entre #reviser>:nth-child(3),.entre .prof>:nth-child(3){animation-delay:.1s}.entre .path>:nth-child(4),.entre #reviser>:nth-child(4),.entre .prof>:nth-child(4){animation-delay:.15s}.entre .path>:nth-child(n+5),.entre #reviser>:nth-child(n+5),.entre .prof>:nth-child(n+5){animation-delay:.2s}
+.entre .qb i,.entre .mb i{animation:rempl .8s .3s var(--ios) both}.entre .ring .v{animation:tour .9s .25s var(--ios) both}
+.entre .trail .row,.entre .trail .badge-row{animation:arrive .42s var(--ios) both}
+.entre .trail .row:nth-of-type(1){animation-delay:.14s}.entre .trail .row:nth-of-type(2){animation-delay:.19s}.entre .trail .row:nth-of-type(3){animation-delay:.24s}.entre .trail .row:nth-of-type(4){animation-delay:.29s}.entre .trail .row:nth-of-type(5){animation-delay:.34s}.entre .trail .row:nth-of-type(n+6){animation-delay:.39s}
+.hero img{animation:souffle 16s ease-in-out infinite alternate}@keyframes souffle{to{transform:scale(1.09)}}.entre #chap .uban img{animation:couv .7s var(--ios)}@keyframes couv{from{transform:scale(1.14)}}
+/* questions */
+.exg{position:absolute;left:0;right:0;overflow:hidden;padding:14px 18px 22px;pointer-events:none;animation:qs .36s var(--ios) forwards;z-index:0}@keyframes qs{to{transform:translateX(-100%)}}#s-ex{overflow:clip}
+.ex-body{animation:none}.ex-body.ent.suite{animation:qe .36s var(--ios)}@keyframes qe{from{transform:translateX(100%)}}
+.ent:not(.suite) :is(.opts,.picks,.pairs,.cats)>*{animation:arrive .36s var(--ios) both}.ent :is(.opts,.picks,.pairs,.cats)>:nth-child(2){animation-delay:.05s}.ent :is(.opts,.picks,.pairs,.cats)>:nth-child(3){animation-delay:.1s}.ent :is(.opts,.picks,.pairs,.cats)>:nth-child(n+4){animation-delay:.14s}
+.opt{transition:transform .14s,background .2s,border-color .2s}.opt .k,.vh i{transition:background .2s,border .16s,color .2s}.btn{transition:transform .14s,background .25s}
+.ent .opt.ok,.zone.ok{animation:juste .42s var(--ressort)}@keyframes juste{40%{transform:scale(1.035)}}.ent .opt.ko,.zone.ko{animation:shake .36s}
+.feuille .fb b{animation:arrive .4s .08s var(--ios) both}.feuille .fb>span{display:block;animation:arrive .4s .14s var(--ios) both}.mots i{animation:eclot .34s var(--ressort) both}.mots i:nth-child(2){animation-delay:.07s}.mots i:nth-child(3){animation-delay:.14s}.mots i:nth-child(n+4){animation-delay:.2s}
+.niv i{transition:background .3s}.quit>div{animation:monte .32s var(--ios)}.quit{animation:eo .2s}
+/* fin de leçon */
+.entre #rw-title,.entre #rw-sub{animation:arrive .45s .12s var(--ios) both}.entre .stat{animation:eclot .42s .24s var(--ressort) both}.entre .stat:nth-child(2){animation-delay:.32s}.entre .stat:nth-child(3){animation-delay:.4s}.entre .parch div i{animation:rempl .8s .3s var(--ios) both}.entre #rw-btn{animation:arrive .42s .44s var(--ios) both}
+.pli[open]>*:not(summary){animation:arrive .3s var(--ios)}.card-item.pop{animation:eclot .3s var(--ressort)}.toast{transition:opacity .2s,transform .3s var(--ressort);transform:translate(-50%,14px)}.toast.on{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.fantome,.exg{display:none}}
 @media(max-width:350px){.rv-c{font-size:12px}.ht>b{font-size:26px}}
 </style>
 </head>
