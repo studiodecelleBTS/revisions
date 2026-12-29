@@ -49,18 +49,34 @@ const RANG={path:0,train:0,prof:0,inst:0,chap:1,ex:2,rw:3};let ICI="";
 const vibre=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const ONGLET={path:0,train:1,prof:2},calme=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;let SANS=false;
 // copie de l'écran quitté : il sort pendant que le nouveau entre
-function fantome(old,mvt){const y=scrollY,w=document.createElement("div");w.className="fantome "+mvt;w.setAttribute("aria-hidden","true");w.inert=true;
+function fantome(old,mvt,duree=380){const y=scrollY,w=document.createElement("div");w.className="fantome "+mvt;w.setAttribute("aria-hidden","true");w.inert=true;
   const c=old.cloneNode(true);c.classList.remove("entre");c.style.marginTop=-y+"px";const h=c.querySelector(".hdr");if(h&&getComputedStyle(old.querySelector(".hdr")).position==="sticky"){h.style.position="relative";h.style.top=y+"px"}
-  const b=old.querySelector(".ex-body");const A=[...old.querySelectorAll(".sc *")].map(x=>x.getAnimations?x.getAnimations()[0]?.currentTime:null);w.appendChild(c);$("#app").appendChild(w);try{c.querySelectorAll(".sc *").forEach((x,i)=>{if(A[i]!=null)x.getAnimations()[0].currentTime=A[i]})}catch(e){}if(b)c.querySelector(".ex-body").scrollTop=b.scrollTop;setTimeout(()=>w.remove(),380)}
+  const b=old.querySelector(".ex-body");const A=[...old.querySelectorAll(".sc *")].map(x=>x.getAnimations?x.getAnimations()[0]?.currentTime:null);w.appendChild(c);$("#app").appendChild(w);try{c.querySelectorAll(".sc *").forEach((x,i)=>{if(A[i]!=null)x.getAnimations()[0].currentTime=A[i]})}catch(e){}if(b)c.querySelector(".ex-body").scrollTop=b.scrollTop;setTimeout(()=>w.remove(),duree);return w}
+// grandes transitions : cercle (début de leçon), rideau (score), envol (vignette du chapitre vers sa couverture)
+let DOIGT={x:0,y:0,t:0};addEventListener("pointerdown",e=>{DOIGT={x:e.clientX,y:e.clientY,t:Date.now()}},{passive:true,capture:true});
+const ouvreTr=(c,html)=>{$$(".tr").forEach(x=>x.remove());const t=document.createElement("div");t.className="tr "+c;t.setAttribute("aria-hidden","true");t.innerHTML=html;t.onclick=()=>t.remove();$("#app").appendChild(t);return t};
+function cercle(){const A=$("#app").getBoundingClientRect(),W=Math.min(A.width,430),H=innerHeight,ok=Date.now()-DOIGT.t<900,x=ok?Math.max(0,Math.min(W,DOIGT.x-A.left)):W/2,y=ok?DOIGT.y:H*.7,d=2*Math.hypot(Math.max(x,W-x),Math.max(y,H-y))+20,u=L.uid&&unit(L.uid),le=L.mode==="lesson"&&u;
+  const t=ouvreTr("cercle",`<i style="width:${d}px;height:${d}px;left:${x-d/2}px;top:${y-d/2}px"></i><div><span>${le?`Chapitre ${u.id} · ${COURT[u.id]}`:"Révision"}</span><b>${le?u.lessons[L.li].t:L.exam?"Avant l'examen":L.title&&L.title!=="x"?L.title:"Entraînement"}</b><small>${L.total} question${L.total>1?"s":""}</small></div>`);
+  setTimeout(()=>{if(!t.isConnected)return;t.classList.add("leve");const B=$("#ex-body");if(L.idx===0&&!$(".ex-foot").classList.contains("feuille")){B.classList.remove("ent");void B.offsetWidth;B.classList.add("ent")}},980);setTimeout(()=>t.remove(),1450)}
+function rideau(){const t=ouvreTr("rideau","<i></i><i></i><i></i><i></i>");setTimeout(()=>t.remove(),1300)}
+const vignette=()=>{const q=$(`#path [data-u="${CH}"] .qi`);if(!q)return null;const r=q.getBoundingClientRect();return r.width&&r.top>40&&r.bottom<innerHeight-70?{q,r}:null};
+function envol(u,v,retour,h){const A=$("#app").getBoundingClientRect(),W=Math.min(A.width,430),H=(h||u.offsetHeight)-28,f=u.cloneNode(true);f.querySelectorAll(".tx,.seal").forEach(x=>x.remove());f.classList.add("vol");f.style.cssText=`width:${W}px;height:${H}px;left:${A.left}px;top:0`;
+  const loin={transform:`translate(${v.r.left-A.left}px,${v.r.top}px) scale(${v.r.width/W},${v.r.height/H})`,borderRadius:"120px"},pres={transform:"none",borderRadius:"0px"};
+  $("#app").appendChild(f);f.animate(retour?[pres,loin]:[loin,pres],{duration:retour?400:520,easing:"cubic-bezier(.3,.8,.25,1)",fill:"both"});
+  if(!retour){u.style.visibility="hidden";setTimeout(()=>u.style.visibility="",505)}
+  else{v.q.style.visibility="hidden";setTimeout(()=>{v.q.style.visibility="";v.q.animate([{transform:"scale(1.35)"},{transform:"none"}],{duration:320,easing:"cubic-bezier(.3,1.5,.5,1)"})},385)}
+  setTimeout(()=>f.remove(),retour?400:520)}
 function show(id){$("#voile").hidden=true;const n=$("#s-"+id),old=ICI&&ICI!==id?$("#s-"+ICI):null,a=RANG[ICI]||0,b=RANG[id]||0;
   $$(".fantome").forEach(x=>x.remove());
   const mvt=id==="rw"?"zoom":ICI==="rw"||ICI==="ex"?"descend":id==="ex"?"monte":id==="train"||id==="prof"?"onglet":b>a?"pousse":b<a?"tire":"onglet";
-  if(old&&!SANS&&!calme())fantome(old,mvt);
+  const anim=old&&!SANS&&!calme(),v0=anim&&id==="chap"&&ICI==="path"?vignette():null,cv=anim&&id==="path"&&ICI==="chap"&&scrollY<160?$("#chap .uban"):null;
+  const hv=cv?cv.offsetHeight:0;let fx=!anim?"":id==="ex"?"cercle":id==="rw"?"rideau":v0?"envol":"";$$(".vol,.tr").forEach(x=>x.remove());
+  if(anim){const g=fantome(old,fx==="envol"?"recule2":fx?"fige":cv?"sfondu":mvt,fx==="cercle"?400:fx==="rideau"?530:380);if(cv){const k=g.querySelector(".uban");if(k)k.style.visibility="hidden"}}
   $$("#app>.screen").forEach(x=>x.classList.remove("on","entre","n-pousse","n-tire","n-monte","n-descend","n-zoom","n-onglet"));n.classList.add("on");
-  if(old&&!SANS)n.classList.add("n-"+mvt);
+  if(old&&!SANS&&!cv)n.classList.add("n-"+(fx==="envol"?"envol":fx?"rien":mvt));
   if(!old||!SANS&&mvt!=="descend"&&mvt!=="tire"){n.classList.add("entre");clearTimeout(n._e);n._e=setTimeout(()=>n.classList.remove("entre"),1100)}
   if(ICI!==id)ICI=id;SANS=false;
-  const N=$("#nav");N.classList.toggle("cache",id==="ex"||id==="rw"||id==="inst");$$("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.s===id||(id==="chap"&&x.dataset.s==="path")));if(id in ONGLET||id==="chap")N.style.setProperty("--o",ONGLET[id]||0);window.scrollTo(0,0);colle();const tc=id==="ex"||id==="rw"||id==="train"?"#124942":id==="path"?TEINTE[COUV]:id==="chap"?TEINTE[CH]:"#FFFAF5";document.querySelector("meta[name=theme-color]").content=tc}
+  const N=$("#nav");N.classList.toggle("cache",id==="ex"||id==="rw"||id==="inst");$$("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.s===id||(id==="chap"&&x.dataset.s==="path")));if(id in ONGLET||id==="chap")N.style.setProperty("--o",ONGLET[id]||0);window.scrollTo(0,id==="path"&&RETOUR?YH:0);RETOUR=false;colle();if(fx==="cercle")cercle();if(fx==="rideau"){rideau();n.classList.remove("entre");clearTimeout(n._e);setTimeout(()=>{if(isOn("rw")){n.classList.add("entre");n._e=setTimeout(()=>n.classList.remove("entre"),1500)}},570)}if(fx==="envol")envol($("#chap .uban"),v0);if(cv&&hv){const v=vignette();if(v)envol(cv,v,true,hv)}const tc=id==="ex"||id==="rw"||id==="train"?"#124942":id==="path"?TEINTE[COUV]:id==="chap"?TEINTE[CH]:"#FFFAF5";document.querySelector("meta[name=theme-color]").content=tc}
 const TEINTE={"1":"#d88b58","2":"#95684b","3":"#ca8c6d","4":"#f9f8f7","5":"#e39d75","6":"#f4ad80","7":"#af927f","8":"#b28b6b","9":"#b97956","10":"#b87a60","11":"#9f8270","12":"#be8f69"};
 // chiffres qui montent
 function compte(el,to,pre=""){el.textContent=pre+to;if(calme()||to<2)return;const t0=performance.now(),d=550;(function f(t){const p=Math.min(1,Math.max(0,(t-t0)/d));el.textContent=pre+Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
@@ -81,9 +97,9 @@ const COURT={1:"Veille",2:"Brief",3:"Identité",4:"Print",5:"Web",6:"Réseaux",7
 function weekCount(){const w=weekId();if(S.wk&&S.wk.w===w)return S.wk.n;return Object.values(S.lessons).filter(v=>weekId(new Date(v.t))===w).length}
 function bumpWeek(){const w=weekId(),n=weekCount();S.wk={w,n:n+1}}
 // accueil = les chapitres ; chaque chapitre a sa page (#u4), avec son parcours
-let CH=0,COUV=1;const base=()=>location.pathname+location.search;
-function goHome(){CH=0;try{if(location.hash)history.replaceState(null,"",base())}catch(e){}renderPath();show("path")}
-function openUnit(id,sansHisto){const u=unit(id);if(!u||!u.lessons.length)return goHome();CH=id;S.year=u.year;save();
+let CH=0,COUV=1,YH=0,RETOUR=false;const base=()=>location.pathname+location.search;
+function goHome(){RETOUR=ICI==="chap";const ch=CH;try{if(location.hash)history.replaceState(null,"",base())}catch(e){}renderPath();CH=ch;show("path");CH=0}
+function openUnit(id,sansHisto){const u=unit(id);if(!u||!u.lessons.length)return goHome();if(isOn("path"))YH=scrollY;CH=id;S.year=u.year;save();
   try{if(!sansHisto&&location.hash!=="#u"+id)history.pushState({u:id},"","#u"+id)}catch(e){}
   renderChap();show("chap")}
 function renderChap(){const u=unit(CH),P=$("#chap");$("#chap-n").textContent="Chapitre "+u.id;P.innerHTML="";dessineUnit(u,P)}
@@ -176,20 +192,8 @@ function choisir(ex){const a=ex.slice();while(a.length>LMAX){let best=-1,bs=-1;a
 
 // ---------- leçon ----------
 let L=null; // {uid, li, queue, idx, total, firstTry:{}, correctFirst, mode, picked, timer}
-const DAILY_MAX=2;
-function dayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
-function doneToday(){const k=dayKey();return Object.values(S.lessons).filter(v=>{const d=new Date(v.t);return (d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate())===k}).length}
-function showPause(uid,li){
-  const old=$("#pause");if(old)old.remove();
-  const div=document.createElement("div");div.id="pause";
-  div.innerHTML=`<img src="ill/guide.png" alt=""><div><b>Déjà deux leçons aujourd'hui.</b><br>Tu peux continuer. Mais la même leçon demain tiendra mieux.<br><button class="btn ghost" id="pause-go" style="margin-top:8px">Continuer quand même</button></div>`;
-  const host=isOn("chap")?$("#chap"):$("#path");host.prepend(div);div.scrollIntoView({behavior:"smooth",block:"center"});
-  $("#pause-go").onclick=()=>{div.remove();S.pauseSeen=dayKey();save();startLesson(uid,li)};
-  setTimeout(()=>{if(div.isConnected)div.remove()},12000);
-}
 function startLesson(uid,li){
   const u=unit(uid),l=u.lessons[li];
-  if(!S.lessons[lid(uid,li)]&&doneToday()>=DAILY_MAX&&S.pauseSeen!==dayKey()){showPause(uid,li);return}
   const fresh=choisir(l.ex.map((e,i)=>({...e,id:`${uid}-${li}-${i}`})));
   // rappel : 4 questions déjà vues (autres leçons faites), en priorité les ratées, comme le 5+5 du quiz d'ouverture
   const pool=[];UNITS.filter(x=>x.open).forEach(x=>x.lessons.forEach((ll,j)=>{if(S.lessons[lid(x.id,j)]&&!(x.id===uid&&j===li))ll.ex.forEach((e,k)=>pool.push({...e,id:`${x.id}-${j}-${k}`,rappel:true,u:x.id}))}));
