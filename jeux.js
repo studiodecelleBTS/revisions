@@ -4,7 +4,6 @@ const {$,$$,UNITS,unit,COURT,shuffle,save,toast,compte,calme,vibre}=A;
 const S=()=>A.S,cle=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 const FL='<svg class="fl" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',J=6048e5; // une réponse juste repose 7 jours
 const ICO={
- balaye:'<svg viewBox="0 0 64 64"><rect x="10" y="16" width="28" height="38" rx="5" fill="rgba(255,255,255,.28)" transform="rotate(-14 24 35)"/><rect x="24" y="11" width="28" height="38" rx="5" fill="#FFFAF5" transform="rotate(9 38 30)"/><path d="M33 31l5 5 9-11" fill="none" stroke="#124942" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="rotate(9 38 30)"/></svg>',
  duel:'<svg viewBox="0 0 64 64"><circle cx="22" cy="24" r="10" fill="#FFFAF5"/><path d="M5 54c0-11 7-17 17-17s17 6 17 17z" fill="#FFFAF5"/><circle cx="44" cy="20" r="9" fill="rgba(255,255,255,.42)"/><path d="M36 33c3-2 5-2 8-2 9 0 15 6 15 16H43c-1-6-3-11-7-14z" fill="rgba(255,255,255,.42)"/></svg>',
  chrono:'<svg viewBox="0 0 64 64"><circle cx="32" cy="36" r="21" fill="#FFFAF5"/><path d="M27 7h10M32 8v7M50 18l4-4" stroke="#FFFAF5" stroke-width="5" stroke-linecap="round"/><path d="M32 24v12l8 5" fill="none" stroke="#19191B" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  paires:'<svg viewBox="0 0 64 64"><rect x="6" y="12" width="24" height="32" rx="5" fill="#124942"/><rect x="34" y="20" width="24" height="32" rx="5" fill="#124942"/><circle cx="18" cy="28" r="6" fill="#FFCB8A"/><circle cx="46" cy="36" r="6" fill="#FFCB8A"/></svg>'};
@@ -24,15 +23,17 @@ let CHOIX=false;
 function rendre(){
   const s=S(),ids=chap(),fait=s.defi===cle();
   $("#jeux").innerHTML=`<button class="dj ${fait?"fait":""}" id="j-defi" ${fait?"disabled":""}><span><small>Défi du jour</small><b>${fait?"Réussi. À demain !":"3 questions"}</b></span><i>${fait?'<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>':'<svg class="pl" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg>'}</i></button>
+  <button class="jv" id="j-course"><img src="jeu/v_course.webp" alt=""><img class="sc1" src="jeu/scooter.webp" alt=""><span><b>La course</b><small>${s.ro?"Record : "+s.ro:"Prends la bonne rue"}</small></span></button>
   <div class="jg">
-   <button class="jc a" id="j-balaye">${ICO.balaye}<b>Balaye</b><small>Glisse les cartes</small></button>
+   <button class="jv" id="j-laby"><img src="jeu/v_laby.webp" alt=""><img class="lb1" src="jeu/coffre_f.webp" alt=""><span><b>Labyrinthe</b><small>${s.rl?"Record : "+s.rl+" s":"4 coffres à ouvrir"}</small></span></button>
+   <button class="jv" id="j-bulles"><img src="jeu/bureau.webp" alt=""><img class="mg1" src="jeu/megaphone.webp" alt=""><img class="mg2" src="jeu/bulle.webp" alt=""><span><b>Les bulles</b><small>${s.rm?"Record : "+s.rm:"Vise juste"}</small></span></button>
    <button class="jc b" id="j-duel">${ICO.duel}<b>Duel</b><small>Défie ton voisin</small></button>
    <button class="jc c" id="j-chrono">${ICO.chrono}<b>Chrono</b><small>${s.rc?"Record : "+s.rc:"60 secondes"}</small></button>
-   <button class="jc d" id="j-paires">${ICO.paires}<b>Paires</b><small>${s.rp?"Record : "+s.rp+" coups":"Retrouve les duos"}</small></button>
   </div>
+  <button class="jv bas" id="j-paires"><img src="jeu/liege.webp" alt=""><span><b>Paires</b><small>${s.rp?"Record : "+s.rp+" coups":"Retrouve les duos"}</small></span></button>
   <button class="cell jch" id="j-ch" aria-expanded="${CHOIX}"><div><b>${ids.length===1?`Chapitre ${ids[0]} · ${COURT[ids[0]]}`:`${ids.length} chapitres en jeu`}</b><small>${CHOIX?"Touche pour choisir":"Changer de chapitres"}</small></div>${FL}</button>
   ${CHOIX?`<div class="jl">${ouverts().map(u=>`<button data-c="${u.id}" class="${ids.includes(u.id)?"on":""}" aria-pressed="${ids.includes(u.id)}">${u.id} · ${COURT[u.id]}</button>`).join("")}</div>`:""}`;
-  if(!fait)$("#j-defi").onclick=defi;$("#j-balaye").onclick=balaye;$("#j-duel").onclick=menuDuel;$("#j-chrono").onclick=chrono;$("#j-paires").onclick=paires;
+  if(!fait)$("#j-defi").onclick=defi;$("#j-course").onclick=AR.course;$("#j-laby").onclick=AR.labyrinthe;$("#j-bulles").onclick=AR.bulles;$("#j-duel").onclick=menuDuel;$("#j-chrono").onclick=chrono;$("#j-paires").onclick=paires;
   const re=()=>{const y=scrollY;rendre();scrollTo(0,y)};
   $("#j-ch").onclick=()=>{CHOIX=!CHOIX;re();if(CHOIX)$(".jl").scrollIntoView({block:"center",behavior:calme()?"auto":"smooth"})};
   $$(".jl button").forEach(b=>b.onclick=()=>{const c=+b.dataset.c,n=new Set(chap());n.has(c)?n.size>1&&n.delete(c):n.add(c);S().jc=[...n].sort((x,y)=>x-y);save();re()});
@@ -62,25 +63,6 @@ function glisser(el,fin,dir){let x0=0,y0=0,dx=0,on=false;
 const envoler=(el,d)=>{el.dataset.off=1;el.style.transition="transform .3s ease-in,opacity .3s";el.style.transform=`translate(${d?130:-130}%,24px) rotate(${d?26:-26}deg)`;el.style.opacity="0"};
 const revenir=el=>{el.style.transition="transform .34s cubic-bezier(.3,1.5,.5,1)";el.style.transform="none"};
 
-// ---------- jeu 1 : balaye ----------
-function balaye(){
-  const E=exos(chap()),kf=x=>x.k,blocs=[];
-  shuffle(E.filter(e=>e.k==="sort"&&e.cats.length===2)).forEach(e=>blocs.push({t:e.t,g:e.cats[0],d:e.cats[1],c:e.items.map(it=>({x:it[0],r:it[1],w:e.w,k:"s:"+it[0],e,b:e.cats[it[1]]}))}));
-  const tf=E.filter(e=>e.k==="tf").map(e=>({x:e.s,r:e.a?1:0,w:e.w,k:"v:"+e.id,e,b:e.a?"Vrai":"Faux"}));for(let i=0;i<tf.length;i+=5)blocs.push({t:"Vrai ou faux ?",g:"Faux",d:"Vrai",c:shuffle(tf).slice(0,5)});
-  const nf=b=>b.c.filter(c=>!repos(c.k)).length,D=[],vus=new Set();
-  for(const b of shuffle(blocs).sort((a,b)=>Math.min(3,nf(b))-Math.min(3,nf(a)))){if(D.length>=12)break;tirer(b.c.filter(c=>!vus.has(c.k)),Math.min(5,12-D.length),kf).filter((c,i)=>!repos(c.k)||nf(b)===0).forEach(c=>{vus.add(c.k);D.push({...c,t:b.t,g:b.g,d:b.d})})}
-  cadre("Balaye","Glisse la carte du bon côté");
-  let i=0,ok=0,xp=0,lock=false;const rates=[];
-  $("#g-z").innerHTML=`<div class="pile"><i></i><i></i><div class="cb" id="cb"></div></div><div class="gd"><button id="bg"></button><button id="bd"></button></div>`;
-  const tend=v=>{const c=$("#cb .cc");$("#bg").style.setProperty("--f",Math.max(0,-v));$("#bd").style.setProperty("--f",Math.max(0,v))};
-  const carte=()=>{lock=false;const q=D[i];$("#g-t").innerHTML=`<h2>${q.t}</h2>`;$("#bg").innerHTML=`<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${q.g}`;$("#bd").innerHTML=`${q.d}<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>`;tend(0);
-    $("#cb").innerHTML=`<div class="cc" id="cc"><span>${q.x}</span></div>`;glisser($("#cc"),rep,tend);$("#g-bar").style.width=100*i/D.length+"%";$("#g-pt").textContent=(i+1)+"/"+D.length;$(".pile").dataset.r=Math.min(2,D.length-i-1)};
-  const suite=()=>{i++;if(i>=D.length){gagne(xp);bilan({n:ok,u:"/ "+D.length,t:ok===D.length?"Sans faute !":ok>=D.length*.7?"Bien joué !":"À revoir",p:`+${xp} XP`,rates:[...new Set(rates)],fete:ok>=D.length*.7,re:balaye})}else carte()};
-  const rep=d=>{if(lock||FINI)return;lock=true;const q=D[i],c=$("#cc");c.dataset.off=1;tend(0);
-    if(d===q.r){ok++;if(juste(q.k))xp+=5;save();$(d?"#bd":"#bg").classList.add("oui");c.classList.add("oui");vibre(12);envoler(c,d);plus(()=>{$("#bd").classList.remove("oui");$("#bg").classList.remove("oui");suite()},300)}
-    else{rate(q.e);save();rates.push(`<b>${q.x}</b> : ${q.b}.`);revenir(c);c.classList.add("non");vibre([30,50,30]);c.innerHTML=`<em>${q.b}</em><span>${q.x}</span><small>${q.w||""}</small><button class="btn" id="cs">Continuer</button>`;$("#cs").focus({preventScroll:true});$("#cs").onclick=e=>{e.stopPropagation();envoler(c,q.r);plus(suite,280)}}};
-  $("#bg").onclick=()=>rep(0);$("#bd").onclick=()=>rep(1);document.onkeydown=e=>{if(e.key==="ArrowLeft")rep(0);if(e.key==="ArrowRight")rep(1)};carte()}
-
 // ---------- jeu 2 : chrono ----------
 function chrono(){
   const E=tirer(exos(chap()).filter(e=>(e.k==="qcm"&&!e.img)||e.k==="tf"),60,e=>"c:"+e.id);
@@ -98,7 +80,7 @@ function paires(){
   let ids=chap(),P=exos(ids).filter(e=>e.k==="pairs");if(!P.length){P=exos(ouverts().filter(u=>u.year===S().year).map(u=>u.id)).filter(e=>e.k==="pairs");toast("Pas de paires dans ce chapitre : on élargit.")}
   const e=tirer(P,1,x=>"p:"+x.id)[0],p=shuffle(e.p.filter(x=>x[1].length<=48)).slice(0,6),C=shuffle(p.flatMap((x,i)=>[{t:x[0],i,m:1},{t:x[1],i}]));
   cadre("Paires",`${p.length} duos à retrouver`,`<div class="mg n${C.length}">${C.map((c,k)=>`<button class="mc" data-k="${k}" aria-label="Carte ${k+1}, cachée"><span class="mv"><i></i></span><span class="mr ${c.m?"m":""}">${c.t}</span></button>`).join("")}</div>`);
-  $("#g-t").innerHTML=`<h2>${e.t}</h2>`;$("#g-pt").textContent="0 coup";let a=null,lock=false,n=0,ok=0;
+  $("#g-z").classList.add("liege");$("#g-t").innerHTML=`<h2>${e.t}</h2>`;$("#g-pt").textContent="0 coup";let a=null,lock=false,n=0,ok=0;
   $$(".mc").forEach(b=>b.onclick=()=>{const c=C[b.dataset.k];if(lock||FINI||b.classList.contains("vu"))return;b.classList.add("vu");b.setAttribute("aria-label",c.t);if(!a){a=b;return}
     n++;$("#g-pt").textContent=n+(n>1?" coups":" coup");const d=a,x=C[d.dataset.k];a=null;
     if(x.i===c.i){ok++;$("#g-bar").style.width=100*ok/p.length+"%";plus(()=>[b,d].forEach(z=>z.classList.add("duo")),320);vibre(15);if(ok===p.length)plus(()=>{const s=S(),neuf=juste("p:"+e.id),xp=neuf?p.length*5:0,rec=p.length>=4&&(!s.rp||n<s.rp);if(rec)s.rp=n;gagne(xp);bilan({n,u:"coups",t:n<=p.length*1.6?"Mémoire d'éléphant !":"Tout est retrouvé !",p:xp?`+${xp} XP`:"Déjà gagné cette semaine",html:`<div class="gr"><b>${e.t}</b>${p.map(q=>`<p><b>${q[0]}</b> : ${q[1]}</p>`).join("")}</div>`,fete:1,re:paires})},1000)}
@@ -140,4 +122,5 @@ async function partager(id){const u=unit(id),w=1080,h=1920,c=document.createElem
   const b=await new Promise(r=>c.toBlob(r,"image/png")),f=new File([b],`badge-${COURT[id].toLowerCase()}.png`,{type:"image/png"});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}
   const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast("Image enregistrée.")}
-return {rendre,stop,finDuel,glisser,envoler,revenir,partager,defi,lire,defie,cle,aller,coder,questions}};
+const AR=ARCADE({$,$$,shuffle,cadre,plus,bilan,exos,chap,tirer,juste,rate,repos,gagne,vibre,calme,save,S,fini:()=>FINI});
+return {AR,rendre,stop,finDuel,glisser,envoler,revenir,partager,defi,lire,defie,cle,aller,coder,questions}};

@@ -137,7 +137,7 @@ function dessineUnit(u,P){
     if(vis){
       const trail=document.createElement("div");trail.className="trail";
       const n=u.lessons.length,nxt=nextLesson(u);
-      const RH=92, W=Math.min(430,P.clientWidth||390)-32, H=n*RH+120;
+      const RH=76, W=Math.min(430,P.clientWidth||390)-32, H=n*RH+120;
       // courbe organique : amplitude variable
       const amp=i=>W*(0.19+0.06*Math.sin(i*2.1+u.id));const xs=u.lessons.map((l,i)=>W/2+(i%2?1:-1)*amp(i));
       const ys=u.lessons.map((l,i)=>i*RH+38);
@@ -202,7 +202,7 @@ function startLesson(uid,li){
   const w=poids;
   const rap=[];let cand=pool.filter(dispo);while(rap.length<NRAP&&cand.length){const tot=cand.reduce((s,e)=>s+w(e),0);let r=Math.random()*tot,k=0;for(;k<cand.length;k++){r-=w(cand[k]);if(r<=0)break}k=Math.min(k,cand.length-1);rap.push(cand[k]);cand.splice(k,1)}
   const vi=fresh.filter(e=>e.k==="spot"||e.k==="pick"),te=fresh.filter(e=>!vi.includes(e));vi.forEach((e,k)=>te.splice(Math.min(te.length,1+k*3),0,e));
-  const queue=parNiveau(rap).concat(parNiveau(te));
+  const queue=parNiveau(te);parNiveau(rap).forEach((e,k)=>queue.splice(Math.min(queue.length,2+k*3),0,e));
   L={uid,li,title:u.title,queue,idx:0,total:queue.length,ok1:0,seen:{},again:{},mode:"lesson"};
   show("ex");renderEx();
 }
@@ -225,10 +225,11 @@ function renderReviser(){
   if(!RV.u){const b=us.filter(u=>u.lessons.some((l,i)=>S.lessons[lid(u.id,i)]));RV.u=new Set((b.length?b:us.filter(u=>u.year===S.year).slice(0,1)).map(u=>u.id))}
   const all=us.every(u=>RV.u.has(u.id)),nb=reste([...RV.u]);
   const sel=[...RV.u].flatMap(i=>tous(unit(i))),su=e=>{const r=S.ex[e.id];return !!(r&&r.n&&!r.w)},ns=sel.filter(su).length,pm=sel.length?Math.round(100*ns/sel.length):0;
-  $("#reviser").innerHTML=`<div class="rv-top"><svg class="ring" viewBox="0 0 44 44" role="img" aria-label="${pm} % des questions sues"><circle cx="22" cy="22" r="18"/>${pm?`<circle class="v" cx="22" cy="22" r="18" pathLength="100" stroke-dasharray="${pm} 100"/>`:""}<text x="22" y="26" text-anchor="middle">${pm}%</text></svg><div><b>${RV.u.size&&!nb?"Rien à revoir":RV.u.size?`${nb} question${nb>1?"s":""}`:"Choisis tes chapitres"}</b><small>${RV.u.size?(nb?"à faire ou à revoir":"Tout est juste."):"en bas de la page"}</small></div></div>${due?`<h2 class="qh prio">À revoir en priorité</h2><div class="liste">${fragiles().slice(0,3).map(x=>`<button data-f="${x.u}-${x.i}"><i class="pt"></i><span><b>${x.t}</b><small>${x.u} · ${COURT[x.u]}</small></span><svg class="fl" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join("")}${due>1?`<button id="rv-err" class="tt">Revoir mes ${due} erreurs</button>`:""}</div>`:""}
+  $("#reviser").innerHTML=`<div class="rv-top"><svg class="ring" viewBox="0 0 44 44" role="img" aria-label="${pm} % des questions sues"><circle cx="22" cy="22" r="18"/>${pm?`<circle class="v" cx="22" cy="22" r="18" pathLength="100" stroke-dasharray="${pm} 100"/>`:""}<text x="22" y="26" text-anchor="middle">${pm}%</text></svg><div><b>${RV.u.size&&!nb?"Rien à revoir":RV.u.size?`${nb} question${nb>1?"s":""}`:"Choisis tes chapitres"}</b><small>${RV.u.size?(nb?"à faire ou à revoir":"Tout est juste."):"juste en dessous"}</small></div><div class="rv-n ${RV.n===20?"deux":""} ${RV.gl?"glisse":""}" role="group" aria-label="Nombre de questions">${[10,20].map(n=>`<button class="${RV.n===n?"on":""}" data-n="${n}" aria-pressed="${RV.n===n}">${n} questions</button>`).join("")}</div></div>
   <div class="rv-h"><div><h2 class="qh">Mes chapitres</h2></div><button class="puce" id="rv-all">${all?"Tout enlever":"Tout choisir"}</button></div>
   ${[1,2].map(y=>`<div class="rv-y">${y===1?"1re":"2e"} année</div><div class="rv-g">${us.filter(u=>u.year===y).map(u=>`<button class="rv-c ${RV.u.has(u.id)?"on":""} ${RV.der===u.id?"touche":""}" data-u="${u.id}" aria-pressed="${RV.u.has(u.id)}" aria-label="Chapitre ${u.id}, ${COURT[u.id]}"><i>${u.id}</i>${COURT[u.id]}<s><em style="width:${Math.round(100*tous(u).filter(su).length/tous(u).length)}%"></em></s></button>`).join("")}</div>`).join("")}
-  <div class="rv-bas"><div class="rv-n ${RV.n===20?"deux":""} ${RV.gl?"glisse":""}" role="group" aria-label="Nombre de questions">${[10,20].map(n=>`<button class="${RV.n===n?"on":""}" data-n="${n}" aria-pressed="${RV.n===n}">${n} questions</button>`).join("")}</div>${RV.u.size&&!nb?`<p class="rv-ok">Tout est juste. Bravo !</p><button class="btn vert" id="rv-re">Tout refaire</button>`:`<button class="btn" id="rv-go" ${RV.u.size?"":"disabled"}>C'est parti</button>`}</div>`;
+  ${due>0?`<h2 class="qh prio">À revoir en priorité</h2><div class="liste">${fragiles().slice(0,3).map(x=>`<button data-f="${x.u}-${x.i}"><i class="pt"></i><span><b>${x.t}</b><small>${x.u} · ${COURT[x.u]}</small></span><svg class="fl" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join("")}${due>1?`<button id="rv-err" class="tt">Revoir mes ${due} erreurs</button>`:""}</div>`:""}
+  <div class="rv-bas">${RV.u.size&&!nb?`<p class="rv-ok">Tout est juste. Bravo !</p><button class="btn vert" id="rv-re">Tout refaire</button>`:`<button class="btn" id="rv-go" ${RV.u.size?"":"disabled"}>C'est parti</button>`}</div>`;
   const re=()=>{const y=scrollY;renderReviser();scrollTo(0,y)};
   $$("#reviser .rv-c").forEach(b=>b.onclick=()=>{const i=+b.dataset.u;RV.u.has(i)?RV.u.delete(i):RV.u.add(i);RV.der=i;re();RV.der=0});
   $$("#reviser .rv-n button").forEach(b=>b.onclick=()=>{if(RV.n===+b.dataset.n)return;RV.n=+b.dataset.n;RV.gl=1;re();RV.gl=0});
@@ -252,6 +253,12 @@ function startExam(ids,n,refaire){
   tour(e=>!rate(e));tour(()=>true);
   if(out.length)lancer(out,"Avant l'examen","exam");
 }
+// une même question peut prendre plusieurs formes : jamais deux fois la même d'affilée, et une autre après une erreur
+const maxi=c=>Math.max(...c.map(x=>x.length)),MOT=/^[a-zàâäéèêëîïôöùûüç]{3,12}$/i;
+const FORMES={qcm:e=>{const m=maxi(e.c),f=["liste"];if(e.img)return f;if(/(…|\.\.\.)$/.test(e.q.trim())&&m<=36)f.push("trou");if(m<=26)f.push("bulles");if(e.c.length===3)f.push("elimine");if(m<=32)f.push("molette");return f},
+ tf:()=>["glisse","tampon"],sort:e=>e.cats.length===2?(e.items.length>=4?["glisse","touche"]:["glisse"]):["range"],type:e=>MOT.test(e.a)?["clavier","lettres"]:["clavier"],order:e=>e.items.length<=(innerHeight<700?4:5)?["touche","deplace"]:["touche"]};
+let VUES={"qcm.liste":2},DERN="";
+function forme(e){const f=FORMES[e.k];if(!f)return "";L.fm=L.fm||{};const deja=L.fm[e.id]||[],nb=x=>(VUES[e.k+"."+x]||0)+(deja.includes(x)?50:0)+(DERN===x?9:0)+Math.random()*.6,x=window.__forme?window.__forme(e,f(e)):f(e).sort((p,q)=>nb(p)-nb(q))[0];VUES[e.k+"."+x]=(VUES[e.k+"."+x]||0)+1;DERN=x;L.fm[e.id]=[...deja,x];return x}
 // la question et sa consigne passent dans le bandeau vert
 function bandeau(){const B=$("#ex-body"),q=B.querySelector(".ex-q");if(!q)return;const t=document.createElement("div");t.className="tete";while(B.firstChild&&B.firstChild!==q)t.appendChild(B.firstChild);t.appendChild(q);const h=B.firstElementChild;if(h&&h.classList.contains("ex-h"))t.appendChild(h);B.prepend(t);$("#s-ex").classList.toggle("corrige",L.idx>=L.total)}
 function renderEx(){dessineEx();bandeau()}
@@ -263,12 +270,30 @@ function dessineEx(){
   if(B.firstChild&&L.idx>0&&!calme()){const g=document.createElement("div");g.className="exg";g.setAttribute("aria-hidden","true");g.inert=true;g.innerHTML=B.innerHTML;g.querySelectorAll(".xpfloat").forEach(x=>x.remove());g.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));g.style.top=B.offsetTop+"px";g.style.height=B.clientHeight+"px";$("#s-ex").appendChild(g);g.scrollTop=B.scrollTop;setTimeout(()=>g.remove(),370)}
   B.classList.remove("ent");void B.offsetWidth;B.classList.add("ent");B.classList.toggle("suite",L.idx>0);B.innerHTML="";B.scrollTop=0;F.className="ex-foot";F.querySelectorAll(".fb").forEach(x=>x.remove());
   const btn=$("#ex-btn");btn.disabled=true;btn.textContent="Vérifier";btn.className="btn";btn.onclick=()=>check();
-  const ov=(fix?`<div class="corr">Dernière étape : corrige ${L.queue.length-L.idx>1?`tes ${L.queue.length-L.idx} erreurs`:"ton erreur"}.</div>`:"")+`<div class="ex-ov">${L.mode==="train"?(L.exam?"Examen · ":"Entraînement · ")+(unit(e.u||L.uid)?.title||""):(e.rappel?"Rappel · "+(unit(e.u)?.title||""):L.title)}</div>`+(fix||e.rappel?"":`<div class="niv" role="img" aria-label="Niveau ${NIV[e.k]} sur 4 : ${NIVN[NIV[e.k]]}">${[1,2,3,4].map(n=>`<i class="${n<=NIV[e.k]?"on":""}"></i>`).join("")}<b>${NIVN[NIV[e.k]]}</b></div>`);
-  L.state={};
-  if(e.k==="qcm"||e.k==="tf"){
+  const ov=(fix?`<div class="corr">Dernière étape : corrige ${L.queue.length-L.idx>1?`tes ${L.queue.length-L.idx} erreurs`:"ton erreur"}.</div>`:"")+`<div class="ex-ov">${L.mode==="train"?(L.exam?"Examen · ":"Entraînement · ")+(unit(e.u||L.uid)?.title||""):(e.rappel?"Rappel · "+(unit(e.u)?.title||""):L.title)}</div>`+(!fix&&e.rappel?`<div class="rapl"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>Petit rappel · ${COURT[e.u]}</div>`:"")+(fix||e.rappel?"":`<div class="niv" role="img" aria-label="Niveau ${NIV[e.k]} sur 4 : ${NIVN[NIV[e.k]]}">${[1,2,3,4].map(n=>`<i class="${n<=NIV[e.k]?"on":""}"></i>`).join("")}<b>${NIVN[NIV[e.k]]}</b></div>`);
+  L.state={};const fo=L.fo=forme(e);B.dataset.f=fo;delete B.dataset.r;
+  const choisit=(o,v)=>{$$("#ex-body .opt").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");L.state.pick=v;btn.disabled=false};
+  if(e.k==="tf"&&fo==="glisse"){
+    B.innerHTML=ov+`<div class="ex-q">Vrai ou faux ?</div><div class="ex-h">Glisse la carte, ou touche.</div><div class="vf"><div class="vfc" id="vfc"><span>${e.s}</span></div></div><div class="opts vfb"><button class="opt" data-i="1"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Faux</span></button><button class="opt" data-i="0"><span>Vrai</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="fb" id="fb"></div>`;
+    const c=$("#vfc"),b=$$("#ex-body .opt"),va=k=>{if(L.state.fait)return;L.state.fait=1;c.dataset.off=1;JX.revenir(c);b.forEach(x=>x.style.setProperty("--f",0));choisit(b[k],k?0:1);c.insertAdjacentHTML("beforeend",`<em class="${k?"v":"f"}">${k?"Vrai":"Faux"}</em>`);const q=L,n=L.idx;setTimeout(()=>{if(L===q&&L.idx===n&&isOn("ex")&&!$(".ex-foot").classList.contains("feuille"))check()},420)};
+    JX.glisser(c,va,v=>{b[0].style.setProperty("--f",Math.max(0,-v));b[1].style.setProperty("--f",Math.max(0,v))});b.forEach((x,k)=>x.onclick=()=>va(k));
+  } else if(e.k==="qcm"&&fo==="trou"){
+    const o=shuffle(e.c.map((c,i)=>i)),q=e.q.trim().replace(/\s*(…|\.\.\.)$/,"");
+    B.innerHTML=ov+`<div class="ex-q">${q} <span class="trou" id="trou">&nbsp;</span></div><div class="ex-h">Glisse la bonne étiquette dans le trou.</div><div class="etq">${o.map(i=>`<button class="opt" data-i="${i}"><span>${e.c[i]}</span></button>`).join("")}</div><div class="fb" id="fb"></div>`;
+    const t=$("#trou"),mets=b=>{$$("#ex-body .opt").forEach(x=>{x.style.transform="";x.classList.toggle("mis",x===b)});t.textContent=e.c[+b.dataset.i];t.className="trou plein";choisit(b,+b.dataset.i);vibre(8)};
+    $$("#ex-body .opt").forEach(b=>{let x0,y0,on=false,bouge=false;b.style.touchAction="none";b.onpointerdown=v=>{if(b.disabled)return;on=true;bouge=false;x0=v.clientX;y0=v.clientY;b.style.transition="none";try{b.setPointerCapture(v.pointerId)}catch(_){}};b.onpointermove=v=>{if(!on)return;const dx=v.clientX-x0,dy=v.clientY-y0;if(Math.hypot(dx,dy)>6){bouge=true;b.classList.add("vole")}if(bouge){b.style.transform=`translate(${dx}px,${dy}px) rotate(-2deg)`;const z=t.getBoundingClientRect();t.classList.toggle("vise",v.clientY<z.bottom+40&&v.clientY>z.top-40)}};
+      const lache=v=>{if(!on)return;on=false;b.classList.remove("vole");b.style.transition="transform .3s cubic-bezier(.3,1.5,.5,1)";const pris=bouge&&v.type==="pointerup"&&v.clientY<t.getBoundingClientRect().bottom+40;t.classList.remove("vise");if(pris)mets(b);else b.style.transform="";setTimeout(()=>bouge=false,0)};b.onpointerup=lache;b.onpointercancel=lache;b.onclick=()=>{if(!bouge)mets(b)}});
+  } else if(e.k==="qcm"&&fo==="elimine"){
+    const o=shuffle(e.c.map((c,i)=>i));B.innerHTML=ov+`<div class="ex-q">${e.q}</div><div class="ex-h">Barre les deux mauvaises réponses.</div><div class="opts eli">${o.map(i=>`<button class="opt" data-i="${i}" aria-pressed="false"><span>${e.c[i]}</span><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`).join("")}</div><div class="fb" id="fb"></div>`;
+    const b=$$("#ex-body .opt");b.forEach(x=>x.onclick=()=>{const r=b.filter(z=>!z.classList.contains("raye"));if(!x.classList.contains("raye")&&r.length===1)return;x.classList.toggle("raye");x.setAttribute("aria-pressed",x.classList.contains("raye"));vibre(8);const s=b.filter(z=>!z.classList.contains("raye"));b.forEach(z=>z.classList.remove("sel"));if(s.length===1){s[0].classList.add("sel");L.state.pick=+s[0].dataset.i;btn.disabled=false}else{btn.disabled=true}});
+  } else if(e.k==="qcm"&&fo==="molette"){
+    const o=shuffle(e.c.map((c,i)=>i));B.innerHTML=ov+`<div class="ex-q">${e.q}</div><div class="ex-h">Fais tourner jusqu'à la bonne réponse.</div><div class="mol"><i></i><div class="mos" id="mos">${o.map(i=>`<button class="opt" data-i="${i}"><span>${e.c[i]}</span></button>`).join("")}</div></div><div class="fb" id="fb"></div>`;
+    const s=$("#mos"),b=$$("#ex-body .opt"),haut=78,lit=()=>{if(b[0].disabled)return;const k=Math.max(0,Math.min(b.length-1,Math.round(s.scrollTop/haut)));if(!b[k].classList.contains("sel")){choisit(b[k],+b[k].dataset.i);vibre(6)}};s.onscroll=()=>{lit();b.forEach((x,k)=>{const d=k-s.scrollTop/haut;x.style.transform=`perspective(500px) rotateX(${-d*32}deg) scale(${1-Math.min(.22,Math.abs(d)*.13)})`;x.style.opacity=1-Math.min(.62,Math.abs(d)*.42)})};
+    b.forEach((x,k)=>x.onclick=()=>s.scrollTo({top:k*haut,behavior:calme()?"auto":"smooth"}));s.scrollTop=b.length>2?haut:0;lit();s.onscroll();
+  } else if(e.k==="qcm"||e.k==="tf"){
     const choices=e.k==="tf"?["Vrai","Faux"]:e.c;
     const order=e.k==="tf"?[0,1]:shuffle(choices.map((c,i)=>i));
-    B.innerHTML=ov+`<div class="ex-q">${e.k==="tf"?e.s:e.q}</div>${e.img?`<img class="sup" src="ill/${e.img[0]}.jpg" alt="${e.img[1]}">`:""}<div class="ex-h">${e.k==="tf"?"Vrai ou faux ?":"Choisis la bonne réponse."}</div><div class="opts">${order.map((ci,n)=>`<button class="opt" data-i="${ci}"><span class="k">${"ABCD"[n]}</span><span>${choices[ci]}</span></button>`).join("")}</div><div class="fb" id="fb"></div>`;
+    B.innerHTML=ov+`<div class="ex-q">${e.k==="tf"?e.s:e.q}</div>${e.img?`<img class="sup" src="ill/${e.img[0]}.jpg" alt="${e.img[1]}">`:""}<div class="ex-h">${e.k==="tf"?"Choisis ton tampon.":fo==="bulles"?"Attrape la bonne bulle.":"Choisis la bonne réponse."}</div><div class="opts ${fo==="bulles"?"bul":fo==="tampon"?"tamp":""}">${order.map((ci,n)=>`<button class="opt" data-i="${ci}"><span class="k">${"ABCD"[n]}</span><span>${choices[ci]}</span></button>`).join("")}</div><div class="fb" id="fb"></div>`;
     $$("#ex-body .opt").forEach(o=>o.onclick=()=>{$$("#ex-body .opt").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");L.state.pick=+o.dataset.i;btn.disabled=false});
   } else if(e.k==="pick"){
     const order=shuffle(e.v.map((x,i)=>i));
@@ -278,6 +303,11 @@ function dessineEx(){
     const [w,h]=e.s;
     B.innerHTML=ov+`<div class="ex-q">${e.q}</div><div class="spot" style="aspect-ratio:${w}/${h};max-width:${w>=h?390:Math.round((w>600?450:400)*w/h)}px">${e.svg}${e.z.map((p,i)=>`<button class="zone" data-i="${i}" aria-label="${p.l}" style="left:${100*p.x/w}%;top:${100*p.y/h}%;width:${100*p.w/w}%;height:${100*p.h/h}%"></button>`).join("")}</div><div class="fb" id="fb"></div>`;
     $$("#ex-body .zone").forEach(o=>o.onclick=()=>{$$("#ex-body .zone").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");L.state.pick=+o.dataset.i;btn.disabled=false});
+  } else if(e.k==="type"&&fo==="lettres"){
+    const w=[...e.a.toUpperCase()],plus=w.length<=8?shuffle([..."AEILNORSTU"].filter(x=>!w.includes(x))).slice(0,w.length<=5?3:2):[],T=shuffle([...w,...plus]);
+    B.innerHTML=ov+`<div class="ex-q">${e.q}</div><div class="ex-h">Remets les lettres dans l'ordre.</div><div class="cases ${w.length>9?"petit":""}" id="cases">${w.map((_,i)=>`<button data-c="${i}" aria-label="Case ${i+1}"></button>`).join("")}</div><div class="lets">${T.map((l,i)=>`<button data-l="${i}">${l}</button>`).join("")}</div><input id="inp" type="hidden"><div class="fb" id="fb"></div>`;
+    const P=w.map(()=>-1),cs=$$("#cases button"),ls=$$(".lets button"),maj=()=>{cs.forEach((c,i)=>{const t=P[i]<0?"":T[P[i]];if(t&&c.textContent!==t){c.classList.remove("pose");void c.offsetWidth;c.classList.add("pose")}c.textContent=t;c.classList.toggle("on",!!t)});ls.forEach((l,i)=>l.classList.toggle("pris",P.includes(i)));$("#inp").value=P.map(i=>i<0?"":T[i]).join("");btn.disabled=P.includes(-1)};
+    ls.forEach((l,i)=>l.onclick=()=>{if(P.includes(i)||$("#inp").disabled)return;const k=P.indexOf(-1);if(k<0)return;P[k]=i;vibre(8);maj()});cs.forEach((c,i)=>c.onclick=()=>{if($("#inp").disabled)return;P[i]=-1;maj()});
   } else if(e.k==="type"){
     B.innerHTML=ov+`<div class="ex-q">${e.q}</div><div class="ex-h">Écris la réponse.</div><input class="inp" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse"><div class="fb" id="fb"></div>`;
     const inp=$("#inp");inp.oninput=()=>{btn.disabled=!inp.value.trim()};inp.onkeydown=ev=>{if(ev.key==="Enter"&&!btn.disabled)btn.click()};setTimeout(()=>inp.focus({preventScroll:true}),50);
@@ -297,6 +327,10 @@ function dessineEx(){
       if(s.sel.dataset.i===o.dataset.i){[s.sel,o].forEach(x=>{x.classList.remove("sel");x.classList.add("done")});s.done++;s.sel=null;if(s.done===e.p.length){btn.disabled=false;btn.click()}}
       else{s.errors++;[s.sel,o].forEach(x=>{x.classList.add("ko","shake");setTimeout(()=>x.classList.remove("ko","shake","sel"),450)});s.sel=null}
     });
+  } else if(e.k==="sort"&&fo==="touche"){
+    const n=k=>e.items.filter(i=>i[1]===k).length,k=Math.random()<.5?0:1,its=shuffle(e.items.map((it,i)=>i));L.state={multi:true,k,errors:0};
+    B.innerHTML=ov+`<div class="ex-q">${e.t}</div><div class="ex-h">Touche tout ce qui va avec : <b class="cible">${e.cats[k]}</b></div><div class="opts tou">${its.map(i=>`<button class="opt" data-i="${i}" aria-pressed="false"><span>${e.items[i][0]}</span><i></i></button>`).join("")}</div><div class="fb" id="fb"></div>`;
+    $$("#ex-body .opt").forEach(b=>b.onclick=()=>{b.classList.toggle("sel");b.setAttribute("aria-pressed",b.classList.contains("sel"));btn.disabled=!$("#ex-body .opt.sel")});
   } else if(e.k==="sort"){
     const items=shuffle(e.items.map((it,i)=>({t:it[0],c:it[1],i})));
     L.state={items,pos:0,errors:0,placed:e.cats.map(()=>[])};
@@ -308,6 +342,15 @@ function dessineEx(){
     $$("#cats .cat").forEach(b=>b.onclick=()=>{const s=L.state;const it=s.items[s.pos];if(!it)return;const c=+b.dataset.c;
       if(c===it.c){b.classList.add("ok");setTimeout(()=>b.classList.remove("ok"),350);$("#pl"+c).insertAdjacentHTML("beforeend",`<span>${it.t}</span>`);s.pos++;if(s.pos>=s.items.length){btn.disabled=false;setTimeout(()=>btn.click(),250)}else draw()}
       else{s.errors++;b.classList.add("ko","shake");$("#s-item .card-item")?.classList.add("shake");setTimeout(()=>{b.classList.remove("ko","shake");$("#s-item .card-item")?.classList.remove("shake")},400)}});
+  } else if(e.k==="order"&&fo==="deplace"){
+    let it=shuffle(e.items.map((t,i)=>i));while(it.every((v,i)=>v===i))it=shuffle(it);L.state={picked:it.slice()};
+    B.innerHTML=ov+`<div class="ex-q">${e.t}</div><div class="ex-h">Déplace les étapes dans le bon ordre.</div><div class="ord dep" id="ord">${it.map(i=>`<button class="opt" data-i="${i}"><span>${e.items[i]}</span><svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg></button>`).join("")}</div><div class="fb" id="fb"></div>`;
+    const O=$("#ord"),maj=()=>{L.state.picked=$$("#ord .opt").map(x=>+x.dataset.i);btn.disabled=false};O.addEventListener("maj",maj);
+    $$("#ord .opt").forEach(b=>{let y0=0,on=false;const saut=(v,av)=>{const r=v.getBoundingClientRect().top;O.insertBefore(b,av?v:v.nextSibling);const d=r-v.getBoundingClientRect().top;if(!calme())v.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:200,easing:"ease-out"});vibre(6);maj();return d};
+      b.onpointerdown=v=>{if(b.disabled)return;on=true;y0=v.clientY;b.classList.add("vole");b.style.transition="none";try{b.setPointerCapture(v.pointerId)}catch(_){}};
+      b.onpointermove=v=>{if(!on)return;let dy=v.clientY-y0;const n=b.nextElementSibling,p=b.previousElementSibling,H=b.offsetHeight+12;if(n&&dy>H*.55){saut(n,false);y0+=H;dy-=H}else if(p&&dy<-H*.55){saut(p,true);y0-=H;dy+=H}b.style.transform=`translateY(${dy}px) scale(1.03)`};
+      b.onpointerup=b.onpointercancel=()=>{if(!on)return;on=false;b.classList.remove("vole");b.style.transition="transform .25s cubic-bezier(.3,1.5,.5,1)";b.style.transform=""};
+      b.onkeydown=v=>{if(v.key==="ArrowDown"&&b.nextElementSibling){saut(b.nextElementSibling,false);b.focus()}if(v.key==="ArrowUp"&&b.previousElementSibling){saut(b.previousElementSibling,true);b.focus()}}});
   } else if(e.k==="order"){
     const items=shuffle(e.items.map((t,i)=>({t,i})));
     L.state={picked:[]};
@@ -325,9 +368,11 @@ function check(){
   else if(e.k==="type"){const v=norm($("#inp").value);ok=[e.a,...(e.alt||[])].some(a=>norm(a)===v);$("#inp").disabled=true;$("#inp").style.borderColor=ok?"#2E8B6B":"var(--terra)";shown=ok?"":`Réponse : <b style="display:inline">${e.a.toUpperCase()===e.a?e.a:e.a}</b>. `}
   else if(e.k==="voc"){const c=corrigeVoc(e,$("#inp").value);ok=c.ok;titre=ok?"":(c.oui.length?`Presque : ${c.oui.length} sur ${c.need}.`:"On le revoit tout de suite.");$("#inp").disabled=true;$("#sais").remove();
     const manque=ok?[]:c.non.slice(0,Math.max(e.n?c.need-c.oui.length:c.non.length,0));shown=`<span class="mots">${c.oui.map(x=>`<i class="oui">${x}</i>`).join("")}${manque.map(x=>`<i class="non">${x}</i>`).join("")}</span>`}
+  else if(e.k==="sort"&&L.state.multi){let er=0;$$("#ex-body .opt").forEach(o=>{o.disabled=true;const doit=e.items[+o.dataset.i][1]===L.state.k,mis=o.classList.contains("sel");if(doit!==mis)er++;if(doit)o.classList.add("ok");else if(mis)o.classList.add("ko");else o.classList.add("neutre")});ok=!er;shown=ok?"":`${er} erreur${er>1?"s":""}. `}
   else if(e.k==="sort"){ok=L.state.errors===0;$$("#cats .cat").forEach(o=>o.disabled=true);shown=ok?"":`${L.state.errors} erreur${L.state.errors>1?"s":""} en route. `}
   else if(e.k==="pairs"){ok=L.state.errors===0;$$("#pairs .opt").forEach(o=>o.disabled=true);shown=ok?"":`${L.state.errors} erreur${L.state.errors>1?"s":""} en route. `}
   else if(e.k==="order"){ok=L.state.picked.every((v,i)=>v===i);$$("#ord .opt").forEach(o=>{o.disabled=true;const i=+o.dataset.i;const pos=L.state.picked.indexOf(i);o.classList.add(pos===i?"ok":"ko")});shown=ok?"":`Ordre juste : ${e.items.join(" › ")}. `}
+  $("#ex-body").dataset.r=ok?"ok":"ko";
   const first=!L.seen[e.id];L.seen[e.id]=true;if(first&&L.exam){const p=L.per[e.u]=L.per[e.u]||[0,0];p[1]++;if(ok)p[0]++}
   if(L.duel&&ok){if(first)L.ok1++}else{const r=S.ex[e.id]||{w:0,n:0,last:0};r.n++;r.last=Date.now();if(ok){if(first)L.ok1++;r.w=Math.max(0,r.w-1)}else{r.w=Math.min(5,r.w+2);if(!L.duel&&(L.again[e.id]||0)<2){L.again[e.id]=(L.again[e.id]||0)+1;L.queue.push(e)}}S.ex[e.id]=r}
   if(first)L.serie=ok?(L.serie||0)+1:0;$("#s-ex").classList.toggle("feu",(L.serie||0)>=3);
