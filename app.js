@@ -1,0 +1,345 @@
+/* Le Studio · Révisions Bloc 2 · moteur */
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const KEY="studio_rev_v1";
+// icônes "objets de l'atelier" (trait), par leçon
+const OBJ=[
+ '<path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M8 4v16M11 9h5M11 13h5"/>', // carnet
+ '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>', // loupe
+ '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/>', // nuancier
+ '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M13 7l3 3"/>', // crayon
+ '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', // appareil photo
+ '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8M12 17v3"/>', // ordinateur
+ '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M8 8h8M8 12h8M8 16h5"/>', // affiche
+ '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h.01M8 16h2M12 16h2M16 16h.01"/>', // calculatrice
+ '<path d="M3 17l14-14 4 4L7 21H3z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>', // règle
+ '<path d="M12 3a4 4 0 0 0-4 4v5a4 4 0 0 0 8 0V7a4 4 0 0 0-4-4z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>' // micro
+];
+const TROPHY='<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>';
+const CHECK='<path d="M5 13l4 4L19 7"/>';
+const LOCK='<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+const LEVELS=[[0,"Stagiaire"],[150,"Assistant·e de création"],[400,"Chargé·e de com"],[800,"Chef·fe de projet"],[1400,"Directeur·rice artistique"],[2200,"Directeur·rice de création"]];
+function level(xp){let L=LEVELS[0],N=null;for(let i=0;i<LEVELS.length;i++){if(xp>=LEVELS[i][0])L=LEVELS[i];else{N=LEVELS[i];break}}return {name:L[1],from:L[0],next:N}}
+const TIPS=["Relis la règle avant de passer à la suite : c'est là que ça s'imprime.","Une notion ratée revient plus tôt. C'est normal, c'est fait pour.","Trois leçons courtes dans la semaine valent mieux qu'une heure la veille.","Ce que tu sais expliquer à voix haute, tu le sais pour le jury.","Les mots à taper sont les plus durs : ce sont aussi ceux qui tiennent le mieux.","Quand un chapitre est validé, reviens le visiter avec un entraînement.","Pour l'oral, pense « demande, rôle, choix, bilan ». Les notions d'ici servent à justifier tes choix."];
+function stampSVG(txt,color){const id="s"+Math.random().toString(36).slice(2,7);return `<svg viewBox="0 0 120 120" style="width:100%;height:100%"><defs><path id="${id}" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs><circle cx="60" cy="60" r="56" fill="none" stroke="${color}" stroke-width="2.5"/><circle cx="60" cy="60" r="34" fill="none" stroke="${color}" stroke-width="1.5" stroke-dasharray="3 3"/><text font-family="DM Sans,Arial" font-size="12" font-weight="700" letter-spacing="2.2" fill="${color}"><textPath href="#${id}">${txt}</textPath></text><g transform="translate(60 60)" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-10 0l7 7L12 -9"/></g></svg>`}
+const XP_OK=10, XP_LESSON=20, XP_TRAIN=15, TARNISH_DAYS=14;
+
+// ---------- état ----------
+let S=load();
+function load(){try{return Object.assign({xp:0,lessons:{},ex:{},weeks:[],year:1},JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){return {xp:0,lessons:{},ex:{},weeks:[],year:1}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function weekId(d=new Date()){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=t.getUTCFullYear();const w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return y*100+w}
+function prevWeek(w){const y=Math.floor(w/100),n=w%100;return n>1?w-1:(y-1)*100+52}
+function streak(){const ws=new Set(S.weeks);let w=weekId(),n=0;if(!ws.has(w)){w=prevWeek(w);if(!ws.has(w))return 0}while(ws.has(w)){n++;w=prevWeek(w)}return n}
+function touchWeek(){const w=weekId();if(!S.weeks.includes(w))S.weeks.push(w)}
+const unit=id=>UNITS.find(u=>u.id===id);
+const lid=(u,i)=>u+"-"+i;
+function unitDone(u){return u.lessons.length>0&&u.lessons.every((l,i)=>S.lessons[lid(u.id,i)])}
+function unitLast(u){let m=0;u.lessons.forEach((l,i)=>{const r=S.lessons[lid(u.id,i)];if(r&&r.t>m)m=r.t});return m}
+function unitGolden(u){return unitDone(u)&&(Date.now()-unitLast(u))<TARNISH_DAYS*864e5}
+function nextLesson(u){for(let i=0;i<u.lessons.length;i++)if(!S.lessons[lid(u.id,i)])return i;return -1}
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1800)};
+const norm=s=>(s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"'").replace(/\s+/g," ").trim().replace(/[.!?]+$/,"");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// ---------- navigation ----------
+function show(id){$$(".screen").forEach(s=>s.classList.remove("on"));$("#s-"+id).classList.add("on");$("#nav").style.display=(id==="ex"||id==="rw")?"none":"flex";$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===id||(id==="path"&&b.dataset.s==="path")));window.scrollTo(0,0)}
+$$("#nav button").forEach(b=>b.onclick=()=>{if(b.dataset.s==="train")startTraining();else if(b.dataset.s==="prof"){renderProfile();show("prof")}else{renderPath();show("path")}});
+$$(".years button").forEach(b=>b.onclick=()=>{S.year=+b.dataset.y;save();renderPath()});
+
+// ---------- parcours ----------
+const COMP={1:"VEILLE CRÉATIVE",2:"STRATÉGIE",3:"IDENTITÉ VISUELLE",4:"PRINT",5:"WEB & UX",6:"SOCIAL MEDIA",7:"ACHATS",8:"PROJET",9:"BUDGET",10:"PRODUCTION",11:"BILAN",12:"DÉONTOLOGIE"};
+function badgeSVG(u,earned){const id="b"+u.id+(earned?"e":"l");const col=earned?"#B43B2C":"#8C8782";return `<svg viewBox="0 0 120 120"><defs><clipPath id="${id}c"><circle cx="60" cy="60" r="36"/></clipPath><path id="${id}p" d="M60 60 m-47 0 a47 47 0 1 1 94 0 a47 47 0 1 1 -94 0"/></defs>
+<circle cx="60" cy="60" r="58" fill="#FFFAF5" stroke="${col}" stroke-width="2"/><circle cx="60" cy="60" r="52" fill="none" stroke="${col}" stroke-width="1" stroke-dasharray="2 3"/>
+<image href="ill/ch${u.id}.jpg" x="24" y="24" width="72" height="72" clip-path="url(#${id}c)" preserveAspectRatio="xMidYMid slice"/><circle cx="60" cy="60" r="36" fill="none" stroke="#fff" stroke-width="3"/>
+<text font-family="DM Sans,Arial" font-size="9.5" font-weight="700" letter-spacing="1.6" fill="${col}"><textPath href="#${id}p" startOffset="2%">${COMP[u.id]||""} · CHAPITRE ${String(u.id).padStart(2,"0")} · LE STUDIO</textPath></text>
+${earned?`<g transform="translate(60 106)"><circle r="9" fill="#B43B2C"/><path d="M-4 0l3 3 5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`:""}</svg>`}
+function renderPath(){
+  $$(".years button").forEach(b=>b.classList.toggle("on",+b.dataset.y===S.year));
+  $("#xp").textContent=S.xp;$("#streak").textContent=streak();
+  const units=UNITS.filter(u=>u.year===S.year);
+  $("#nunits").textContent=units.length+" chapitres";
+  const P=$("#path");P.innerHTML="";
+  // carte "Aujourd'hui"
+  const inProg=units.find(u=>u.open&&u.lessons.length&&!unitDone(u)&&nextLesson(u)>0)||units.find(u=>u.open&&u.lessons.length&&!unitDone(u));
+  const due=Object.values(S.ex).filter(r=>r.w>0).length;
+  const anyDone=Object.keys(S.lessons).length>0;
+  const today=document.createElement("div");today.className="today";
+  if(!anyDone&&!S.hello){today.innerHTML=`<div class="tcard hello"><button class="close" aria-label="Fermer">×</button><div class="ov">Bienvenue au Studio</div><h3>Des leçons de 3 minutes pour que le cours reste.</h3><p>Touche le médaillon qui clignote. Une réponse ratée revient jusqu'à être juste. Deux ou trois leçons par semaine suffisent.</p><div class="acts"><button class="pill ghost" data-a="code">J'ai déjà un code</button></div></div>`;today.querySelector('[data-a="code"]').onclick=()=>{renderProfile();show("prof");$("#r-card").scrollIntoView({block:"center"})};today.querySelector(".close").onclick=()=>{S.hello=1;save();renderPath()}}
+  else if(inProg){const li=nextLesson(inProg),l=inProg.lessons[li];const lv=level(S.xp);
+    today.innerHTML=`<div class="tcard"><div class="ov">Aujourd'hui · ${lv.name}</div><h3>${l.t}</h3><p>Chapitre ${inProg.id} · ${l.mix?"le coffre":"leçon "+(li+1)+" sur "+inProg.lessons.length}${due?` · ${due} notion${due>1?"s":""} à revoir`:""}</p><div class="acts"><button class="pill" data-a="go">Reprendre</button>${due?`<button class="pill ghost" data-a="train">Réviser mes erreurs</button>`:""}</div></div>`;
+    today.querySelector('[data-a="go"]').onclick=()=>startLesson(inProg.id,li);const tb=today.querySelector('[data-a="train"]');if(tb)tb.onclick=()=>startTraining();}
+  else if(anyDone){today.innerHTML=`<div class="tcard"><div class="ov">Aujourd'hui · ${level(S.xp).name}</div><h3>Tout est validé ici.</h3><p>${due?due+" notion"+(due>1?"s":"")+" à revoir.":"Un entraînement garde les badges frais."}</p><div class="acts"><button class="pill" data-a="train">Lancer un entraînement</button></div></div>`;today.querySelector('[data-a="train"]').onclick=()=>startTraining()}
+  if(today.innerHTML)P.appendChild(today);
+  const ic=installCard();if(ic)P.appendChild(ic);
+  units.forEach((u,ui)=>{
+    const open=u.open&&u.lessons.length;
+    const done=u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length;
+    const el=document.createElement("div");el.className="unit";el.id="u"+u.id;
+    const dn=unitDone(u);
+    el.innerHTML=`<div class="uban ${open?"":"lock"}"><img src="ill/ch${u.id}.jpg" alt=""><span class="tape"></span>${dn?`<div class="seal">${stampSVG("CHAPITRE VALIDÉ · LE STUDIO · ",unitGolden(u)?"#FFFAF5":"#D8CCC2")}</div>`:""}<div class="tx"><div class="ov">Chapitre ${String(u.id).padStart(2,"0")}${open?` · ${u.lessons.length} étapes`:" · bientôt en classe"}</div><h2>${u.title}</h2>${open?`<div class="line"><i class="grow" style="--w:${100*done/u.lessons.length}%"></i></div><div class="meta"><span>${u.sub||""}</span><span>${done}/${u.lessons.length}</span></div>`:""}</div></div>`;
+    if(open){
+      const trail=document.createElement("div");trail.className="trail";
+      const n=u.lessons.length,nxt=nextLesson(u);
+      const RH=92, W=Math.min(430,P.clientWidth||390)-32, H=n*RH+120;
+      // courbe organique : amplitude variable
+      const amp=i=>W*(0.19+0.06*Math.sin(i*2.1+u.id));const xs=u.lessons.map((l,i)=>W/2+(i%2?1:-1)*amp(i));
+      const ys=u.lessons.map((l,i)=>i*RH+38);
+      xs.push(W/2);ys.push(n*RH+58); // badge
+      const y0=ys[0];
+      const sx=y=>{const t=(y-y0)/RH;const i=Math.floor(t),f=t-i;const a0=amp(Math.max(i,0)),a1=amp(Math.min(i+1,n-1));const s0=(i%2?1:-1),s1=-s0;const ease=(1-Math.cos(Math.PI*f))/2;const x=s0*a0*(1-ease)+s1*a1*ease;return W/2+x+Math.sin(t*Math.PI*3.1+u.id)*4};
+      const samp=(ya,yb)=>{let out="";for(let y=ya;y<=yb+0.1;y+=3){out+=` L${sx(y).toFixed(1)} ${y.toFixed(1)}`}return out};
+      const yl=ys[n-1], xb=W/2, yb=n*RH+58;
+      const tail=` C${xs[n-1].toFixed(1)} ${(yl+(yb-yl)*0.55).toFixed(1)}, ${xb} ${(yl+(yb-yl)*0.5).toFixed(1)}, ${xb} ${yb}`;
+      let d=`M${sx(y0).toFixed(1)} ${y0}`+samp(y0,yl)+tail;
+      let dd="";if(dn){dd=d}else if(done>0){dd=`M${sx(y0).toFixed(1)} ${y0}`+samp(y0,ys[done])}
+      trail.style.height=H+"px";
+      trail.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#E2D6CB" stroke-width="3" stroke-linecap="round"/>${dd?`<path class="drawn" d="${dd}" fill="none" stroke="#B43B2C" stroke-width="3" stroke-linecap="round"/>`:""}</svg>`;
+      const dp=trail.querySelector(".drawn");if(dp){const len=dp.getTotalLength?0:0;requestAnimationFrame(()=>{try{const L=dp.getTotalLength();dp.style.strokeDasharray=L;dp.style.strokeDashoffset=L;dp.getBoundingClientRect();dp.style.transition="stroke-dashoffset 1.1s ease-out";dp.style.strokeDashoffset=0}catch(e){}})}
+      u.lessons.forEach((l,i)=>{
+        const st=S.lessons[lid(u.id,i)]?"done":(i===nxt?"cur":"lock");
+        const x=xs[i]/W*100; const side=xs[i]>W/2?"L":"R";
+        const row=document.createElement("div");row.className="row";
+        const obj=((u.id+i)%8)+1;
+        const tok=l.mix?`<button class="chest ${st} ${st==="done"&&S.last===lid(u.id,i)?"open":""}" style="left:${x}%" ${st==="lock"?"disabled":""} aria-label="${l.t}"><img src="ill/${st==="done"?"coffre_ouvert":"coffre_ferme"}.png" alt=""></button>`:`<button class="md ${st}" style="left:${x}%" ${st==="lock"?"disabled":""} aria-label="${l.t}"><span class="disc ${["","b","s"][i%3]}"></span><img src="ill/obj${obj}.png" alt="">${st==="lock"?`<span class="lk"><svg viewBox="0 0 24 24">${LOCK}</svg></span>`:""}</button>`;
+        row.innerHTML=tok+`
+          <div class="lbl ${side} ${st}">${l.t}<small>${(l.mix?"Coffre":"Leçon "+(i+1))+" · "+l.ex.length+" exercices"}</small></div>`;
+        if(st!=="lock"){row.querySelector(".md,.chest").onclick=()=>startLesson(u.id,i);row.querySelector(".lbl").onclick=()=>startLesson(u.id,i);row.querySelector(".lbl").style.cursor="pointer"}
+        trail.appendChild(row);
+      });
+      const br=document.createElement("div");br.className="badge-row";
+      br.innerHTML=`<div class="badge ${dn?"reveal":"lock"}">${badgeSVG(u,dn)}</div><div class="badge-cap">${dn?"Badge obtenu":"Badge à gagner"}<small>${dn?(unitGolden(u)?"Compétence fraîche":"À rafraîchir : un entraînement"):"Termine le bilan du chapitre"}</small></div>`;
+      if(dn){br.style.cursor="pointer";br.onclick=()=>startTraining(u.id)}
+      trail.appendChild(br);
+      el.appendChild(trail);
+    }
+    P.appendChild(el);
+  });
+}
+
+// ---------- leçon ----------
+let L=null; // {uid, li, queue, idx, total, firstTry:{}, correctFirst, mode, picked, timer}
+const DAILY_MAX=2;
+function dayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function doneToday(){const k=dayKey();return Object.values(S.lessons).filter(v=>{const d=new Date(v.t);return (d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate())===k}).length}
+function showPause(uid,li){
+  const old=$("#pause");if(old)old.remove();
+  const div=document.createElement("div");div.id="pause";
+  div.innerHTML=`<img src="ill/guide.png" alt=""><div><b>Déjà deux leçons aujourd'hui.</b><br>Tu peux continuer. Mais la même leçon demain tiendra mieux.<br><button class="btn ghost" id="pause-go" style="margin-top:8px">Continuer quand même</button></div>`;
+  const host=$("#path")||document.body;host.prepend(div);div.scrollIntoView({behavior:"smooth",block:"center"});
+  $("#pause-go").onclick=()=>{div.remove();S.pauseSeen=dayKey();save();startLesson(uid,li)};
+  setTimeout(()=>{if(div.isConnected)div.remove()},12000);
+}
+function startLesson(uid,li){
+  const u=unit(uid),l=u.lessons[li];
+  if(!S.lessons[lid(uid,li)]&&doneToday()>=DAILY_MAX&&S.pauseSeen!==dayKey()){showPause(uid,li);return}
+  const fresh=l.ex.map((e,i)=>({...e,id:`${uid}-${li}-${i}`}));
+  // rappel : 4 questions déjà vues (autres leçons faites), en priorité les ratées, comme le 5+5 du quiz d'ouverture
+  const pool=[];UNITS.filter(x=>x.open).forEach(x=>x.lessons.forEach((ll,j)=>{if(S.lessons[lid(x.id,j)]&&!(x.id===uid&&j===li))ll.ex.forEach((e,k)=>pool.push({...e,id:`${x.id}-${j}-${k}`,rappel:true,u:x.id}))}));
+  const w=e=>{const r=S.ex[e.id]||{w:0,n:0,last:0};const age=(Date.now()-(r.last||0))/864e5;return 1+r.w*3+Math.min(age,30)/10};
+  const rap=[];let cand=pool.slice();while(rap.length<4&&cand.length){const tot=cand.reduce((s,e)=>s+w(e),0);let r=Math.random()*tot,k=0;for(;k<cand.length;k++){r-=w(cand[k]);if(r<=0)break}k=Math.min(k,cand.length-1);rap.push(cand[k]);cand.splice(k,1)}
+  const queue=rap.concat(fresh);
+  L={uid,li,title:u.title,queue,idx:0,total:queue.length,ok1:0,seen:{},mode:"lesson"};
+  show("ex");renderEx();
+}
+function startTraining(onlyUnit){
+  const pool=[];
+  UNITS.filter(u=>u.open&&(onlyUnit?u.id===onlyUnit:true)).forEach(u=>u.lessons.forEach((l,i)=>{if(S.lessons[lid(u.id,i)])l.ex.forEach((e,j)=>pool.push({...e,id:`${u.id}-${i}-${j}`,u:u.id}))}));
+  if(pool.length<6){toast("Termine d'abord une leçon pour t'entraîner.");return}
+  // pondération : erreurs récentes et anciens d'abord
+  const w=e=>{const r=S.ex[e.id]||{w:0,n:0,last:0};const age=(Date.now()-(r.last||0))/864e5;return 1+r.w*3+Math.min(age,30)/10-(r.n>3&&!r.w?0.6:0)};
+  const picked=[];let cand=pool.slice();
+  while(picked.length<10&&cand.length){const tot=cand.reduce((s,e)=>s+w(e),0);let r=Math.random()*tot,k=0;for(;k<cand.length;k++){r-=w(cand[k]);if(r<=0)break}picked.push(cand[Math.min(k,cand.length-1)]);cand.splice(Math.min(k,cand.length-1),1)}
+  L={uid:onlyUnit||0,li:-1,title:onlyUnit?unit(onlyUnit).title:"Entraînement",queue:picked,idx:0,total:picked.length,ok1:0,seen:{},mode:"train"};
+  show("ex");renderEx();
+}
+function renderEx(){
+  const e=L.queue[L.idx];
+  $("#ex-bar").style.width=(100*Math.min(L.idx,L.total)/L.total)+"%";
+  $("#ex-cnt").textContent=Math.min(L.idx,L.total)+"/"+L.total;
+  const B=$("#ex-body");B.innerHTML="";
+  const btn=$("#ex-btn");btn.disabled=true;btn.textContent="Vérifier";btn.className="btn";btn.onclick=()=>check();
+  const ov=`<div class="ex-ov">${L.mode==="train"?"Entraînement · "+(unit(e.u||L.uid)?.title||""):(e.rappel?"Rappel · "+(unit(e.u)?.title||""):L.title)}</div>`;
+  L.state={};
+  if(e.k==="qcm"||e.k==="tf"){
+    const choices=e.k==="tf"?["Vrai","Faux"]:e.c;
+    const order=e.k==="tf"?[0,1]:shuffle(choices.map((c,i)=>i));
+    B.innerHTML=ov+`<div class="ex-q">${e.k==="tf"?e.s:e.q}</div><div class="ex-h">${e.k==="tf"?"Vrai ou faux ?":"Choisis la bonne réponse."}</div><div class="opts">${order.map((ci,n)=>`<button class="opt" data-i="${ci}"><span class="k">${"ABCD"[n]}</span><span>${choices[ci]}</span></button>`).join("")}</div><div class="fb" id="fb"></div>`;
+    $$("#ex-body .opt").forEach(o=>o.onclick=()=>{$$("#ex-body .opt").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");L.state.pick=+o.dataset.i;btn.disabled=false});
+  } else if(e.k==="type"){
+    B.innerHTML=ov+`<div class="ex-q">${e.q}</div><div class="ex-h">Écris la réponse.</div><input class="inp" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse"><div class="fb" id="fb"></div>`;
+    const inp=$("#inp");inp.oninput=()=>{btn.disabled=!inp.value.trim()};inp.onkeydown=ev=>{if(ev.key==="Enter"&&!btn.disabled)btn.click()};setTimeout(()=>inp.focus(),50);
+  } else if(e.k==="pairs"){
+    const left=shuffle(e.p.map((p,i)=>({t:p[0],i}))),right=shuffle(e.p.map((p,i)=>({t:p[1],i})));
+    B.innerHTML=ov+`<div class="ex-q">${e.t}</div><div class="ex-h">Associe les paires.</div><div class="pairs" id="pairs">${left.map((x,n)=>`<button class="opt" data-side="l" data-i="${x.i}">${x.t}</button><button class="opt" data-side="r" data-i="${right[n].i}">${right[n].t}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
+    L.state={sel:null,done:0,errors:0};
+    $$("#pairs .opt").forEach(o=>o.onclick=()=>{
+      if(o.classList.contains("done"))return;
+      const s=L.state;
+      if(s.sel&&s.sel===o){o.classList.remove("sel");s.sel=null;return}
+      if(!s.sel||s.sel.dataset.side===o.dataset.side){if(s.sel)s.sel.classList.remove("sel");s.sel=o;o.classList.add("sel");return}
+      if(s.sel.dataset.i===o.dataset.i){[s.sel,o].forEach(x=>{x.classList.remove("sel");x.classList.add("done")});s.done++;s.sel=null;if(s.done===e.p.length){btn.disabled=false;btn.click()}}
+      else{s.errors++;[s.sel,o].forEach(x=>{x.classList.add("ko","shake");setTimeout(()=>x.classList.remove("ko","shake","sel"),450)});s.sel=null}
+    });
+  } else if(e.k==="sort"){
+    const items=shuffle(e.items.map((it,i)=>({t:it[0],c:it[1],i})));
+    L.state={items,pos:0,errors:0,placed:e.cats.map(()=>[])};
+    B.innerHTML=ov+`<div class="ex-q">${e.t}</div><div class="ex-h">Touche la bonne catégorie pour chaque élément.</div>
+      <div class="sort-item" id="s-item"></div>
+      <div class="cats ${e.cats.length===3||e.cats.length===5?"c3":""}" id="cats">${e.cats.map((c,i)=>`<button class="cat" data-c="${i}"><b>${c}</b><div class="placed" id="pl${i}"></div></button>`).join("")}</div><div class="fb" id="fb"></div>`;
+    const draw=()=>{const s=L.state;const it=s.items[s.pos];$("#s-item").innerHTML=it?`<span class="cnt">${s.pos+1}/${s.items.length}</span><div class="card-item pop" key="${s.pos}">${it.t}</div>`:``};
+    draw();
+    $$("#cats .cat").forEach(b=>b.onclick=()=>{const s=L.state;const it=s.items[s.pos];if(!it)return;const c=+b.dataset.c;
+      if(c===it.c){b.classList.add("ok");setTimeout(()=>b.classList.remove("ok"),350);$("#pl"+c).insertAdjacentHTML("beforeend",`<span>${it.t}</span>`);s.pos++;if(s.pos>=s.items.length){btn.disabled=false;setTimeout(()=>btn.click(),250)}else draw()}
+      else{s.errors++;b.classList.add("ko","shake");$("#s-item .card-item")?.classList.add("shake");setTimeout(()=>{b.classList.remove("ko","shake");$("#s-item .card-item")?.classList.remove("shake")},400)}});
+  } else if(e.k==="order"){
+    const items=shuffle(e.items.map((t,i)=>({t,i})));
+    L.state={picked:[]};
+    const draw=()=>{$("#ord").innerHTML=items.map(x=>{const pos=L.state.picked.indexOf(x.i);return `<button class="opt" data-i="${x.i}"><span class="n ${pos<0?'e':''}">${pos<0?"·":pos+1}</span><span>${x.t}</span></button>`}).join("");
+      $$("#ord .opt").forEach(o=>o.onclick=()=>{const i=+o.dataset.i;const p=L.state.picked;const at=p.indexOf(i);if(at>=0)p.splice(at);else p.push(i);btn.disabled=p.length!==e.items.length;draw()})};
+    B.innerHTML=ov+`<div class="ex-q">${e.t}</div><div class="ex-h">Touche les éléments dans le bon ordre. Retouche pour annuler.</div><div class="ord" id="ord"></div><div class="fb" id="fb"></div>`;draw();
+  }
+}
+function check(){
+  const e=L.queue[L.idx];let ok=false,shown="";
+  if(e.k==="qcm"){ok=L.state.pick===e.a;$$("#ex-body .opt").forEach(o=>{o.disabled=true;if(+o.dataset.i===e.a)o.classList.add("ok");else if(+o.dataset.i===L.state.pick)o.classList.add("ko")})}
+  else if(e.k==="tf"){ok=(L.state.pick===0)===e.a;$$("#ex-body .opt").forEach(o=>{o.disabled=true;if((+o.dataset.i===0)===e.a)o.classList.add("ok");else if(+o.dataset.i===L.state.pick)o.classList.add("ko")})}
+  else if(e.k==="type"){const v=norm($("#inp").value);ok=[e.a,...(e.alt||[])].some(a=>norm(a)===v);$("#inp").disabled=true;$("#inp").style.borderColor=ok?"#2E8B6B":"var(--terra)";shown=ok?"":`Réponse : <b style="display:inline">${e.a.toUpperCase()===e.a?e.a:e.a}</b>. `}
+  else if(e.k==="sort"){ok=L.state.errors===0;$$("#cats .cat").forEach(o=>o.disabled=true);shown=ok?"":`${L.state.errors} erreur${L.state.errors>1?"s":""} en route. `}
+  else if(e.k==="pairs"){ok=L.state.errors===0;$$("#pairs .opt").forEach(o=>o.disabled=true);shown=ok?"":`${L.state.errors} erreur${L.state.errors>1?"s":""} en route. `}
+  else if(e.k==="order"){ok=L.state.picked.every((v,i)=>v===i);$$("#ord .opt").forEach(o=>{o.disabled=true;const i=+o.dataset.i;const pos=L.state.picked.indexOf(i);o.classList.add(pos===i?"ok":"ko")});shown=ok?"":`Ordre juste : ${e.items.join(" › ")}. `}
+  const first=!L.seen[e.id];L.seen[e.id]=true;
+  const r=S.ex[e.id]||{w:0,n:0,last:0};r.n++;r.last=Date.now();if(ok){if(first)L.ok1++;r.w=Math.max(0,r.w-1)}else{r.w=Math.min(5,r.w+2);L.queue.push(e)}S.ex[e.id]=r;
+  if(ok&&first){S.xp+=XP_OK;$("#ex-cnt").textContent=Math.min(L.idx+1,L.total)+"/"+L.total;const f=document.createElement("div");f.className="xpfloat";f.textContent="+"+XP_OK+" XP";$("#ex-body").appendChild(f);setTimeout(()=>f.remove(),900);flyStars()}
+  const fb=$("#fb");fb.className="fb "+(ok?"ok":"ko");fb.innerHTML=`<b>${ok?["Bien joué !","Exact.","Oui !","Parfait."][Math.random()*4|0]:"Pas tout à fait."}</b><span>${shown}${e.w||""}</span>`;
+  const btn=$("#ex-btn");btn.disabled=false;btn.textContent="Continuer";btn.className="btn "+(ok?"vert":"");btn.onclick=()=>next();
+  document.onkeydown=ev=>{if(ev.key==="Enter"){document.onkeydown=null;next()}};
+  save();
+}
+function flyStars(){try{const tgt=$("#ex-cnt").getBoundingClientRect();const src=($("#ex-body .opt.ok")||$("#ex-body .fb")||$("#ex-body")).getBoundingClientRect();for(let k=0;k<6;k++){const s=document.createElement("div");s.className="star";s.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.3l7.1-.7z"/></svg>';const x0=src.left+src.width*(0.2+0.6*Math.random()),y0=src.top+src.height/2;s.style.left=x0+"px";s.style.top=y0+"px";document.body.appendChild(s);const dx=tgt.left+tgt.width/2-x0,dy=tgt.top+tgt.height/2-y0;s.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${dx*0.5+(Math.random()-0.5)*80}px,${dy*0.5-60}px) scale(1.2)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.4)`,opacity:0}],{duration:700+k*60,easing:"cubic-bezier(.3,.7,.3,1)",delay:k*40}).onfinish=()=>s.remove()}setTimeout(()=>{const c=$("#ex-cnt").parentElement;c.animate([{transform:"scale(1)"},{transform:"scale(1.18)"},{transform:"scale(1)"}],{duration:300})},650)}catch(e){}}
+function next(){document.onkeydown=null;L.idx++;if(L.idx>=L.queue.length)finish();else renderEx()}
+function finish(){
+  touchWeek();
+  let gained=L.ok1*XP_OK,unitJustDone=false;
+  if(L.mode==="lesson"){const k=lid(L.uid,L.li);const firstTime=!S.lessons[k];S.last=firstTime?k:S.last;S.lessons[k]={t:Date.now(),s:L.ok1,n:L.total};if(firstTime){S.xp+=XP_LESSON;gained+=XP_LESSON}else{S.xp+=5;gained+=5}
+    unitJustDone=firstTime&&unitDone(unit(L.uid));if(unitJustDone){S.xp+=50;gained+=50}}
+  else{S.xp+=XP_TRAIN;gained+=XP_TRAIN}
+  save();
+  const u=unit(L.uid);
+  const left=L.queue.slice(0,L.total).filter(e=>(S.ex[e.id]||{}).w>0).length;
+  $("#rw-stamp").innerHTML=unitJustDone?`<div class="stampbig pop">${badgeSVG(u,true)}</div>`:"";
+  $("#rw-title").textContent=unitJustDone?"Badge obtenu":(L.mode==="train"?"Entraînement fini":"Leçon terminée");
+  $("#rw-sub").textContent=unitJustDone?u.title:(L.mode==="train"?"Les notions ratées reviendront plus souvent.":(u?u.lessons[L.li].t:""));
+  $("#rw-bt").textContent=unitJustDone?"Bravo":(L.ok1===L.total?"Sans faute":"Le conseil");
+  $("#rw-tip").textContent=unitJustDone?"Tout le chapitre tient. Reviens le visiter dans une semaine avec un entraînement, c'est là que ça devient durable.":(L.ok1===L.total?"Rien à redire. La prochaine leçon t'attend sur le parcours.":TIPS[Math.random()*TIPS.length|0]);
+  $("#rw-xp").textContent="+"+gained;$("#rw-xp-total").textContent=S.xp;$("#rw-score").textContent=L.ok1+"/"+L.total;$("#rw-left").textContent=left;
+  $("#rw-again").style.display=left?"block":"none";
+  $("#rw-btn").textContent=unitJustDone?"Retour au parcours":"Continuer";
+  const c=$("#confetti");c.innerHTML="";if(L.ok1>=L.total*0.7){const cols=["#B43B2C","#E0876A","#CFECE5","#D9A43B","#124942"];for(let i=0;i<36;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.background=cols[i%5];s.style.animationDelay=(Math.random()*.8)+"s";c.appendChild(s)}}
+  show("rw");
+  $("#rw-btn").onclick=()=>{renderPath();show("path");const el=$("#u"+L.uid);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})};
+  $("#rw-again").onclick=()=>{const wrong=L.queue.filter((e,i)=>i<L.total&&(S.ex[e.id]||{}).w>0);const uniq=[...new Map(wrong.map(e=>[e.id,e])).values()];if(!uniq.length){toast("Tout est juste !");return}L={uid:L.uid,li:L.li,title:L.title,queue:uniq,idx:0,total:uniq.length,ok1:0,seen:{},mode:"train"};show("ex");renderEx()};
+}
+$("#ex-quit").onclick=()=>{const b=$("#ex-quit");if(b.dataset.arm){delete b.dataset.arm;renderPath();show("path");return}b.dataset.arm="1";toast("Encore un appui sur × pour quitter la leçon");setTimeout(()=>delete b.dataset.arm,2500)};
+
+// ---------- installation sur le téléphone ----------
+const IKEY="studio_rev_install_off";let promptEv=null;
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const pathOn=()=>$("#s-path").classList.contains("on");
+addEventListener("beforeinstallprompt",ev=>{ev.preventDefault();promptEv=ev;if(pathOn())renderPath()});
+addEventListener("appinstalled",()=>{promptEv=null;toast("Appli installée.");if(pathOn())renderPath()});
+function installCard(){
+  let off=false;try{off=!!localStorage.getItem(IKEY)}catch(e){}
+  if(off||standalone()||!(promptEv||isIOS()))return null;
+  const c=document.createElement("div");c.className="today";
+  c.innerHTML=`<div class="tcard"><button class="close" aria-label="Fermer">×</button><div class="ov">Sur ton téléphone</div><h3>Installe l'appli</h3>${promptEv?`<p>Une icône, et ça marche sans réseau.</p><div class="acts"><button class="pill" data-a="inst">Installer</button></div>`:`<p>Touche <b>Partager</b>, puis <b>Sur l'écran d'accueil</b>.</p>`}</div>`;
+  c.querySelector(".close").onclick=()=>{try{localStorage.setItem(IKEY,"1")}catch(e){}c.remove()};
+  const b=c.querySelector('[data-a="inst"]');if(b)b.onclick=async()=>{const p=promptEv;promptEv=null;if(p){p.prompt();try{await p.userChoice}catch(e){}}renderPath()};
+  return c;
+}
+// ---------- reprise avec prénom + code ----------
+function restore(code,prenom){
+  const r=readCode(code,prenom);if(!r.ok)return r;
+  const t=Date.now()-864e5;
+  UNITS.forEach((u,i)=>{for(let k=0;k<Math.min(r.units[i],u.lessons.length);k++)if(!S.lessons[lid(u.id,k)])S.lessons[lid(u.id,k)]={t,s:0,n:0}});
+  S.xp=Math.max(S.xp,r.xp);S.name=prenom.trim().slice(0,30);S.hello=1;
+  const t0=Date.UTC(2026,7,31,12);for(let k=0;k<r.streak;k++){const w=weekId(new Date(t0+(r.week-k)*6048e5));if(!S.weeks.includes(w))S.weeks.push(w)}
+  save();return r;
+}
+// ---------- profil ----------
+
+// ---------- code de progression (vérifiable par l'enseignante) ----------
+const B32="0123456789ABCDEFGHJKMNPQRSTVWXYZ",SALT="le-studio-2026-villefranche";
+const normName=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z]/g,"");
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
+function weekIndex(d){const t0=Date.UTC(2026,7,31);return Math.max(0,Math.min(255,Math.floor(((d||Date.now())-t0)/6048e5)))}
+function mask(name){let m=0n;for(let i=0;i<3;i++)m=(m<<32n)|BigInt(fnv(name+"|"+SALT+"|"+i));return m&((1n<<75n)-1n)}
+function enc32(big,len){let s="";for(let i=0;i<len;i++){s=B32[Number(big&31n)]+s;big>>=5n}return s}
+function dec32(s){let b=0n;for(const c of s){const v=B32.indexOf(c);if(v<0)return null;b=(b<<5n)|BigInt(v)}return b}
+function progCode(){
+  const name=normName(S.name);if(!name)return "";
+  let b=0n;UNITS.forEach(u=>{const n=Math.min(15,u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length);b=(b<<4n)|BigInt(n)});
+  b=(b<<12n)|BigInt(Math.min(4095,Math.round(S.xp/10)));b=(b<<4n)|BigInt(Math.min(15,streak()));b=(b<<8n)|BigInt(weekIndex());
+  const body=enc32(b^mask(name),15),chk=enc32(BigInt(fnv(body+"|"+name+"|"+SALT)),3);
+  return (body+chk).replace(/(.{6})(?=.)/g,"$1-");
+}
+function readCode(code,prenom){
+  const raw=(code||"").toUpperCase().replace(/O/g,"0").replace(/[IL]/g,"1").replace(/[^0-9A-Z]/g,"");
+  if(raw.length!==18)return {ok:false,why:"Le code doit faire 18 caractères."};
+  const body=raw.slice(0,15),chk=raw.slice(15);const name=normName(prenom);if(!name)return {ok:false,why:"Il faut le prénom exactement comme l'élève l'a écrit."};
+  if(enc32(BigInt(fnv(body+"|"+name+"|"+SALT)),3)!==chk)return {ok:false,why:"Code ou prénom incorrect."};
+  let b=dec32(body);if(b===null)return {ok:false,why:"Caractère inconnu."};b^=mask(name);
+  const week=Number(b&255n);b>>=8n;const st=Number(b&15n);b>>=4n;const xp=Number(b&4095n)*10;b>>=12n;
+  const units=[];for(let i=UNITS.length-1;i>=0;i--){units[i]=Number(b&15n);b>>=4n}
+  return {ok:true,week,streak:st,xp,units};
+}
+function renderVerif(){
+  const box=$("#prof");box.innerHTML=`<div class="card"><div class="ov" style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--terra);font-weight:700">Espace enseignante</div><h3 style="font-size:22px;margin:4px 0 10px">Vérifier un code</h3>
+  <input id="v-name" placeholder="Prénom de l'élève" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;margin-bottom:8px">
+  <input id="v-code" placeholder="Code (ex. 7K2M9Q-ABCDEF-GH1234)" autocapitalize="characters" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;letter-spacing:.08em;margin-bottom:10px">
+  <button class="btn vert" id="v-go">Lire le code</button><div id="v-out" style="margin-top:14px"></div></div>
+  <div class="card"><p>Le code dépend du prénom : un code copié sur un camarade ne passe pas. Il contient la date de la semaine où il a été généré.</p><div style="height:10px"></div><button class="btn ghost" id="v-back">Retour au carnet</button></div>`;
+  const go=()=>{const r=readCode($("#v-code").value,$("#v-name").value);const o=$("#v-out");
+    if(!r.ok){o.innerHTML=`<p style="color:var(--terra);font-weight:700">${r.why}</p>`;return}
+    const d=new Date(Date.UTC(2026,7,31)+r.week*6048e5),age=weekIndex()-r.week;
+    o.innerHTML=`<p style="font-weight:700;color:var(--vert)">Code valide · généré la semaine du ${d.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}${age>0?` (il y a ${age} semaine${age>1?"s":""})`:" (cette semaine)"}</p>
+    <p>${r.xp} XP · ${level(r.xp).name} · ${r.streak} semaine${r.streak>1?"s":""} d'affilée</p>
+    <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:14px">${UNITS.filter(u=>u.open&&u.lessons.length).map(u=>{const n=r.units[UNITS.indexOf(u)],t=u.lessons.length,full=n>=t;return `<tr style="border-top:1px solid var(--filet)"><td style="padding:7px 0">Ch. ${u.id} · ${u.title}</td><td style="text-align:right;white-space:nowrap;font-weight:700;color:${full?"var(--vert)":n?"var(--encre)":"var(--gris)"}">${full?"Badge ✓":n+" / "+t}</td></tr>`}).join("")}</table>`};
+  $("#v-go").onclick=go;$("#v-code").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+  $("#v-back").onclick=()=>{location.hash="";renderProfile()};
+  show("prof");
+}
+
+function renderProfile(){
+  const done=UNITS.filter(unitDone),gold=done.filter(unitGolden);
+  const lessons=Object.keys(S.lessons).length,total=UNITS.reduce((s,u)=>s+u.lessons.length,0);
+  const ex=Object.values(S.ex);const acc=ex.length?Math.round(100*ex.filter(r=>!r.w).length/ex.length):0;
+  $("#prof").innerHTML=`
+  <div class="card"><div class="ov" style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--terra);font-weight:700">Mon niveau</div><h3 style="font-size:22px;margin:4px 0 6px">${level(S.xp).name}</h3><div class="line" style="height:4px;background:var(--sable);border-radius:2px;overflow:hidden"><i style="display:block;height:100%;background:var(--terra);width:${level(S.xp).next?Math.round(100*(S.xp-level(S.xp).from)/(level(S.xp).next[0]-level(S.xp).from)):100}%"></i></div><p style="margin-top:6px">${S.xp} XP${level(S.xp).next?` · prochain titre « ${level(S.xp).next[1]} » à ${level(S.xp).next[0]} XP`:" · dernier titre atteint"}</p><p style="margin-top:4px">${lessons} leçon${lessons>1?"s":""} sur ${total} · ${streak()} semaine${streak()>1?"s":""} d'affilée</p></div>
+  <div class="card"><h3>Mon code pour la prof</h3><p>Écris ton prénom, puis recopie le code sur ton livret ou montre-le en classe.</p><div style="height:8px"></div><input id="p-name" value="${(S.name||"").replace(/"/g,"&quot;")}" placeholder="Ton prénom" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit"><div id="p-code" style="margin-top:10px;font-family:'Fraunces',serif;font-size:19px;letter-spacing:.04em;color:var(--terra);min-height:30px;white-space:nowrap">${progCode()}</div><p style="margin-top:4px;color:var(--gris);font-size:13px">${S.name?"Le code change à chaque leçon finie. Il n'est valable qu'avec ton prénom.":""}</p></div>
+  <div class="card"><h3>Mes badges</h3><div class="badges">${UNITS.filter(u=>u.open&&u.lessons.length).map(u=>`<div class="${unitDone(u)?"":"lock"}">${badgeSVG(u,unitDone(u))}Ch. ${u.id}</div>`).join("")}</div></div>
+  <div class="card" style="display:none"><h3>Mes chapitres validés</h3><p>${done.length?"":"Termine toutes les étapes d'un chapitre pour le tamponner « validé ». Le tampon pâlit après deux semaines sans entraînement."}</p><div class="crowns">${done.map(u=>`<div><svg viewBox="0 0 24 24" fill="none" stroke="${unitGolden(u)?'#B43B2C':'#A39C95'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Ch. ${u.id}</div>`).join("")}</div>${done.length&&gold.length<done.length?`<p style="margin-top:8px">Un tampon pâle redevient rouge avec un entraînement.</p>`:""}</div>
+  <div class="card"><h3>Notions à retravailler</h3><p>${(function(){const bad=ex.length?Object.entries(S.ex).filter(([k,r])=>r.w>0).length:0;return bad?bad+" question"+(bad>1?"s":"")+" à revoir. L'entraînement les fait revenir en priorité.":"Rien en attente. Continue à t'entraîner pour que ça tienne."})()}</p><div style="height:10px"></div><button class="btn vert" id="p-train">Lancer un entraînement</button></div>
+  <div class="card"><h3>Comment ça marche</h3><p>Des leçons de 3 minutes. On se teste, on ne relit pas. Une réponse ratée revient à la fin de la leçon, puis dans les entraînements. Deux ou trois leçons par semaine suffisent.</p></div>
+  <div class="card" id="r-card"><h3>Retrouver ma progression</h3><p>Nouveau téléphone ? Mets ton prénom et ton dernier code.</p><div style="height:8px"></div><input id="r-name" placeholder="Ton prénom" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;margin-bottom:8px"><input id="r-code" placeholder="Ton code" autocapitalize="characters" autocomplete="off" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;margin-bottom:10px"><button class="btn ghost" id="r-go">Retrouver</button><p id="r-out" style="margin-top:8px;color:var(--terra);font-weight:700"></p></div>
+  <div class="card" style="border-style:dashed"><h3>Tout effacer</h3><p>La progression est enregistrée sur cet appareil.</p><div style="height:10px"></div><button class="btn ghost" id="p-reset">Repartir de zéro</button></div>`;
+  $("#p-train").onclick=()=>startTraining();
+  $("#r-go").onclick=()=>{const r=restore($("#r-code").value,$("#r-name").value);if(!r.ok){$("#r-out").textContent=r.why;return}renderPath();show("path");toast("Progression retrouvée.")};
+  $("#p-name").oninput=e=>{S.name=e.target.value.slice(0,30);save();$("#p-code").textContent=progCode()};
+  $("#p-reset").onclick=()=>{const b=$("#p-reset");if(b.dataset.arm){S={xp:0,lessons:{},ex:{},weeks:[],year:S.year,name:S.name};save();renderProfile();toast("C'est reparti.");return}b.dataset.arm="1";b.textContent="Sûr ? Appuie encore pour effacer";setTimeout(()=>{delete b.dataset.arm;b.textContent="Repartir de zéro"},3000)};
+}
+
+// ---------- démarrage ----------
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if($("#s-path").classList.contains("on"))renderPath()},200)});
+(function init(){
+  if(/verif/.test(location.hash)){renderVerif();return}
+  addEventListener("hashchange",()=>{if(/verif/.test(location.hash))renderVerif()});
+  const m=location.hash.match(/u(\d+)/);
+  if(m){const u=unit(+m[1]);if(u){S.year=u.year;save()}}
+  renderPath();show("path");
+  if(m)setTimeout(()=>{const el=$("#u"+m[1]);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},150);
+})();
+})();
