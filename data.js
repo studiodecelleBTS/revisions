@@ -6,7 +6,7 @@ window.UNITS = [
 { id:1, year:1, title:"Veille créative et moodboard", sub:"Sources, push et pull, démarche", open:true, lessons:[
  { t:"Les bonnes sources", ex:[
   {k:"qcm", q:"Quelle source entre dans une veille sérieuse ?", c:["Un post très partagé","Un article signé et daté","Un article sans date"], a:1, w:"Une source se garde si elle est datée, signée et vérifiable."},
-  {k:"sort", t:"On garde ou on rejette ?", cats:["On garde","On rejette"], items:[["Rapport INSEE 2025",0],["« 70 % » lu sur un forum, sans date",1],["Capture datée d'un post concurrent",0],["Conférence de 2011",1],["Enquête menée par l'agence",0],["Image Pinterest sans source",1]], w:"Datée, signée, vérifiable : on garde. Sinon, on rejette."},
+  {k:"sort", t:"On garde ou on rejette ?", cats:["On garde","On rejette"], items:[["Rapport INSEE 2025",0],["Article de blog sans auteur",1],["Capture datée d'un post concurrent",0],["Conférence de 2011",1],["Enquête menée par l'agence",0],["Infographie très partagée, sans source",1]], w:"Datée, signée, vérifiable : on garde. Sinon, on rejette."},
   {k:"tf", s:"Une capture datée d'un post d'un concurrent est une source acceptable.", a:true, w:"Datée et vérifiable : elle entre."},
   {k:"qcm", q:"Pourquoi rejeter une conférence de 2011 pour une veille tendances ?", c:["Trop ancienne","Pas assez chiffrée","Pas signée"], a:0, w:"Une tendance se lit sur des sources récentes."},
   {k:"type", q:"Les trois qualités d'une source : datée, vérifiable et…", a:"signée", alt:["signee","signée","signé"], w:"On sait qui parle."},
@@ -17,7 +17,7 @@ window.UNITS = [
   {k:"sort", t:"Classe chaque outil", cats:["Push","Pull"], items:[["Alerte Google",0],["Site de l'INSEE",1],["Newsletter",0],["Behance",1],["Flux RSS",0],["Pinterest",1]], w:"Push : ça arrive tout seul. Pull : je vais le chercher."},
   {k:"type", q:"Je consulte Behance quand j'en ai besoin : veille en mode…", a:"pull", alt:["pull"], w:"Pull."},
   {k:"type", q:"Une alerte Google m'envoie un mail dès qu'un article sort : mode…", a:"push", alt:["push"], w:"Push."},
-  {k:"tf", s:"Une bonne veille combine push et pull.", a:true, w:"Les alertes pour ne rien rater, la recherche pour creuser."},
+  {k:"tf", s:"Une newsletter suffit pour une bonne veille.", a:false, w:"On combine push et pull : les alertes et la recherche."},
   {k:"qcm", q:"Avantage du push :", c:["je choisis le moment","je ne rate rien","c'est plus fiable"], a:1, w:"L'info arrive dès qu'elle sort."}
  ]},
  { t:"La démarche", ex:[
@@ -42,7 +42,7 @@ window.UNITS = [
   {k:"order", t:"Les 4 premières étapes de la veille", items:["Identifier le besoin","Choisir les sources","Collecter","Trier et stocker"]},
   {k:"qcm", q:"Une tendance se reconnaît à…", c:["sa régularité","son originalité","sa date très récente"], a:0, w:"Plusieurs sources, sur la durée."},
   {k:"type", q:"Les idées et campagnes des autres : veille…", a:"créative", alt:["creative","créative"], w:"Veille créative."},
-  {k:"tf", s:"La veille se termine par la diffusion.", a:true, w:"Synthétiser, puis diffuser."}
+  {k:"tf", s:"La veille est finie quand on a synthétisé.", a:false, w:"Il reste à diffuser."}
  ]}
 ]},
 { id:2, year:1, title:"Brief, persona et réponse créative", sub:"Objectif, insight, copy strategy", open:true, lessons:[
@@ -50,12 +50,12 @@ window.UNITS = [
   {k:"pairs", t:"Les éléments d'un brief", p:[["Contexte","qui est le client"],["Objectif","chiffré et daté"],["Cible","à qui on parle"],["Budget","combien"],["Délai","pour quand"]]},
   {k:"qcm", q:"Il manque souvent un élément au brief d'un petit client. Lequel chez Burger Braise ?", c:["La cible","Le budget","Le contexte"], a:1, w:"Sans budget, pas de plan réaliste."},
   {k:"qcm", q:"La cible de Burger Braise :", c:["les familles le dimanche","les jeunes actifs","les touristes"], a:1, w:"Pause courte, envie de bien manger."},
-  {k:"tf", s:"Le budget n'est pas indispensable dans un brief.", a:false, w:"Sans budget, impossible de proposer juste."},
+  {k:"tf", s:"Un brief avec client, cible et délai est complet.", a:false, w:"Il manque l'objectif et le budget."},
   {k:"type", q:"Le document que le client donne à l'agence pour lancer le travail :", a:"brief", alt:["brief","le brief"], w:"Le brief."},
   {k:"qcm", q:"Quand un brief est incomplet, on…", c:["devine ce qui manque","questionne le client","refuse le projet"], a:1, w:"On reformule et on complète avec le client."}
  ]},
  { t:"Un objectif mesurable", ex:[
-  {k:"sort", t:"Mesurable ou vague ?", cats:["Mesurable","Vague"], items:[["300 menus vendus avant le 28 février",0],["Être plus visible",1],["+ 500 abonnés Instagram d'ici juin",0],["Faire connaître le restaurant",1],["20 réservations le soir du lancement",0],["Améliorer l'image",1]], w:"Mesurable = un chiffre et une date."},
+  {k:"sort", t:"Mesurable ou vague ?", cats:["Mesurable","Vague"], items:[["300 menus vendus avant le 28 février",0],["Doubler les ventes",1],["+ 500 abonnés Instagram d'ici juin",0],["Plus de réservations en mars",1],["20 réservations le soir du lancement",0],["Améliorer l'image",1]], w:"Mesurable = un chiffre et une date."},
   {k:"type", q:"Un objectif est mesurable s'il a un chiffre et une…", a:"date", alt:["date","échéance","echeance","deadline"], w:"Chiffre + date."},
   {k:"tf", s:"Un bon objectif commence par un verbe d'action.", a:true, w:"Vendre, recruter, faire venir…"},
   {k:"qcm", q:"Objectif mesurable :", c:["Vendre beaucoup plus de menus en février","300 menus vendus en février","Devenir le n° 1 du quartier"], a:1, w:"Un chiffre et une date."},
@@ -83,7 +83,7 @@ window.UNITS = [
   {k:"type", q:"Ce qui rend la promesse crédible :", a:"preuve", alt:["preuve","la preuve"], w:"La preuve."},
   {k:"sort", t:"Message ou slogan ?", cats:["Message","Slogan"], items:[["Le feu, sans attendre",1],["Bien manger en 20 minutes",0],["Braise-moi ça.",1]], w:"Court = slogan."},
   {k:"qcm", q:"L'insight, c'est…", c:["l'idée de la campagne","une vérité vécue par la cible","le besoin du client"], a:1, w:"Ce que la cible pense vraiment."},
-  {k:"tf", s:"Le budget n'est pas indispensable dans un brief.", a:false, w:"Sans budget, impossible de proposer juste."},
+  {k:"tf", s:"« Faire connaître la marque en juin » est un objectif mesurable.", a:false, w:"Une date, mais aucun chiffre."},
   {k:"qcm", q:"Rappel veille : une alerte Google, c'est du…", c:["push","pull"], a:0, w:"L'info vient à moi : push."}
  ]}
 ]},
@@ -98,16 +98,16 @@ window.UNITS = [
  ]},
  { t:"Tester le logo", ex:[
   {k:"qcm", q:"Les tests d'un bon logo :", c:["en petit et en noir","en grand et en couleur","sur écran et sur mobile"], a:0, w:"Il doit tenir partout."},
-  {k:"tf", s:"Un logo qui ne marche qu'en couleur est un bon logo.", a:false, w:"Test du noir et blanc obligatoire."},
+  {k:"tf", s:"Un logo lisible en couleur l'est forcément en noir.", a:false, w:"On fait toujours le test du noir et blanc."},
   {k:"type", q:"L'espace vide obligatoire autour du logo s'appelle la zone de…", a:"protection", alt:["protection","zone de protection"], w:"Rien ne colle au logo."},
-  {k:"sort", t:"Bon test ou fausse bonne idée ?", cats:["Vrai test","Pas un test"], items:[["Le réduire à 2 cm",0],["Le passer en noir et blanc",0],["Le montrer à sa mère",1],["Le poser sur fond foncé",0],["Le regarder en très grand sur écran",1]], w:"Petit, N&B, fond clair, fond foncé."},
+  {k:"sort", t:"Bon test ou fausse bonne idée ?", cats:["Vrai test","Pas un test"], items:[["Le réduire à 2 cm",0],["Le passer en noir et blanc",0],["Demander s'il plaît",1],["Le poser sur fond foncé",0],["Le regarder en très grand sur écran",1]], w:"Petit, N&B, fond clair, fond foncé."},
   {k:"qcm", q:"Un logo illisible à 2 cm…", c:["peut servir en grand format","est à retravailler","doit juste être plus foncé"], a:1, w:"Il doit tenir en petit."},
   {k:"tf", s:"La zone de protection est proportionnelle à la taille du logo.", a:true, w:"Elle se définit par rapport à un élément du logo."}
  ]},
  { t:"Respecter la charte", ex:[
-  {k:"sort", t:"Sur le flyer Burger Braise : faute ou correct ?", cats:["Faute","Correct"], items:[["Titre en police fantaisie hors charte",0],["Logo étiré en largeur",0],["Bouton d'appel à l'action dans la couleur de la charte",1],["Logo recoloré en violet pour l'occasion",0],["Texte courant dans la police de la charte",1],["Logo collé au bord et au texte",0]], w:"Quatre fautes : police, étirement, couleur, zone de protection."},
+  {k:"sort", t:"Sur le flyer Burger Braise : faute ou correct ?", cats:["Faute","Correct"], items:[["Titre dans une 3e police",0],["Logo élargi pour remplir la ligne",0],["Bouton d'appel à l'action dans la couleur de la charte",1],["Logo en violet pour Halloween",0],["Texte courant dans la police de la charte",1],["Prix collé au logo",0]], w:"Quatre fautes : police, étirement, couleur, zone de protection."},
   {k:"qcm", q:"Le logo étiré sur un flyer, c'est…", c:["permis si on garde les couleurs","une faute","permis sur un petit format"], a:1, w:"On ne déforme jamais un logo."},
-  {k:"tf", s:"Recolorer le logo en violet pour un événement respecte la charte.", a:false, w:"Les couleurs du logo sont fixées par la charte."},
+  {k:"tf", s:"Pour Noël, on peut passer le logo en rouge.", a:false, w:"Seulement si la charte le prévoit."},
   {k:"qcm", q:"La charte graphique fixe…", c:["le texte des publicités","les usages du logo","le planning de publication"], a:1, w:"Les règles d'usage de l'identité."},
   {k:"type", q:"Le document qui fixe les règles d'usage du logo, des couleurs et des polices : la charte…", a:"graphique", alt:["graphique"], w:"La charte graphique."},
   {k:"qcm", q:"Protéger un logo, c'est le déposer à…", c:["la CNIL","l'INPI","l'ARPP"], a:1, w:"INPI, par classes de produits."},
@@ -125,7 +125,7 @@ window.UNITS = [
   {k:"qcm", q:"Flamme + nom Burger Braise :", c:["logotype","symbole","combiné"], a:2, w:"Combiné."},
   {k:"type", q:"Image en tracés, agrandissable sans perte :", a:"vectoriel", alt:["vectoriel","vectorielle","vecteur"], w:"Vectoriel."},
   {k:"sort", t:"Écran ou imprimeur ?", cats:["Écran","Imprimeur"], items:[["RVB",0],["CMJN",1],["HEX",0],["PDF HD",1]], w:"CMJN = imprimeur."},
-  {k:"tf", s:"Coller le logo au bord du flyer respecte la zone de protection.", a:false, w:"Zone de protection = du vide autour."},
+  {k:"tf", s:"À 1 mm du bord, un logo bien lisible est bien placé.", a:false, w:"Lisible ne suffit pas : il lui faut du vide autour."},
   {k:"qcm", q:"Rappel brief : l'objectif « 300 menus avant le 28 février » est…", c:["mesurable","vague"], a:0, w:"Chiffre + date."},
   {k:"qcm", q:"Rappel veille : la première étape ?", c:["Collecter des articles","Identifier le besoin","Diffuser la synthèse"], a:1, w:"Le besoin d'abord."}
  ]}
@@ -134,7 +134,7 @@ window.UNITS = [
  { t:"Le point d'entrée", ex:[
   {k:"qcm", q:"Le point d'entrée d'une affiche, c'est…", c:["le logo de la marque","l'élément vu en premier","le texte en haut à gauche"], a:1, w:"Un seul élément attire l'œil en premier."},
   {k:"order", t:"Les 3 niveaux de lecture, dans l'ordre", items:["L'accroche","L'offre","Les détails"]},
-  {k:"tf", s:"Une affiche peut avoir deux points d'entrée de même force.", a:false, w:"Un seul, sinon l'œil hésite."},
+  {k:"tf", s:"Deux titres de même taille aident à voir les deux.", a:false, w:"Un seul point d'entrée, sinon l'œil hésite."},
   {k:"type", q:"Organiser la page en blocs, à la main, avant Canva : faire un…", a:"zoning", alt:["zoning","le zoning"], w:"Le zoning se fait au crayon, avant l'outil."},
   {k:"qcm", q:"Le test du zoning :", c:["le montrer à un camarade","le refaire à l'ordinateur","vérifier les couleurs"], a:0, w:"Si le camarade voit autre chose en premier, le point d'entrée est raté."},
   {k:"sort", t:"Quel niveau de lecture ?", cats:["Accroche","Offre","Détails"], items:[["Faim de feu ?",0],["Menu burger + frites 9,90 €",1],["Horaires et adresse",2],["Croque le feu",0],["Mentions légales",2]], w:"Accroche, puis offre, puis détails."},
@@ -151,7 +151,7 @@ window.UNITS = [
  { t:"Les 4 principes", ex:[
   {k:"pairs", t:"Les 4 principes de mise en page", p:[["Contraste","faire ressortir"],["Proximité","regrouper ce qui va ensemble"],["Alignement","une grille invisible"],["Espaces blancs","laisser respirer"]]},
   {k:"sort", t:"Quel principe est en jeu ?", cats:["Contraste","Proximité","Alignement","Espaces blancs"], items:[["Gros titre, petit texte",0],["Le prix collé à son plat",1],["Tout sur les mêmes bords",2],["Des marges autour du titre",3],["Les horaires loin de l'adresse : raté",1],["Un bloc décalé de 3 mm : raté",2]], w:"Contraste, proximité, alignement, blanc."},
-  {k:"tf", s:"Remplir tout l'espace de l'affiche la rend plus efficace.", a:false, w:"Les espaces blancs font respirer et guident l'œil."},
+  {k:"tf", s:"Un grand vide sur une affiche, c'est de la place perdue.", a:false, w:"Les espaces blancs guident l'œil."},
   {k:"type", q:"Faire ressortir un élément par la taille ou la couleur : principe de…", a:"contraste", alt:["contraste"], w:"Contraste."},
   {k:"qcm", img:["sup_expo","Affiche de l'exposition Regards sur la ville"], q:"Titre, photo, infos : quel principe les relie ?", c:["l'alignement","le contraste","le centrage"], a:0, w:"Tout part du même bord gauche."},
   {k:"tf", s:"L'alignement se voit surtout quand il manque.", a:true, w:"Un élément décalé saute aux yeux."}

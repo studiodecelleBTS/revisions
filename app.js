@@ -2,6 +2,8 @@
 (function(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY="studio_rev_v1";
+// espaces insécables avant ? ! : ; » et après « : pas de signe seul en début de ligne
+UNITS.forEach(u=>u.lessons.forEach(l=>l.ex.forEach(e=>["q","s","t","w"].forEach(k=>{if(typeof e[k]==="string")e[k]=e[k].replace(/ ([?!:;»€%])/g,"\u00a0$1").replace(/« /g,"«\u00a0")}))));
 // icônes "objets de l'atelier" (trait), par leçon
 const OBJ=[
  '<path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M8 4v16M11 9h5M11 13h5"/>', // carnet
@@ -86,10 +88,10 @@ function renderPath(){
   if(anyDone){const n=Math.min(weekCount(),WEEK_GOAL),x=WEEK_GOAL-n;
     add(`<div class="cell goal" role="img" aria-label="Objectif de la semaine : ${n} leçons sur ${WEEK_GOAL}"><svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><circle class="v" cx="22" cy="22" r="18" pathLength="100" stroke-dasharray="${100*n/WEEK_GOAL} 100"/><text x="22" y="27" text-anchor="middle">${n}/${WEEK_GOAL}</text></svg><div><h3>${x>0?`Encore ${x} leçon${x>1?"s":""} !`:"Objectif atteint !"}</h3><small>Cette semaine</small></div></div>`)}
   else add(`<button class="cell"><span class="ci"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></span><div><b>J'ai déjà un code</b><small>Retrouver ma progression</small></div>${FL}</button>`).firstChild.onclick=()=>{renderProfile();show("prof");const c=$("#r-card");c.open=true;c.scrollIntoView({block:"center"})};
-  if(due)add(`<button class="cell" data-a="err"><span class="ci r"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></span><div><b>${due} erreur${due>1?"s":""} à revoir</b><small>2 minutes</small></div>${FL}</button>`).firstChild.onclick=startErreurs;
+  if(due)add(`<button class="cell" data-a="err"><span class="ci r"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></span><div><b>À revoir : ${fragiles()[0].t}</b><small>${due} erreur${due>1?"s":""} · 2 min</small></div>${FL}</button>`).firstChild.onclick=()=>startErreurs();
   const ic=installCard();if(ic)P.appendChild(ic);
   const qs=units.filter(u=>u.open&&u.lessons.length);
-  const q=add(`<h2 class="qh">Mes chapitres</h2><div class="quick">${qs.map(u=>{const d=u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length,n=u.lessons.length;return `<button data-u="${u.id}" aria-label="Chapitre ${u.id}, ${u.title}, ${d} leçons sur ${n}"><img src="ill/ch${u.id}.jpg" alt="">${d===n?`<em class="fini"><svg viewBox="0 0 24 24">${CHECK}</svg></em>`:""}<small>Chapitre ${u.id}</small><b>${COURT[u.id]}</b><span><i style="width:${100*d/n}%"></i></span></button>`}).join("")}</div>`);
+  const q=add(`<h2 class="qh">Mes chapitres</h2><div class="quick">${qs.map(u=>{const d=u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length,n=u.lessons.length;return `<button data-u="${u.id}" aria-label="Chapitre ${u.id}, ${u.title}, ${d} leçons sur ${n}"><img src="ill/ch${u.id}.jpg" alt=""><span class="qt"><b><i>${u.id}</i>${COURT[u.id]}</b><span class="qb"><i style="width:${100*d/n}%"></i></span></span>${d===n?`<em class="fini"><svg viewBox="0 0 24 24">${CHECK}</svg></em>`:`<em class="qn">${d}/${n}</em>`}${FL}</button>`}).join("")}</div>`);
   q.querySelectorAll("button").forEach(b=>b.onclick=()=>openUnit(+b.dataset.u));
 }
 function dessineUnit(u,P){
@@ -202,7 +204,7 @@ function renderReviser(){
   const us=UNITS.filter(u=>u.open&&u.lessons.length),due=Object.values(S.ex).filter(x=>x.w>0).length;
   if(!RV.u){const b=us.filter(u=>u.lessons.some((l,i)=>S.lessons[lid(u.id,i)]));RV.u=new Set((b.length?b:us.filter(u=>u.year===S.year).slice(0,1)).map(u=>u.id))}
   const all=us.every(u=>RV.u.has(u.id)),nb=reste([...RV.u]);
-  $("#reviser").innerHTML=`${due?`<button class="cell" id="rv-err"><span class="ci r"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></span><div><b>${due} erreur${due>1?"s":""} à revoir</b><small>2 minutes</small></div><svg class="fl" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`:""}
+  $("#reviser").innerHTML=`${due?`<h2 class="qh prio">À revoir en priorité</h2><div class="liste">${fragiles().slice(0,3).map(x=>`<button data-f="${x.u}-${x.i}"><i class="pt"></i><span><b>${x.t}</b><small>${x.u} · ${COURT[x.u]}</small></span><svg class="fl" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join("")}${due>1?`<button id="rv-err" class="tt">Revoir mes ${due} erreurs</button>`:""}</div>`:""}
   <div class="rv-h"><div><h2 class="qh">Avant l'examen</h2><p class="rv-r">${RV.u.size&&!nb?"Rien à revoir":RV.u.size?`${nb} question${nb>1?"s":""} à faire ou à revoir`:"Choisis tes chapitres."}</p></div><button class="puce" id="rv-all">${all?"Tout enlever":"Tout choisir"}</button></div>
   ${[1,2].map(y=>`<div class="rv-y">${y===1?"1re":"2e"} année</div><div class="rv-g">${us.filter(u=>u.year===y).map(u=>`<button class="rv-c ${RV.u.has(u.id)?"on":""}" data-u="${u.id}" aria-pressed="${RV.u.has(u.id)}" aria-label="Chapitre ${u.id}, ${COURT[u.id]}"><i>${u.id}</i>${COURT[u.id]}</button>`).join("")}</div>`).join("")}
   <div class="rv-bas"><div class="rv-n" role="group" aria-label="Nombre de questions">${[10,20].map(n=>`<button class="${RV.n===n?"on":""}" data-n="${n}" aria-pressed="${RV.n===n}">${n} questions</button>`).join("")}</div>${RV.u.size&&!nb?`<p class="rv-ok">Tout est juste. Bravo !</p><button class="btn vert" id="rv-re">Tout refaire</button>`:`<button class="btn" id="rv-go" ${RV.u.size?"":"disabled"}>C'est parti</button>`}</div>`;
@@ -211,11 +213,13 @@ function renderReviser(){
   $$("#reviser .rv-n button").forEach(b=>b.onclick=()=>{RV.n=+b.dataset.n;re()});
   $("#rv-all").onclick=()=>{RV.u=new Set(all?[]:us.map(u=>u.id));re()};
   if($("#rv-go"))$("#rv-go").onclick=()=>startExam([...RV.u],RV.n);if($("#rv-re"))$("#rv-re").onclick=()=>startExam([...RV.u],RV.n,true);
-  if(due)$("#rv-err").onclick=startErreurs;
+  if($("#rv-err"))$("#rv-err").onclick=()=>startErreurs();
+  $$("#reviser [data-f]").forEach(b=>b.onclick=()=>startErreurs(...b.dataset.f.split("-").map(Number)));
 }
 function lancer(queue,title,mode){L={uid:0,li:-1,title,queue:parNiveau(queue),idx:0,total:queue.length,ok1:0,seen:{},again:{},mode:"train",exam:mode==="exam",per:{}};show("ex");renderEx()}
 const tous=u=>u.lessons.flatMap((l,i)=>l.ex.map((e,j)=>({...e,id:`${u.id}-${i}-${j}`,u:u.id})));
-function startErreurs(){const p=UNITS.filter(u=>u.open).flatMap(tous).filter(e=>(S.ex[e.id]||{}).w>0).sort((a,b)=>S.ex[b.id].w-S.ex[a.id].w).slice(0,10);if(!p.length){toast("Aucune erreur à revoir.");return}lancer(p,"Mes erreurs","err")}
+const fragiles=()=>UNITS.filter(u=>u.open).flatMap(u=>u.lessons.map((l,i)=>({u:u.id,i,t:l.mix?"Bilan du chapitre":l.t,n:l.ex.reduce((s,e,j)=>s+((S.ex[`${u.id}-${i}-${j}`]||{}).w||0),0)}))).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+function startErreurs(u0,i0){const p=UNITS.filter(u=>u.open).flatMap(tous).filter(e=>typeof u0!=="number"||e.id.startsWith(u0+"-"+i0+"-")).filter(e=>(S.ex[e.id]||{}).w>0).sort((a,b)=>S.ex[b.id].w-S.ex[a.id].w).slice(0,10);if(!p.length){toast("Aucune erreur à revoir.");return}lancer(p,"Mes erreurs","err")}
 // examen : d'abord les erreurs (la moitié au plus), puis des nouvelles, chapitres à parts égales et niveaux mélangés
 const reste=ids=>ids.flatMap(i=>tous(unit(i))).filter(dispo).length;
 function startExam(ids,n,refaire){
@@ -242,7 +246,7 @@ function renderEx(){
     $$("#ex-body .opt").forEach(o=>o.onclick=()=>{$$("#ex-body .opt").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");L.state.pick=+o.dataset.i;btn.disabled=false});
   } else if(e.k==="pick"){
     const order=shuffle(e.v.map((x,i)=>i));
-    B.innerHTML=ov+`<div class="ex-q">${e.q}</div><div class="ex-h">Touche l'image.</div><div class="picks n${order.length} ${e.g?"g2":""}">${order.map((i,n)=>`<button class="opt vis" data-i="${i}" aria-label="Image ${"ABC"[n]}">${e.v[i]}<span class="k">${"ABC"[n]}</span></button>`).join("")}</div><div class="fb" id="fb"></div>`;
+    B.innerHTML=ov+`<div class="ex-q">${e.q}</div><div class="ex-h">${e.ab?"Compare les deux versions.":"Touche l'image."}</div><div class="picks n${order.length} ${e.g?"g2":""} ${e.ab?"ab":""}">${order.map((i,n)=>`<button class="opt vis" data-i="${i}" aria-label="${e.ab?"Version":"Image"} ${"ABC"[n]}">${e.ab?`<span class="vh">Version ${"ABC"[n]}<i></i></span>${e.v[i]}`:`${e.v[i]}<span class="k">${"ABC"[n]}</span>`}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
     $$("#ex-body .opt").forEach(o=>o.onclick=()=>{$$("#ex-body .opt").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");L.state.pick=+o.dataset.i;btn.disabled=false});
   } else if(e.k==="spot"){
     const [w,h]=e.s;

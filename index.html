@@ -364,6 +364,17 @@ html,body{overscroll-behavior-y:none}#app{overflow:clip;-webkit-user-select:none
 .rv-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px}.rv-h .qh,.cell+.rv-h .qh{margin:0}.rv-h .rv-r{text-align:left;margin:2px 0 0}.rv-h .puce{margin:0;flex:none;padding:0 15px}.rv-bas .rv-n{margin:0 0 10px}.rv-c{font-size:12.5px;letter-spacing:-.01em}#reviser{padding-bottom:calc(232px + env(safe-area-inset-bottom))}
 .picks.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.picks.g2 .opt.vis svg{height:auto}
 @media(max-width:699px){html,body{background:var(--fond)}}
+/* listes épurées */
+.quick,.liste{display:block;background:#fff;border-radius:22px;box-shadow:0 2px 10px rgba(60,30,20,.07);overflow:hidden}
+.quick button,.liste button{display:flex;align-items:center;gap:14px;width:100%;height:auto;min-height:76px;padding:10px 12px;border-radius:0;box-shadow:none;background:none;color:var(--encre);text-align:left;position:relative}.quick button:last-child:nth-child(odd){grid-column:auto}
+.quick button+button::before,.liste button+button::before{content:"";position:absolute;top:0;right:14px;left:84px;height:1px;background:var(--sable)}.quick button::after{display:none}
+.quick img{position:static;width:58px;height:58px;border-radius:15px;object-fit:cover;flex:none}
+.quick .qt{position:static;flex:1;height:auto;background:none;overflow:visible;display:block}.quick b{position:static;font-size:17px;margin:0 0 8px;display:block}.quick .qt b i{background:none;height:auto;font-family:"Fraunces",Georgia,serif;font-style:normal;color:var(--terra);display:inline-block;min-width:21px;margin-right:4px}
+.quick .qb{position:static;display:block;height:5px;border-radius:3px;background:var(--sable);overflow:hidden}.quick .qt .qb i{display:block;height:100%;background:var(--vert);border-radius:3px}.quick .qn{font-style:normal;font-size:14px;color:var(--gris);min-width:28px;text-align:right}.quick .fini{position:static;width:28px;height:28px;flex:none}
+.liste button{min-height:62px;padding:10px 14px}.liste button+button::before{left:36px}.liste span{flex:1}.liste b{display:block;font-size:16px}.liste small{display:block;font-size:13.5px;color:var(--gris);margin-top:1px}.pt{width:9px;height:9px;border-radius:50%;background:var(--terra);flex:none}.liste .tt{justify-content:center;min-height:52px;font-weight:700;font-size:15.5px;color:var(--terra)}.liste .tt::before{left:14px!important}
+.quick button:active,.liste button:active{transform:none;background:var(--sable)}.prio{margin:12px 0 10px}.liste+.rv-h{margin-top:26px}
+/* comparer */
+.picks.ab{grid-template-columns:1fr;gap:14px}.picks.ab .opt.vis{border-width:2px}.picks.ab .opt.vis svg{height:auto}.vh{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-size:14px;border-bottom:1px solid var(--sable);background:#fff}.vh i{width:24px;height:24px;border-radius:50%;border:2px solid #CFC4BA}.sel .vh i{border:7px solid var(--encre)}.ok .vh i{border:7px solid var(--vert)}.ko .vh i{border:7px solid var(--terra)}
 @media(max-width:350px){.rv-c{font-size:12px}.ht>b{font-size:26px}}
 </style>
 </head>
@@ -430,6 +441,7 @@ html,body{overscroll-behavior-y:none}#app{overflow:clip;-webkit-user-select:none
 <script src="chapitres.js"></script>
 <script src="visuels.js"></script>
 <script src="vocabulaire.js"></script>
+<script src="comparer.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
