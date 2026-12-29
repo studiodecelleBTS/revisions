@@ -37,7 +37,7 @@ window.UNITS = [
   {k:"tf", s:"Une tendance se repère sur une seule source si elle est récente.", a:false, w:"Plusieurs sources, sur la durée."}
  ]},
  { t:"Bilan de l'unité", mix:true, ex:[
-  {k:"qcm", q:"Quelle source rejeter ?", c:["Enquête menée par l'agence","Capture datée d'un post concurrent","Image Pinterest sans source"], a:2, w:"Sans source, pas de veille."},
+  {k:"qcm", q:"Laquelle est une mauvaise source ?", c:["Enquête menée par l'agence","Capture datée d'un post concurrent","Image Pinterest sans source"], a:2, w:"Sans source, pas de veille."},
   {k:"sort", t:"Push ou pull ?", cats:["Push","Pull"], items:[["Newsletter",0],["Site INSEE",1],["Alerte Google",0],["Behance",1]], w:"Push : ça vient à moi."},
   {k:"order", t:"Les 4 premières étapes de la veille", items:["Identifier le besoin","Choisir les sources","Collecter","Trier et stocker"]},
   {k:"qcm", q:"Une tendance se reconnaît à…", c:["sa régularité","son originalité","sa date très récente"], a:0, w:"Plusieurs sources, sur la durée."},
@@ -48,7 +48,7 @@ window.UNITS = [
 { id:2, year:1, title:"Brief, persona et réponse créative", sub:"Objectif, insight, copy strategy", open:true, lessons:[
  { t:"Lire un brief", ex:[
   {k:"pairs", t:"Les éléments d'un brief", p:[["Contexte","qui est le client"],["Objectif","chiffré et daté"],["Cible","à qui on parle"],["Budget","combien"],["Délai","pour quand"]]},
-  {k:"qcm", q:"Il manque souvent un élément au brief d'un petit client. Lequel chez Burger Braise ?", c:["La cible","Le budget","Le contexte"], a:1, w:"Sans budget, pas de plan réaliste."},
+  {k:"qcm", q:"Le client ne dit pas combien il peut dépenser. Il manque…", c:["La cible","Le budget","Le contexte"], a:1, w:"Sans budget, pas de plan réaliste."},
   {k:"qcm", q:"La cible de Burger Braise :", c:["les familles le dimanche","les jeunes actifs","les touristes"], a:1, w:"Pause courte, envie de bien manger."},
   {k:"tf", s:"Un brief avec client, cible et délai est complet.", a:false, w:"Il manque l'objectif et le budget."},
   {k:"type", q:"Le document que le client donne à l'agence pour lancer le travail :", a:"brief", alt:["brief","le brief"], w:"Le brief."},
@@ -73,10 +73,10 @@ window.UNITS = [
  { t:"Message ou slogan", ex:[
   {k:"sort", t:"Message ou slogan ?", cats:["Message","Slogan"], items:[["Le feu, sans attendre",1],["Bien manger en 20 minutes",0],["Croque le feu",1],["Un vrai déjeuner qui tient dans une pause",0],["Braise-moi ça.",1],["Des burgers grillés à la flamme pour les jeunes actifs pressés",0]], w:"Le message dit quoi à qui ; le slogan le condense en quelques mots."},
   {k:"qcm", q:"« Croque le feu » est…", c:["un message","un slogan","un insight"], a:1, w:"Court, mémorisable : slogan."},
-  {k:"tf", s:"Un message peut tenir en plusieurs phrases, un slogan non.", a:true, w:"Slogan : quelques mots."},
+  {k:"tf", s:"Un message peut être plus long qu'un slogan.", a:true, w:"Slogan : quelques mots."},
   {k:"qcm", q:"Le slogan découle…", c:["de l'offre","du message","du logo"], a:1, w:"Insight → message → slogan."},
   {k:"type", q:"La formule courte et mémorisable qui signe la marque :", a:"slogan", alt:["slogan","le slogan"], w:"Slogan."},
-  {k:"qcm", q:"Lequel est un message ?", c:["Braise-moi ça, ce midi !","Un vrai déjeuner, vite","Le feu, sans attendre"], a:1, w:"Une phrase complète qui dit quoi à qui."}
+  {k:"qcm", q:"Lequel est un message ?", c:["Braise-moi ça, ce midi !","Les actifs pressés mangent bien en 20 minutes","Le feu, sans attendre"], a:1, w:"Il dit quoi, et à qui."}
  ]},
  { t:"Bilan de l'unité", mix:true, ex:[
   {k:"qcm", q:"Objectif mesurable :", c:["Attirer 2 fois plus de clients","300 menus avant mars","Vendre plus de menus avant mars"], a:1, w:"Chiffre + date."},
@@ -100,14 +100,14 @@ window.UNITS = [
   {k:"qcm", q:"Les tests d'un bon logo :", c:["en petit et en noir","en grand et en couleur","sur écran et sur mobile"], a:0, w:"Il doit tenir partout."},
   {k:"tf", s:"Un logo lisible en couleur l'est forcément en noir.", a:false, w:"On fait toujours le test du noir et blanc."},
   {k:"type", q:"L'espace vide obligatoire autour du logo s'appelle la zone de…", a:"protection", alt:["protection","zone de protection"], w:"Rien ne colle au logo."},
-  {k:"sort", t:"Bon test ou fausse bonne idée ?", cats:["Vrai test","Pas un test"], items:[["Le réduire à 2 cm",0],["Le passer en noir et blanc",0],["Demander s'il plaît",1],["Le poser sur fond foncé",0],["Le regarder en très grand sur écran",1]], w:"Petit, N&B, fond clair, fond foncé."},
+  {k:"sort", t:"Bon test ou fausse bonne idée ?", cats:["Bon test","Fausse bonne idée"], items:[["Le réduire à 2 cm",0],["Le passer en noir et blanc",0],["Demander s'il plaît",1],["Le poser sur fond foncé",0],["Le regarder en très grand sur écran",1]], w:"Petit, N&B, fond clair, fond foncé."},
   {k:"qcm", q:"Un logo illisible à 2 cm…", c:["peut servir en grand format","est à retravailler","doit juste être plus foncé"], a:1, w:"Il doit tenir en petit."},
   {k:"tf", s:"La zone de protection est proportionnelle à la taille du logo.", a:true, w:"Elle se définit par rapport à un élément du logo."}
  ]},
  { t:"Respecter la charte", ex:[
   {k:"sort", t:"Sur le flyer Burger Braise : faute ou correct ?", cats:["Faute","Correct"], items:[["Titre dans une 3e police",0],["Logo élargi pour remplir la ligne",0],["Bouton d'appel à l'action dans la couleur de la charte",1],["Logo en violet pour Halloween",0],["Texte courant dans la police de la charte",1],["Prix collé au logo",0]], w:"Quatre fautes : police, étirement, couleur, zone de protection."},
   {k:"qcm", q:"Le logo étiré sur un flyer, c'est…", c:["permis si on garde les couleurs","une faute","permis sur un petit format"], a:1, w:"On ne déforme jamais un logo."},
-  {k:"tf", s:"Pour Noël, on peut passer le logo en rouge.", a:false, w:"Seulement si la charte le prévoit."},
+  {k:"tf", s:"Pour Noël, on peut passer le logo en doré.", a:false, w:"Seulement si la charte le prévoit."},
   {k:"qcm", q:"La charte graphique fixe…", c:["le texte des publicités","les usages du logo","le planning de publication"], a:1, w:"Les règles d'usage de l'identité."},
   {k:"type", q:"Le document qui fixe les règles d'usage du logo, des couleurs et des polices : la charte…", a:"graphique", alt:["graphique"], w:"La charte graphique."},
   {k:"qcm", q:"Protéger un logo, c'est le déposer à…", c:["la CNIL","l'INPI","l'ARPP"], a:1, w:"INPI, par classes de produits."},
@@ -162,8 +162,8 @@ window.UNITS = [
   {k:"qcm", q:"Combien de typographies sur un support ?", c:["Deux maximum","Trois maximum","Autant que de blocs"], a:0, w:"Deux, celles de la charte."},
   {k:"qcm", q:"Pour créer des niveaux de texte, on joue sur…", c:["une police par niveau","la taille et le gras","une couleur par niveau"], a:1, w:"Jamais une nouvelle police."},
   {k:"sort", t:"Ce que dit la couleur pour un fast-food", cats:["Appétit","Frais","Premium"], items:[["Rouge",0],["Vert",1],["Noir",2],["Orange",0],["Vert d'eau",1]], w:"Rouge : appétit. Vert : frais. Noir : premium."},
-  {k:"type", q:"La couleur d'un support doit être celle de la…", a:"charte", alt:["charte","charte graphique"], w:"Et justifiée par ce qu'elle évoque pour la cible."},
-  {k:"type", q:"Pour faire ressortir un mot sans changer de police, on le met en…", a:"gras", w:"Le gras crée un niveau, sans nouvelle police."}
+  {k:"type", q:"La couleur d'un support doit être celle de la…", a:"charte", alt:["charte","charte graphique","marque"], w:"Et justifiée par ce qu'elle évoque pour la cible."},
+  {k:"type", q:"Pour faire ressortir un mot, on épaissit ses lettres : on le met en…", a:"gras", w:"Le gras crée un niveau, sans nouvelle police."}
  ]},
  { t:"L'image et le cadrage", ex:[
   {k:"qcm", q:"Le plan qui donne faim :", c:["le plan d'ensemble","le plan rapproché","le gros plan"], a:2, w:"Gros plan = produit. Plan d'ensemble = le lieu."},
@@ -175,7 +175,7 @@ window.UNITS = [
  ]},
  { t:"Accroche et appel à l'action", ex:[
   {k:"qcm", q:"Une accroche fait au maximum…", c:["3 mots","8 mots","15 mots"], a:1, w:"8 mots max."},
-  {k:"sort", t:"Quel type d'accroche ?", cats:["Question","Chiffre","Impératif","Promesse","Jeu de mots"], items:[["Faim de feu ?",0],["2 steaks, 0 regret",1],["Croque le feu",2],["Le feu, sans attendre",3],["Braise-moi ça.",4]], w:"Cinq types : question, chiffre, impératif, promesse, jeu de mots."},
+  {k:"sort", t:"Quel type d'accroche ?", cats:["Question","Chiffre","Impératif","Promesse","Jeu de mots"], items:[["Faim de feu ?",0],["2 steaks, 0 regret",1],["Croque le feu",2],["Le feu, sans attendre",3],["On a la flamme",4]], w:"Cinq types : question, chiffre, impératif, promesse, jeu de mots."},
   {k:"qcm", q:"Un appel à l'action contient…", c:["un verbe d'action","un jeu de mots","un prix"], a:0, w:"« Venez goûter… jeudi, place du Marché. »"},
   {k:"order", t:"L'ordre du message sur l'affiche", items:["Accroche","Argument, la preuve","Offre et infos pratiques","Appel à l'action","Logo et mentions légales"]},
   {k:"type", q:"« Venez goûter le nouveau burger jeudi, place du Marché » est un appel à l'…", a:"action", alt:["action","appel à l'action"], w:"Verbe + lieu + date."},
@@ -197,7 +197,7 @@ window.UNITS = [
   {k:"tf", s:"Une image nette à l'écran sera nette en A3.", a:false, w:"800 px sortent flous en A3."},
   {k:"qcm", q:"Les textes se placent à au moins…", c:["5 mm du bord","3 mm du bord","1 mm du bord"], a:0, w:"Zone de sécurité : 5 mm."},
   {k:"qcm", q:"Nom de fichier correct :", c:["affiche_finale_V2_ok.pdf","NOM_affiche_A3.pdf","affiche_A3.pdf"], a:1, w:"Nom clair, format, version."},
-  {k:"qcm", q:"Éco-conception :", c:["2 000 flyers recyclés","500 flyers recyclés","500 flyers pelliculés"], a:1, w:"Le bon nombre, sur papier recyclé."}
+  {k:"qcm", q:"Il te faut 500 flyers. Le choix le plus écologique :", c:["2 000 flyers recyclés","500 flyers recyclés","500 flyers pelliculés"], a:1, w:"Le bon nombre, sur papier recyclé."}
  ]},
  { t:"Bilan de l'unité", mix:true, ex:[
   {k:"order", t:"Les 3 niveaux de lecture", items:["Accroche","Offre","Détails"]},
@@ -230,14 +230,14 @@ window.UNITS = [
   {k:"qcm", q:"La marge de sécurité représente…", c:["1 %","5 à 10 %","25 %"], a:1, w:"5 à 10 % du budget total."},
   {k:"tf", s:"La marge de sécurité se calcule à la calculatrice puis se tape dans Excel.", a:false, w:"Par formule, comme tout le reste."},
   {k:"qcm", q:"Sous-total 10 626 €, marge 5 %. La marge vaut…", c:["53,13 €","531,30 €","5 313 €"], a:1, w:"10 626 × 0,05 = 531,30 €."},
-  {k:"type", q:"Prévu avant, … après.", a:"réalisé", alt:["réalisé","realise","dépensé","depense"], w:"Prévisionnel / réalisé."}
+  {k:"type", q:"Avant, c'est le budget prévu. Après, c'est le budget…", a:"réalisé", alt:["réalisé","realise","dépensé","depense"], w:"Prévisionnel / réalisé."}
  ]},
  { t:"Les formules Excel", ex:[
   {k:"qcm", q:"Le coût d'une ligne, c'est…", c:["quantité × prix unitaire","prix unitaire ÷ quantité","quantité + prix"], a:0, w:"=B5*C5"},
-  {k:"type", q:"Quantité en B5, prix unitaire en C5. La formule du coût en D5 :", a:"=b5*c5", alt:["=b5*c5","b5*c5","=c5*b5","c5*b5"], w:"=B5*C5, puis recopie vers le bas."},
-  {k:"type", q:"Le total des coûts de D5 à D9 :", a:"=somme(d5:d9)", alt:["=somme(d5:d9)","somme(d5:d9)","=sum(d5:d9)"], w:"=SOMME(D5:D9)"},
+  {k:"type", q:"Quantité en B5, prix unitaire en C5. La formule du coût en D5 :", a:"=B5*C5", alt:["=b5*c5","b5*c5","=c5*b5","c5*b5"], w:"=B5*C5, puis recopie vers le bas."},
+  {k:"type", q:"Le total des coûts de D5 à D9 :", a:"=SOMME(D5:D9)", alt:["=somme(d5:d9)","somme(d5:d9)","=sum(d5:d9)"], w:"=SOMME(D5:D9)"},
   {k:"tf", s:"Toute cellule calculée doit commencer par =.", a:true, w:"Sinon ce n'est pas une formule."},
-  {k:"sort", t:"Formule ou valeur tapée ?", cats:["Formule, OK","Tapé à la main, non"], items:[["=B5*C5",0],["54",1],["=SOMME(D5:D9)",0],["618 €",1],["=C5-B5",0]], w:"Un résultat tapé ne se recalcule jamais."},
+  {k:"sort", t:"Formule ou valeur tapée ?", cats:["Formule","Tapé à la main"], items:[["=B5*C5",0],["54",1],["=SOMME(D5:D9)",0],["618 €",1],["=C5-B5",0]], w:"Un résultat tapé ne se recalcule jamais."},
   {k:"qcm", q:"La poignée de recopie sert à…", c:["copier seulement le format","étendre une formule","additionner la colonne"], a:1, w:"La formule s'adapte à chaque ligne."},
   {k:"pairs", t:"Formule et usage", p:[["=B5*C5","coût d'un poste"],["=SOMME(D5:D9)","total"],["=B5*(1+C5)","hausse"],["=C5-B5","écart en €"]]}
  ]},
@@ -245,8 +245,8 @@ window.UNITS = [
   {k:"qcm", q:"Une hausse de 12 % sur un montant : montant ×…", c:["0,12","1,12","12"], a:1, w:"× (1 + taux)."},
   {k:"qcm", q:"Une baisse de 10 % : montant ×…", c:["1,10","0,90","0,10"], a:1, w:"× (1 − taux) = × 0,90."},
   {k:"sort", t:"Quel coefficient ?", cats:["× 1,25","× 0,90","× 1,12"], items:[["Hausse de 25 %",0],["Remise de 10 %",1],["Hausse de 12 %",2],["Tarif + 25 %",0],["− 10 % négociés",1]], w:"Hausse : 1 + taux. Baisse : 1 − taux."},
-  {k:"qcm", q:"Variation en € après une hausse de 25 % sur 120 € :", c:["25 €","30 €","150 €"], a:1, w:"120 × 0,25 = 30 €."},
-  {k:"qcm", q:"178 € avec − 10 % :", c:["160,20 €","168 €","195,80 €"], a:0, w:"178 × 0,90 = 160,20 €."},
+  {k:"qcm", q:"Un prix de 120 € augmente de 25 %. De combien d'euros ?", c:["25 €","30 €","150 €"], a:1, w:"120 × 0,25 = 30 €."},
+  {k:"qcm", q:"178 € avec une remise de 10 % :", c:["160,20 €","168 €","195,80 €"], a:0, w:"178 × 0,90 = 160,20 €."},
   {k:"type", q:"Nouveau montant = montant × (1 + …)", a:"taux", alt:["taux","le taux","pourcentage"], w:"Le taux en décimal : 12 % = 0,12."},
   {k:"tf", s:"Taper le résultat à la main dans la cellule, c'est acceptable si le calcul est juste.", a:false, w:"Si une donnée change, rien ne se recalcule."}
  ]},
@@ -255,9 +255,9 @@ window.UNITS = [
   {k:"qcm", q:"Écart en % =", c:["Écart € ÷ Prévu","Écart € ÷ Réalisé","Prévu ÷ Réalisé"], a:0, w:"Toujours rapporté au prévu."},
   {k:"qcm", q:"Prévu 650 €, réalisé 728 €. Écart € ?", c:["− 78 €","+ 78 €","+ 12 €"], a:1, w:"728 − 650 = + 78."},
   {k:"qcm", q:"Prévu 650 €, réalisé 728 €. Écart % ?", c:["+ 12 %","+ 7,8 %","+ 1,2 %"], a:0, w:"78 ÷ 650 = 12 %."},
-  {k:"type", q:"Prévu en B5, réalisé en C5. L'écart en € en D5 :", a:"=c5-b5", alt:["=c5-b5","c5-b5"], w:"Réalisé − Prévu."},
-  {k:"type", q:"L'écart % en E5, à partir de D5 et B5 :", a:"=d5/b5", alt:["=d5/b5","d5/b5"], w:"Écart € ÷ Prévu, au format %."},
-  {k:"tf", s:"Le plus gros écart en euros est toujours le plus gros en pourcentage.", a:false, w:"+ 95 € sur 950 € (10 %) < + 78 € sur 650 € (12 %)."}
+  {k:"type", q:"Prévu en B5, réalisé en C5. L'écart en € en D5 :", a:"=C5-B5", alt:["=c5-b5","c5-b5"], w:"Réalisé − Prévu."},
+  {k:"type", q:"L'écart % en E5, à partir de D5 et B5 :", a:"=D5/B5", alt:["=d5/b5","d5/b5"], w:"Écart € ÷ Prévu, au format %."},
+  {k:"tf", s:"Le plus gros écart en euros est toujours le plus gros en pourcentage.", a:false, w:"95 € sur 950 €, c'est 10 %. 78 € sur 650 €, c'est 12 %."}
  ]},
  { t:"Lire les écarts", ex:[
   {k:"sort", t:"Dépassement ou économie ?", cats:["Dépassement","Économie"], items:[["Impression : prévu 650, réalisé 728",0],["Sponsorisation : prévu 600, réalisé 540",1],["Photo : + 95 €",0],["Signalétique : − 21 €",1],["Écart de − 5 %",1]], w:"Réalisé > prévu = dépassement."},
@@ -273,7 +273,7 @@ window.UNITS = [
   {k:"qcm", q:"Le triangle coût · délai · qualité signifie que…", c:["les trois sont vraiment indépendants","toucher l'un change les autres","le coût prime toujours"], a:1, w:"Moins cher, souvent plus long ou moins bien."},
   {k:"tf", s:"Réallouer permet de dépasser l'enveloppe.", a:false, w:"On déplace, on n'ajoute pas."},
   {k:"qcm", q:"Enveloppe 8 000 €, devis 8 350 €. Il faut économiser au moins…", c:["350 €","335 €","450 €"], a:0, w:"8 350 − 8 000 = 350 €."},
-  {k:"qcm", q:"Raboter 10 % sur tous les postes, c'est…", c:["un arbitrage réfléchi","un choix au hasard","une réallocation"], a:1, w:"On protège l'objectif de communication."},
+  {k:"qcm", q:"Raboter 10 % sur tous les postes, c'est…", c:["un arbitrage réfléchi","une fausse bonne idée","une réallocation"], a:1, w:"On choisit où couper, pour protéger l'objectif."},
   {k:"type", q:"Une alternative prête si le délai ou le coût dérape : un plan…", a:"b", alt:["b","plan b"], w:"Plan B."}
  ]},
  { t:"TCD et fonctions", ex:[
@@ -293,7 +293,7 @@ window.UNITS = [
   {k:"tf", s:"Rappel ch. 8 : un rétroplanning se construit à rebours depuis le jour J.", a:true, w:"On part de la fin."},
   {k:"qcm", q:"Rappel ch. 8 : dans un Gantt…", c:["tâches en lignes, temps en colonnes","temps en lignes, tâches en colonnes","budget en colonnes"], a:0, w:"Tâches à gauche, temps en haut."},
   {k:"qcm", q:"Rappel ch. 8 : si une tâche prend 2 jours de retard sans marge…", c:["rien ne change pour la suite","la suite glisse aussi","le budget baisse"], a:1, w:"Les dépendances propagent le retard."},
-  {k:"type", q:"Le tableau qui résume beaucoup de dépenses par opération : le T…", a:"tcd", alt:["tcd","tableau croisé dynamique","tableau croise dynamique"], w:"TCD."}
+  {k:"type", q:"Le tableau Excel qui résume les dépenses par opération, en 3 lettres :", a:"TCD", alt:["tcd","tableau croisé dynamique","tableau croise dynamique"], w:"TCD."}
  ]}
 ]},
 { id:10, year:2, title:"Production et diffusion des supports", sub:"", open:false, lessons:[] },

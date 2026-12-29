@@ -186,6 +186,9 @@ const inverse=(a,b)=>{for(let i=0;i<b.length-1;i++)if(a===b.slice(0,i)+b[i+1]+b[
 const racine=w=>w.length>4?w.replace(/[es]+$/,""):w;
 const proche=(a,b)=>a===b||(racine(a).length>3&&racine(a)===racine(b))||(!/\d/.test(b)&&a.length>3&&b.length>4&&(lev(a,b)<=(b.length>8?2:1)||inverse(a,b)));
 function trouve(T,term,from){let best=-1;term.forEach(x=>{const W=mots(x);for(let i=from;i+W.length<=T.length;i++)if(W.every((w,k)=>proche(T[i+k],w))){if(best<0||i<best)best=i;break}});return best}
+// réponse courte : 2 juste, 1 juste avec une petite faute, 0 faux. L'article et les espaces d'une formule ne comptent pas
+const nu=s=>norm(s).replace(/^(le|la|les|un|une|des|du) |^[ld]'/,"");
+function juge(e,txt){const b=[e.a,...(e.alt||[])];if(e.a[0]==="="){const f=s=>norm(s).replace(/ /g,"").replace(/[×x]/g,"*").replace(/÷/g,"/").replace(/^=/,"");return b.some(x=>f(x)===f(txt))?2:0}const v=nu(txt);if(b.some(x=>nu(x)===v))return 2;return v.length>4&&b.some(x=>nu(x).length>5&&proche(v,nu(x)))?1:0}
 function corrigeVoc(e,txt){const T=mots(txt);let from=0;const ok=e.m.map(t=>{const i=trouve(T,t,from);if(i<0)return false;if(e.ord)from=i+1;return true});const need=e.n||e.m.length;const oui=e.m.filter((t,i)=>ok[i]).map(t=>t[0]);return {need,oui,non:e.m.filter((t,i)=>!ok[i]).map(t=>t[0]),ok:oui.length>=need}}
 
 // une leçon = 8 exercices maximum. On retire d'abord des QCM et vrai/faux, jamais la question ouverte ni les images.
@@ -255,7 +258,7 @@ function startExam(ids,n,refaire){
 }
 // une même question peut prendre plusieurs formes : jamais deux fois la même d'affilée, et une autre après une erreur
 const maxi=c=>Math.max(...c.map(x=>x.length)),MOT=/^[a-zàâäéèêëîïôöùûüç]{3,12}$/i;
-const FORMES={qcm:e=>{const m=maxi(e.c),f=["liste"];if(e.img)return f;if(/(…|\.\.\.)$/.test(e.q.trim())&&m<=36)f.push("trou");if(m<=26)f.push("bulles");if(e.c.length===3&&!/rejet|évite|éviter|illisible|manque|incomplet|piège|bad buzz|greenwashing|stéréotype|\b(ne|pas|sans|sauf)\b/i.test(e.q))f.push("elimine");if(m<=32)f.push("molette");return f},
+const FORMES={qcm:e=>{const m=maxi(e.c),f=["liste"];if(e.img)return f;if(/(…|\.\.\.)$/.test(e.q.trim())&&m<=36)f.push("trou");if(m<=26)f.push("bulles");if(e.c.length===3&&!/rejet|mauvais|erreur|évite|éviter|illisible|manque|incomplet|piège|bad buzz|greenwashing|stéréotype|\b(ne|pas|sans|sauf)\b/i.test(e.q))f.push("elimine");if(m<=32)f.push("molette");return f},
  tf:()=>["glisse","tampon"],sort:e=>e.cats.length===2?(e.items.length>=4?["glisse","touche"]:["glisse"]):["range"],type:e=>MOT.test(e.a)?["clavier","lettres"]:["clavier"],order:e=>e.items.length<=(innerHeight<700?4:5)?["touche","deplace"]:["touche"]};
 let VUES={"qcm.liste":2},DERN="";
 function forme(e){const f=FORMES[e.k];if(!f)return "";L.fm=L.fm||{};const deja=L.fm[e.id]||[],nb=x=>(VUES[e.k+"."+x]||0)+(deja.includes(x)?50:0)+(DERN===x?9:0)+Math.random()*.6,x=window.__forme?window.__forme(e,f(e)):f(e).sort((p,q)=>nb(p)-nb(q))[0];VUES[e.k+"."+x]=(VUES[e.k+"."+x]||0)+1;DERN=x;L.fm[e.id]=[...deja,x];return x}
@@ -329,7 +332,7 @@ function dessineEx(){
     });
   } else if(e.k==="sort"&&fo==="touche"){
     const n=k=>e.items.filter(i=>i[1]===k).length,k=Math.random()<.5?0:1,its=shuffle(e.items.map((it,i)=>i));L.state={multi:true,k,errors:0};
-    B.innerHTML=ov+`<div class="ex-q">${e.t}</div><div class="ex-h">Touche tout ce qui va avec : <b class="cible">${e.cats[k]}</b></div><div class="opts tou">${its.map(i=>`<button class="opt" data-i="${i}" aria-pressed="false"><span>${e.items[i][0]}</span><i></i></button>`).join("")}</div><div class="fb" id="fb"></div>`;
+    B.innerHTML=ov+`<div class="ex-q">${e.t}</div><div class="ex-h">Touche toutes les bonnes cartes : <b class="cible">${e.cats[k]}</b></div><div class="opts tou">${its.map(i=>`<button class="opt" data-i="${i}" aria-pressed="false"><span>${e.items[i][0]}</span><i></i></button>`).join("")}</div><div class="fb" id="fb"></div>`;
     $$("#ex-body .opt").forEach(b=>b.onclick=()=>{b.classList.toggle("sel");b.setAttribute("aria-pressed",b.classList.contains("sel"));btn.disabled=!$("#ex-body .opt.sel")});
   } else if(e.k==="sort"){
     const items=shuffle(e.items.map((it,i)=>({t:it[0],c:it[1],i})));
@@ -365,7 +368,7 @@ function check(){
   else if(e.k==="pick"){ok=L.state.pick===e.a;$$("#ex-body .opt").forEach(o=>{o.disabled=true;if(+o.dataset.i===e.a)o.classList.add("ok");else if(+o.dataset.i===L.state.pick)o.classList.add("ko")})}
   else if(e.k==="spot"){ok=e.z[L.state.pick].ok;$$("#ex-body .zone").forEach(o=>{o.disabled=true;const i=+o.dataset.i;if(e.z[i].ok)o.classList.add("ok");else if(i===L.state.pick)o.classList.add("ko")});shown=ok?"":`Tu as touché : ${e.z[L.state.pick].l.toLowerCase()}. `}
   else if(e.k==="tf"){ok=(L.state.pick===0)===e.a;$$("#ex-body .opt").forEach(o=>{o.disabled=true;if((+o.dataset.i===0)===e.a)o.classList.add("ok");else if(+o.dataset.i===L.state.pick)o.classList.add("ko")})}
-  else if(e.k==="type"){const v=norm($("#inp").value);ok=[e.a,...(e.alt||[])].some(a=>norm(a)===v);$("#inp").disabled=true;$("#inp").style.borderColor=ok?"#2E8B6B":"var(--terra)";shown=ok?"":`Réponse : <b style="display:inline">${e.a.toUpperCase()===e.a?e.a:e.a}</b>. `}
+  else if(e.k==="type"){const sa=juge(e,$("#inp").value);ok=sa>0;$("#inp").disabled=true;$("#inp").style.borderColor=ok?"#2E8B6B":"var(--terra)";shown=sa===2?"":`${ok?"Ça s'écrit":"Réponse"} : <b style="display:inline">${e.a}</b>. `}
   else if(e.k==="voc"){const c=corrigeVoc(e,$("#inp").value);ok=c.ok;titre=ok?"":(c.oui.length?`Presque : ${c.oui.length} sur ${c.need}.`:"On le revoit tout de suite.");$("#inp").disabled=true;$("#sais").remove();
     const manque=ok?[]:c.non.slice(0,Math.max(e.n?c.need-c.oui.length:c.non.length,0));shown=`<span class="mots">${c.oui.map(x=>`<i class="oui">${x}</i>`).join("")}${manque.map(x=>`<i class="non">${x}</i>`).join("")}</span>`}
   else if(e.k==="sort"&&L.state.multi){let er=0;$$("#ex-body .opt").forEach(o=>{o.disabled=true;const doit=e.items[+o.dataset.i][1]===L.state.k,mis=o.classList.contains("sel");if(doit!==mis)er++;if(doit)o.classList.add("ok");else if(mis)o.classList.add("ko");else o.classList.add("neutre")});ok=!er;shown=ok?"":`${er} erreur${er>1?"s":""}. `}
