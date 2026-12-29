@@ -43,7 +43,11 @@ const norm=s=>(s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
 // ---------- navigation ----------
-function show(id){$$(".screen").forEach(s=>s.classList.remove("on"));$("#s-"+id).classList.add("on");$("#nav").style.display=(id==="ex"||id==="rw"||id==="inst")?"none":"flex";$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===id||(id==="chap"&&b.dataset.s==="path")));window.scrollTo(0,0)}
+const RANG={path:0,train:0,prof:0,inst:0,chap:1,ex:2,rw:3};let ICI="";
+const vibre=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function show(id){const n=$("#s-"+id),a=RANG[ICI]||0,b=RANG[id]||0;$$(".screen").forEach(x=>x.classList.remove("on","de-d","de-g","de-b","fondu"));n.classList.add("on");
+  if(ICI&&ICI!==id)n.classList.add(id==="ex"?"de-b":b>a?(id==="rw"?"fondu":"de-d"):b<a?"de-g":"fondu");ICI=id;
+  $("#nav").style.display=(id==="ex"||id==="rw"||id==="inst")?"none":"flex";$$("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.s===id||(id==="chap"&&x.dataset.s==="path")));window.scrollTo(0,0)}
 $$("#nav button").forEach(b=>b.onclick=()=>{if(b.dataset.s==="train"){renderReviser();show("train")}else if(b.dataset.s==="prof"){renderProfile();show("prof")}else goHome()});
 $$(".years button").forEach(b=>b.onclick=()=>{S.year=+b.dataset.y;save();renderPath()});
 
@@ -74,15 +78,15 @@ function renderPath(){
   const inProg=units.find(u=>u.open&&u.lessons.length&&!unitDone(u)&&nextLesson(u)>0)||units.find(u=>u.open&&u.lessons.length&&!unitDone(u));
   const due=Object.values(S.ex).filter(r=>r.w>0).length;
   const anyDone=Object.keys(S.lessons).length>0;
-  const add=(h,c="today")=>{const d=document.createElement("div");d.className=c;d.innerHTML=h;P.appendChild(d);return d};
-  if(!anyDone&&!S.hello){const t=add(`<div class="tcard hello"><button class="close" aria-label="Fermer">×</button><div class="ov">Bienvenue au Studio</div><h3>${MIN} minutes. Et ça reste.</h3><p>Une réponse ratée revient plus tard.</p><div class="acts"><button class="pill ghost" data-a="code">J'ai déjà un code</button></div></div>`);
-    t.querySelector('[data-a="code"]').onclick=()=>{renderProfile();show("prof");$("#r-card").scrollIntoView({block:"center"})};t.querySelector(".close").onclick=()=>{S.hello=1;save();renderPath()}}
-  else{const n=weekCount(),r=WEEK_GOAL-n;
-    add(`<div class="goal"><div class="ov">Ton objectif de la semaine</div><h3>${r>0?`Encore ${r} leçon${r>1?"s":""} !`:"Objectif atteint !"}</h3><div class="segs" role="img" aria-label="${Math.min(n,WEEK_GOAL)} sur ${WEEK_GOAL}">${Array.from({length:WEEK_GOAL},(_,i)=>`<i class="${i<n?"on":""}">${i<n?`<svg viewBox="0 0 24 24">${CHECK}</svg>`:""}</i>`).join("")}</div></div>`)}
-  if(inProg){const li=nextLesson(inProg),l=inProg.lessons[li];
-    const t=add(`<div class="next"><div class="ov">${anyDone?"Ta prochaine leçon":"Ta première leçon"}</div><h3>${l.t}</h3><p>Chapitre ${inProg.id} · ${MIN} minutes</p><button class="btn noir" data-a="go">${anyDone?"Continuer mon parcours":"Commencer"}</button>${due?`<button class="lien" data-a="train">Revoir mes erreurs (${due})</button>`:""}</div>`);
-    t.querySelector('[data-a="go"]').onclick=()=>startLesson(inProg.id,li);const tb=t.querySelector('[data-a="train"]');if(tb)tb.onclick=()=>startTraining()}
-  else if(anyDone){const t=add(`<div class="next"><div class="ov">Tout est validé ici</div><h3>On garde le rythme ?</h3><p>${due?due+" notion"+(due>1?"s":"")+" à revoir":"Un entraînement garde les badges frais."}</p><button class="btn noir" data-a="train">Lancer un entraînement</button></div>`);t.querySelector('[data-a="train"]').onclick=()=>startTraining()}
+  const add=(h,c="today")=>{const d=document.createElement("div");d.className=c;d.innerHTML=h.trim();P.appendChild(d);return d};
+  const FL='<svg class="fl" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',PLAY='<span class="play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
+  const hero=(img,ov,h,b,a)=>add(`<button class="hero" data-a="${a}"><img src="ill/ch${img}.jpg" alt=""><span class="ht"><span class="ov">${ov}</span><b>${h}</b><span class="hb">${PLAY}${b}</span></span></button>`).firstChild;
+  if(inProg){const li=nextLesson(inProg);hero(inProg.id,`Chapitre ${inProg.id} · ${COURT[inProg.id]}`,inProg.lessons[li].t,`${anyDone?"Continuer":"Commencer"} · ${MIN} min`,"go").onclick=()=>startLesson(inProg.id,li)}
+  else hero(units[0].id,"Tout est validé","On garde le rythme ?","S'entraîner","train").onclick=()=>startTraining();
+  if(anyDone){const n=Math.min(weekCount(),WEEK_GOAL),x=WEEK_GOAL-n;
+    add(`<div class="cell goal" role="img" aria-label="Objectif de la semaine : ${n} leçons sur ${WEEK_GOAL}"><svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><circle class="v" cx="22" cy="22" r="18" pathLength="100" stroke-dasharray="${100*n/WEEK_GOAL} 100"/><text x="22" y="27" text-anchor="middle">${n}/${WEEK_GOAL}</text></svg><div><h3>${x>0?`Encore ${x} leçon${x>1?"s":""} !`:"Objectif atteint !"}</h3><small>Cette semaine</small></div></div>`)}
+  else add(`<button class="cell"><span class="ci"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></span><div><b>J'ai déjà un code</b><small>Retrouver ma progression</small></div>${FL}</button>`).firstChild.onclick=()=>{renderProfile();show("prof");const c=$("#r-card");c.open=true;c.scrollIntoView({block:"center"})};
+  if(due)add(`<button class="cell" data-a="err"><span class="ci r"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></span><div><b>${due} erreur${due>1?"s":""} à revoir</b><small>2 minutes</small></div>${FL}</button>`).firstChild.onclick=startErreurs;
   const ic=installCard();if(ic)P.appendChild(ic);
   const qs=units.filter(u=>u.open&&u.lessons.length);
   const q=add(`<h2 class="qh">Mes chapitres</h2><div class="quick">${qs.map(u=>{const d=u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length,n=u.lessons.length;return `<button data-u="${u.id}" aria-label="Chapitre ${u.id}, ${u.title}, ${d} leçons sur ${n}"><img src="ill/ch${u.id}.jpg" alt="">${d===n?`<em class="fini"><svg viewBox="0 0 24 24">${CHECK}</svg></em>`:""}<small>Chapitre ${u.id}</small><b>${COURT[u.id]}</b><span><i style="width:${100*d/n}%"></i></span></button>`}).join("")}</div>`);
@@ -198,12 +202,10 @@ function renderReviser(){
   const us=UNITS.filter(u=>u.open&&u.lessons.length),due=Object.values(S.ex).filter(x=>x.w>0).length;
   if(!RV.u){const b=us.filter(u=>u.lessons.some((l,i)=>S.lessons[lid(u.id,i)]));RV.u=new Set((b.length?b:us.filter(u=>u.year===S.year).slice(0,1)).map(u=>u.id))}
   const all=us.every(u=>RV.u.has(u.id)),nb=reste([...RV.u]);
-  $("#reviser").innerHTML=`${due?`<div class="next"><div class="ov">À consolider</div><h3>${due} erreur${due>1?"s":""} à revoir</h3><button class="btn noir" id="rv-err">Revoir mes erreurs</button></div>`:""}
-  <h2 class="qh">Avant l'examen</h2><p class="rv-p">Choisis tes chapitres.</p>
+  $("#reviser").innerHTML=`${due?`<button class="cell" id="rv-err"><span class="ci r"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></span><div><b>${due} erreur${due>1?"s":""} à revoir</b><small>2 minutes</small></div><svg class="fl" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`:""}
+  <div class="rv-h"><div><h2 class="qh">Avant l'examen</h2><p class="rv-r">${RV.u.size&&!nb?"Rien à revoir":RV.u.size?`${nb} question${nb>1?"s":""} à faire ou à revoir`:"Choisis tes chapitres."}</p></div><button class="puce" id="rv-all">${all?"Tout enlever":"Tout choisir"}</button></div>
   ${[1,2].map(y=>`<div class="rv-y">${y===1?"1re":"2e"} année</div><div class="rv-g">${us.filter(u=>u.year===y).map(u=>`<button class="rv-c ${RV.u.has(u.id)?"on":""}" data-u="${u.id}" aria-pressed="${RV.u.has(u.id)}" aria-label="Chapitre ${u.id}, ${COURT[u.id]}"><i>${u.id}</i>${COURT[u.id]}</button>`).join("")}</div>`).join("")}
-  <button class="lien" id="rv-all">${all?"Tout enlever":"Tout choisir"}</button>
-  <div class="rv-n" role="group" aria-label="Nombre de questions">${[10,20].map(n=>`<button class="${RV.n===n?"on":""}" data-n="${n}" aria-pressed="${RV.n===n}">${n} questions</button>`).join("")}</div>
-  ${RV.u.size&&!nb?`<p class="rv-ok">Tout est juste. Bravo !</p><button class="btn vert" id="rv-re">Tout refaire</button>`:`<p class="rv-r">${RV.u.size?`${nb} question${nb>1?"s":""} à faire ou à revoir`:""}</p><button class="btn" id="rv-go" ${RV.u.size?"":"disabled"}>C'est parti</button>`}`;
+  <div class="rv-bas"><div class="rv-n" role="group" aria-label="Nombre de questions">${[10,20].map(n=>`<button class="${RV.n===n?"on":""}" data-n="${n}" aria-pressed="${RV.n===n}">${n} questions</button>`).join("")}</div>${RV.u.size&&!nb?`<p class="rv-ok">Tout est juste. Bravo !</p><button class="btn vert" id="rv-re">Tout refaire</button>`:`<button class="btn" id="rv-go" ${RV.u.size?"":"disabled"}>C'est parti</button>`}</div>`;
   const re=()=>{const y=scrollY;renderReviser();scrollTo(0,y)};
   $$("#reviser .rv-c").forEach(b=>b.onclick=()=>{const i=+b.dataset.u;RV.u.has(i)?RV.u.delete(i):RV.u.add(i);re()});
   $$("#reviser .rv-n button").forEach(b=>b.onclick=()=>{RV.n=+b.dataset.n;re()});
@@ -229,7 +231,7 @@ function renderEx(){
   const e=L.queue[L.idx];
   $("#ex-bar").style.width=(100*Math.min(L.idx,L.total)/L.total)+"%";
   const fix=L.idx>=L.total;$("#ex-cnt").textContent=fix?"Erreurs":(L.idx+1)+"/"+L.total;
-  const B=$("#ex-body");B.innerHTML="";
+  const B=$("#ex-body"),F=$(".ex-foot");B.innerHTML="";B.scrollTop=0;F.className="ex-foot";F.querySelectorAll(".fb").forEach(x=>x.remove());
   const btn=$("#ex-btn");btn.disabled=true;btn.textContent="Vérifier";btn.className="btn";btn.onclick=()=>check();
   const ov=(fix?`<div class="corr">Dernière étape : corrige ${L.queue.length-L.idx>1?`tes ${L.queue.length-L.idx} erreurs`:"ton erreur"}.</div>`:"")+`<div class="ex-ov">${L.mode==="train"?(L.exam?"Examen · ":"Entraînement · ")+(unit(e.u||L.uid)?.title||""):(e.rappel?"Rappel · "+(unit(e.u)?.title||""):L.title)}</div>`+(fix||e.rappel?"":`<div class="niv" role="img" aria-label="Niveau ${NIV[e.k]} sur 4 : ${NIVN[NIV[e.k]]}">${[1,2,3,4].map(n=>`<i class="${n<=NIV[e.k]?"on":""}"></i>`).join("")}<b>${NIVN[NIV[e.k]]}</b></div>`);
   L.state={};
@@ -300,6 +302,7 @@ function check(){
   const r=S.ex[e.id]||{w:0,n:0,last:0};r.n++;r.last=Date.now();if(ok){if(first)L.ok1++;r.w=Math.max(0,r.w-1)}else{r.w=Math.min(5,r.w+2);if((L.again[e.id]||0)<2){L.again[e.id]=(L.again[e.id]||0)+1;L.queue.push(e)}}S.ex[e.id]=r;
   if(ok&&first){const f=document.createElement("div");f.className="xpfloat";f.textContent="+"+XP_OK+" XP";$("#ex-body").appendChild(f);setTimeout(()=>f.remove(),900);flyStars()}
   const fb=$("#fb");fb.className="fb "+(ok?"ok":"ko");fb.innerHTML=`<b>${ok?["Bien joué !","Exact.","Oui !","Parfait."][Math.random()*4|0]:titre||"Pas tout à fait."}</b><span>${shown}${e.k==="voc"&&mots(e.w).join()===mots(e.m.map(t=>t[0]).join(" ")).join()?"":e.w||""}</span>`;
+  const F=$(".ex-foot");F.className="ex-foot feuille "+(ok?"ok":"ko");F.prepend(fb);vibre(ok?15:[30,50,30]);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   const btn=$("#ex-btn");btn.disabled=false;btn.textContent="Continuer";btn.className="btn "+(ok?"vert":"");btn.onclick=()=>next();
   document.onkeydown=ev=>{if(ev.key==="Enter"){document.onkeydown=null;next()}};
   save();
@@ -451,15 +454,17 @@ function renderProfile(){
   const done=UNITS.filter(unitDone),gold=done.filter(unitGolden);
   const lessons=Object.keys(S.lessons).length,total=UNITS.reduce((s,u)=>s+u.lessons.length,0);
   const ex=Object.values(S.ex);const acc=ex.length?Math.round(100*ex.filter(r=>!r.w).length/ex.length):0;
+  const gr=level(S.xp),pc=gr.next?Math.round(100*(S.xp-gr.from)/(gr.next[0]-gr.from)):100;
   $("#prof").innerHTML=`
-  <div class="card"><div class="ov" style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--terra);font-weight:700">Mon niveau</div><h3 style="font-size:22px;margin:4px 0 6px">${level(S.xp).name}</h3><div class="line" style="height:4px;background:var(--sable);border-radius:2px;overflow:hidden"><i style="display:block;height:100%;background:var(--terra);width:${level(S.xp).next?Math.round(100*(S.xp-level(S.xp).from)/(level(S.xp).next[0]-level(S.xp).from)):100}%"></i></div><p style="margin-top:6px">${S.xp} XP${level(S.xp).next?` · prochain titre « ${level(S.xp).next[1]} » à ${level(S.xp).next[0]} XP`:" · dernier titre atteint"}</p><p style="margin-top:4px">${lessons} leçon${lessons>1?"s":""} sur ${total} · ${streak()} semaine${streak()>1?"s":""} d'affilée</p></div>
+  <div class="moi"><div class="ov">${S.name?S.name.replace(/[<>&"]/g,""):"Mon grade"}</div><h3>${gr.name}</h3><div class="mb"><i style="width:${pc}%"></i></div><p>${gr.next?`Encore ${gr.next[0]-S.xp} XP : ${gr.next[1]}`:"Dernier grade atteint"}</p></div>
+  <div class="stats"><div class="stat"><b>${lessons}<em>/${total}</em></b><span>leçons</span></div><div class="stat"><b>${S.xp}</b><span>XP</span></div><div class="stat"><b>${streak()}</b><span>semaine${streak()>1?"s":""}</span></div></div>
   <div class="card"><h3>Mon code pour la prof</h3><p>Écris ton prénom, puis recopie le code sur ton livret ou montre-le en classe.</p><div style="height:8px"></div><input id="p-name" value="${(S.name||"").replace(/"/g,"&quot;")}" placeholder="Ton prénom" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit"><div id="p-code" style="margin-top:10px;font-family:'Fraunces',serif;font-size:19px;letter-spacing:.04em;color:var(--terra);min-height:30px;white-space:nowrap">${progCode()}</div><p style="margin-top:4px;color:var(--gris);font-size:13px">${S.name?"Le code change à chaque leçon finie. Il n'est valable qu'avec ton prénom.":""}</p></div>
-  <div class="card"><h3>Mes badges</h3><div class="badges">${UNITS.filter(u=>u.open&&u.lessons.length).map(u=>`<div class="${unitDone(u)?"":"lock"}">${badgeSVG(u,unitDone(u))}Ch. ${u.id}</div>`).join("")}</div></div>
+  <div class="card"><h3>Mes badges</h3><div class="badges">${UNITS.filter(u=>u.open&&u.lessons.length).map(u=>`<div class="${unitDone(u)?"":"lock"}">${badgeSVG(u,unitDone(u))}${COURT[u.id]}</div>`).join("")}</div></div>
   <div class="card" style="display:none"><h3>Mes chapitres validés</h3><p>${done.length?"":"Termine toutes les étapes d'un chapitre pour le tamponner « validé ». Le tampon pâlit après deux semaines sans entraînement."}</p><div class="crowns">${done.map(u=>`<div><svg viewBox="0 0 24 24" fill="none" stroke="${unitGolden(u)?'#B43B2C':'#A39C95'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Ch. ${u.id}</div>`).join("")}</div>${done.length&&gold.length<done.length?`<p style="margin-top:8px">Un tampon pâle redevient rouge avec un entraînement.</p>`:""}</div>
   <div class="card"><h3>Mes compétences</h3>${compHTML()}<div style="height:12px"></div><button class="btn vert" id="p-train">Lancer un entraînement</button></div>
-  <div class="card"><h3>Comment ça marche</h3><p>Des leçons de ${MIN} minutes. Du plus facile au plus dur : tu reconnais, tu comprends, tu écris, puis tu retrouves les mots sans aide. Une réponse ratée revient à la fin, puis dans les entraînements. Objectif : 3 leçons par semaine.</p></div>
-  <div class="card" id="r-card"><h3>Retrouver ma progression</h3><p>Nouveau téléphone ? Mets ton prénom et ton dernier code.</p><div style="height:8px"></div><input id="r-name" placeholder="Ton prénom" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;margin-bottom:8px"><input id="r-code" placeholder="Ton code" autocapitalize="characters" autocomplete="off" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;margin-bottom:10px"><button class="btn ghost" id="r-go">Retrouver</button><p id="r-out" style="margin-top:8px;color:var(--terra);font-weight:700"></p></div>
-  <div class="card" style="border-style:dashed"><h3>Tout effacer</h3><p>La progression est enregistrée sur cet appareil.</p><div style="height:10px"></div><button class="btn ghost" id="p-reset">Repartir de zéro</button></div>`;
+  <details class="card pli"><summary>Comment ça marche</summary><p>Des leçons de ${MIN} minutes. Du plus facile au plus dur : tu reconnais, tu comprends, tu écris, puis tu retrouves les mots sans aide. Une réponse ratée revient à la fin, puis dans les entraînements. Objectif : 3 leçons par semaine.</p></details>
+  <details class="card pli" id="r-card"><summary>Retrouver ma progression</summary><p>Nouveau téléphone ? Mets ton prénom et ton dernier code.</p><div style="height:8px"></div><input id="r-name" placeholder="Ton prénom" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;margin-bottom:8px"><input id="r-code" placeholder="Ton code" autocapitalize="characters" autocomplete="off" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;margin-bottom:10px"><button class="btn ghost" id="r-go">Retrouver</button><p id="r-out" style="margin-top:8px;color:var(--terra);font-weight:700"></p></details>
+  <details class="card pli"><summary>Tout effacer</summary><p>La progression est enregistrée sur cet appareil.</p><div style="height:10px"></div><button class="btn ghost" id="p-reset">Repartir de zéro</button></details>`;
   $("#p-train").onclick=()=>startTraining();
   $$("#prof .cp.frag").forEach(b=>b.onclick=()=>startTraining(+b.dataset.u,+b.dataset.l));
   $("#r-go").onclick=()=>{const r=restore($("#r-code").value,$("#r-name").value);if(!r.ok){$("#r-out").textContent=r.why;return}renderPath();show("path");toast("Progression retrouvée.")};
@@ -470,6 +475,8 @@ function renderProfile(){
 // ---------- démarrage ----------
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+// clavier ouvert : la leçon reste dans la partie visible de l'écran
+if(window.visualViewport)visualViewport.addEventListener("resize",()=>{const v=visualViewport,k=innerHeight-v.height>120;$("#s-ex").style.height=k?v.height+"px":"";if(k&&isOn("ex"))scrollTo(0,0)});
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(isOn("path"))renderPath();else if(isOn("chap"))renderChap()},200)});
 (function init(){
   if(/verif/.test(location.hash)){renderVerif();return}
