@@ -184,10 +184,10 @@ window.UNITS = [
  ]},
  { t:"Les mentions légales", ex:[
   {k:"sort", t:"Quelle mention pour quel support ?", cats:["Flyer / tract","Pub alimentaire","Alcool","Promotion"], items:[["Ne pas jeter sur la voie publique",0],["Mention santé + mangerbouger.fr",1],["L'abus d'alcool est dangereux pour la santé",2],["Offre valable du… au…, dans la limite des stocks",3]], w:"Chaque support a sa mention."},
-  {k:"type", q:"Sur un flyer, la mention obligatoire est « Ne pas jeter sur la voie… »", a:"publique", alt:["publique"], w:"Sur tout tract distribué."},
-  {k:"tf", s:"Une pub pour un burger doit porter la mention santé mangerbouger.fr.", a:true, w:"Publicité alimentaire : obligatoire."},
+  {k:"type", q:"Sur un flyer, la mention d'usage est « Ne pas jeter sur la voie… »", a:"publique", alt:["publique"], w:"À mettre sur chaque tract distribué."},
+  {k:"tf", s:"Une pub pour un burger doit porter la mention santé mangerbouger.fr.", a:true, w:"Obligatoire pour les produits transformés."},
   {k:"qcm", q:"« Photo non contractuelle » accompagne…", c:["les visuels","le prix","les horaires"], a:0, w:"Avec le crédit photo ©."},
-  {k:"tf", s:"« Imprimé par nos soins » remplace le nom de l'imprimeur.", a:true, w:"Si on imprime soi-même."},
+  {k:"tf", s:"Si on imprime soi-même, on écrit « Imprimé par nos soins ».", a:true, w:"Et l'annonceur doit être identifié sur le flyer."},
   {k:"qcm", q:"La loi qui encadre la publicité pour l'alcool :", c:["loi Évin","loi Hadopi","loi Toubon"], a:0, w:"Loi Évin."}
  ]},
  { t:"Finaliser le fichier", ex:[
@@ -207,7 +207,7 @@ window.UNITS = [
   {k:"qcm", q:"Rappel ch. 3 : le mode couleur pour l'imprimeur ?", c:["RVB","CMJN","HEX"], a:1, w:"CMJN."},
   {k:"qcm", q:"Rappel ch. 2 : la preuve dans la copy strategy ?", c:["gril visible en salle","burgers grillés à la flamme","direct, chaleureux"], a:0, w:"Ce qui rend la promesse crédible."},
   {k:"sort", t:"Rappel ch. 1 : push ou pull ?", cats:["Push","Pull"], items:[["Flux RSS",0],["Pinterest",1],["Newsletter",0]], w:"Push : ça arrive tout seul."},
-  {k:"tf", s:"Une pub alimentaire doit porter la mention santé.", a:true, w:"mangerbouger.fr."}
+  {k:"tf", s:"Une pub pour des chips doit porter la mention santé.", a:true, w:"Produit transformé : mangerbouger.fr."}
  ]}
 ]},
 { id:5, year:1, title:"Création web, UX-UI et droits numériques", sub:"", open:false, lessons:[] },
