@@ -18,7 +18,7 @@ const OBJ=[
 const TROPHY='<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>';
 const CHECK='<path d="M5 13l4 4L19 7"/>';
 const LOCK='<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
-const LEVELS=[[0,"Stagiaire"],[150,"Assistant·e de création"],[400,"Chargé·e de com"],[800,"Chef·fe de projet"],[1400,"Directeur·rice artistique"],[2200,"Directeur·rice de création"]];
+const LEVELS=[[0,"Stagiaire"],[150,"Assistant·e de création"],[400,"Chargé·e de com"],[800,"Chef·fe de projet"],[2000,"Directeur·rice artistique"],[3500,"Directeur·rice de création"]];
 function level(xp){let L=LEVELS[0],N=null;for(let i=0;i<LEVELS.length;i++){if(xp>=LEVELS[i][0])L=LEVELS[i];else{N=LEVELS[i];break}}return {name:L[1],from:L[0],next:N}}
 const TIPS=["Relis la règle avant de passer à la suite : c'est là que ça s'imprime.","Une notion ratée revient plus tôt. C'est normal, c'est fait pour.","Trois leçons courtes dans la semaine valent mieux qu'une heure la veille.","Ce que tu sais expliquer à voix haute, tu le sais pour le jury.","Les mots à taper sont les plus durs : ce sont aussi ceux qui tiennent le mieux.","Quand un chapitre est validé, reviens le visiter avec un entraînement.","Pour l'oral, pense « demande, rôle, choix, bilan ». Les notions d'ici servent à justifier tes choix."];
 function stampSVG(txt,color){const id="s"+Math.random().toString(36).slice(2,7);return `<svg viewBox="0 0 120 120" style="width:100%;height:100%"><defs><path id="${id}" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs><circle cx="60" cy="60" r="56" fill="none" stroke="${color}" stroke-width="2.5"/><circle cx="60" cy="60" r="34" fill="none" stroke="${color}" stroke-width="1.5" stroke-dasharray="3 3"/><text font-family="DM Sans,Arial" font-size="12" font-weight="700" letter-spacing="2.2" fill="${color}"><textPath href="#${id}">${txt}</textPath></text><g transform="translate(60 60)" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-10 0l7 7L12 -9"/></g></svg>`}
@@ -44,7 +44,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random(
 
 // ---------- navigation ----------
 function show(id){$$(".screen").forEach(s=>s.classList.remove("on"));$("#s-"+id).classList.add("on");$("#nav").style.display=(id==="ex"||id==="rw"||id==="inst")?"none":"flex";$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===id||(id==="path"&&b.dataset.s==="path")));window.scrollTo(0,0)}
-$$("#nav button").forEach(b=>b.onclick=()=>{if(b.dataset.s==="train")startTraining();else if(b.dataset.s==="prof"){renderProfile();show("prof")}else{renderPath();show("path")}});
+$$("#nav button").forEach(b=>b.onclick=()=>{if(b.dataset.s==="train"){renderReviser();show("train")}else if(b.dataset.s==="prof"){renderProfile();show("prof")}else{renderPath();show("path")}});
 $$(".years button").forEach(b=>b.onclick=()=>{S.year=+b.dataset.y;save();renderPath()});
 
 // ---------- parcours ----------
@@ -55,6 +55,7 @@ function badgeSVG(u,earned){const id="b"+u.id+(earned?"e":"l");const col=earned?
 <text font-family="DM Sans,Arial" font-size="9.5" font-weight="700" letter-spacing="1.6" fill="${col}"><textPath href="#${id}p" startOffset="2%">${COMP[u.id]||""} · CHAPITRE ${String(u.id).padStart(2,"0")} · LE STUDIO</textPath></text>
 ${earned?`<g transform="translate(60 106)"><circle r="9" fill="#B43B2C"/><path d="M-4 0l3 3 5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`:""}</svg>`}
 const OPENED={},WEEK_GOAL=3;
+const COURT={1:"Veille",2:"Brief",3:"Identité",4:"Print",5:"Web",6:"Réseaux",7:"Achats",8:"Projet",9:"Budget",10:"Production",11:"Bilan",12:"Éthique"};
 function weekCount(){const w=weekId();if(S.wk&&S.wk.w===w)return S.wk.n;return Object.values(S.lessons).filter(v=>weekId(new Date(v.t))===w).length}
 function bumpWeek(){const w=weekId(),n=weekCount();S.wk={w,n:n+1}}
 function openUnit(id){const u=unit(id);S.year=u.year;if(!OPENED[u.year])OPENED[u.year]=new Set();OPENED[u.year].add(id);renderPath();show("path");const el=$("#u"+id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
@@ -70,17 +71,17 @@ function renderPath(){
   if(!OPENED[S.year])OPENED[S.year]=new Set(inProg?[inProg.id]:[]);
   const op=OPENED[S.year];
   const add=(h,c="today")=>{const d=document.createElement("div");d.className=c;d.innerHTML=h;P.appendChild(d);return d};
-  if(!anyDone&&!S.hello){const t=add(`<div class="tcard hello"><button class="close" aria-label="Fermer">×</button><div class="ov">Bienvenue au Studio</div><h3>3 minutes. Et ça reste.</h3><p>Une réponse ratée revient plus tard.</p><div class="acts"><button class="pill ghost" data-a="code">J'ai déjà un code</button></div></div>`);
+  if(!anyDone&&!S.hello){const t=add(`<div class="tcard hello"><button class="close" aria-label="Fermer">×</button><div class="ov">Bienvenue au Studio</div><h3>${MIN} minutes. Et ça reste.</h3><p>Une réponse ratée revient plus tard.</p><div class="acts"><button class="pill ghost" data-a="code">J'ai déjà un code</button></div></div>`);
     t.querySelector('[data-a="code"]').onclick=()=>{renderProfile();show("prof");$("#r-card").scrollIntoView({block:"center"})};t.querySelector(".close").onclick=()=>{S.hello=1;save();renderPath()}}
   else{const n=weekCount(),r=WEEK_GOAL-n;
     add(`<div class="goal"><div class="ov">Ton objectif de la semaine</div><h3>${r>0?`Encore ${r} leçon${r>1?"s":""} !`:"Objectif atteint !"}</h3><div class="segs" role="img" aria-label="${Math.min(n,WEEK_GOAL)} sur ${WEEK_GOAL}">${Array.from({length:WEEK_GOAL},(_,i)=>`<i class="${i<n?"on":""}">${i<n?`<svg viewBox="0 0 24 24">${CHECK}</svg>`:""}</i>`).join("")}</div></div>`)}
   if(inProg){const li=nextLesson(inProg),l=inProg.lessons[li];
-    const t=add(`<div class="next"><div class="ov">${anyDone?"Ta prochaine leçon":"Ta première leçon"}</div><h3>${l.t}</h3><p>Chapitre ${inProg.id} · 3 minutes</p><button class="btn noir" data-a="go">${anyDone?"Continuer mon parcours":"Commencer"}</button>${due?`<button class="lien" data-a="train">Revoir mes erreurs (${due})</button>`:""}</div>`);
+    const t=add(`<div class="next"><div class="ov">${anyDone?"Ta prochaine leçon":"Ta première leçon"}</div><h3>${l.t}</h3><p>Chapitre ${inProg.id} · ${MIN} minutes</p><button class="btn noir" data-a="go">${anyDone?"Continuer mon parcours":"Commencer"}</button>${due?`<button class="lien" data-a="train">Revoir mes erreurs (${due})</button>`:""}</div>`);
     t.querySelector('[data-a="go"]').onclick=()=>startLesson(inProg.id,li);const tb=t.querySelector('[data-a="train"]');if(tb)tb.onclick=()=>startTraining()}
   else if(anyDone){const t=add(`<div class="next"><div class="ov">Tout est validé ici</div><h3>On garde le rythme ?</h3><p>${due?due+" notion"+(due>1?"s":"")+" à revoir":"Un entraînement garde les badges frais."}</p><button class="btn noir" data-a="train">Lancer un entraînement</button></div>`);t.querySelector('[data-a="train"]').onclick=()=>startTraining()}
   const ic=installCard();if(ic)P.appendChild(ic);
   const qs=units.filter(u=>u.open&&u.lessons.length);
-  if(qs.length>1){const q=add(`<h2 class="qh">Mes chapitres</h2><div class="quick">${qs.map(u=>{const d=u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length;return `<button data-u="${u.id}" aria-label="Chapitre ${u.id}, ${u.title}"><img src="ill/ch${u.id}.jpg" alt=""><b>Ch. ${u.id}</b><span><i style="width:${100*d/u.lessons.length}%"></i></span></button>`}).join("")}</div>`);
+  if(qs.length>1){const q=add(`<h2 class="qh">Mes chapitres</h2><div class="quick">${qs.map(u=>{const d=u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length;return `<button data-u="${u.id}" aria-label="Chapitre ${u.id}, ${u.title}"><img src="ill/ch${u.id}.jpg" alt=""><b>${COURT[u.id]}</b><small>Ch. ${u.id}</small><span><i style="width:${100*d/u.lessons.length}%"></i></span></button>`}).join("")}</div>`);
     q.querySelectorAll("button").forEach(b=>b.onclick=()=>openUnit(+b.dataset.u))}
   units.forEach((u,ui)=>{
     const open=u.open&&u.lessons.length;
@@ -116,7 +117,7 @@ function renderPath(){
         const obj=((u.id+i)%8)+1;
         const tok=l.mix?`<button class="chest ${st} ${st==="done"&&S.last===lid(u.id,i)?"open":""}" style="left:${x}%" ${st==="lock"?"disabled":""} aria-label="${l.t}"><img src="ill/${st==="done"?"coffre_ouvert":"coffre_ferme"}.png" alt=""></button>`:`<button class="md ${st}" style="left:${x}%" ${st==="lock"?"disabled":""} aria-label="${l.t}"><span class="disc ${["","b","s"][i%3]}"></span><img src="ill/obj${obj}.png" alt="">${st==="lock"?`<span class="lk"><svg viewBox="0 0 24 24">${LOCK}</svg></span>`:""}</button>`;
         row.innerHTML=tok+`
-          <div class="lbl ${side} ${st}">${l.t}<small>${(l.mix?"Coffre":"Leçon "+(i+1))+" · "+l.ex.length+" exercices"+(st==="cur"&&anyDone?" + 4 rappels":"")}</small></div>`;
+          <div class="lbl ${side} ${st}">${l.t}<small>${(l.mix?"Coffre":"Leçon "+(i+1))+" · "+Math.min(LMAX,l.ex.length)+" exercices"+(st==="cur"&&anyDone?" + "+NRAP+" rappels":"")}</small></div>`;
         if(st!=="lock"){row.querySelector(".md,.chest").onclick=()=>startLesson(u.id,i);row.querySelector(".lbl").onclick=()=>startLesson(u.id,i);row.querySelector(".lbl").style.cursor="pointer"}
         trail.appendChild(row);
       });
@@ -144,6 +145,10 @@ const proche=(a,b)=>a===b||(racine(a).length>3&&racine(a)===racine(b))||(!/\d/.t
 function trouve(T,term,from){let best=-1;term.forEach(x=>{const W=mots(x);for(let i=from;i+W.length<=T.length;i++)if(W.every((w,k)=>proche(T[i+k],w))){if(best<0||i<best)best=i;break}});return best}
 function corrigeVoc(e,txt){const T=mots(txt);let from=0;const ok=e.m.map(t=>{const i=trouve(T,t,from);if(i<0)return false;if(e.ord)from=i+1;return true});const need=e.n||e.m.length;const oui=e.m.filter((t,i)=>ok[i]).map(t=>t[0]);return {need,oui,non:e.m.filter((t,i)=>!ok[i]).map(t=>t[0]),ok:oui.length>=need}}
 
+// une leçon = 8 exercices maximum. On retire d'abord des QCM et vrai/faux, jamais la question ouverte ni les images.
+const LMAX=8,NRAP=2,MIN=5;
+function choisir(ex){const a=ex.slice();while(a.length>LMAX){let best=-1,bs=-1;a.forEach((e,i)=>{const same=a.filter(x=>x.k===e.k).length;if(same<2||!["qcm","tf","sort","type"].includes(e.k))return;const sc=(NIV[e.k]===1?100:e.k==="sort"?50:10)+same*5+((S.ex[e.id]||{}).n||0)*20-((S.ex[e.id]||{}).w||0)*200+i/100;if(sc>bs){bs=sc;best=i}});if(best<0)break;a.splice(best,1)}return a}
+
 // ---------- leçon ----------
 let L=null; // {uid, li, queue, idx, total, firstTry:{}, correctFirst, mode, picked, timer}
 const DAILY_MAX=2;
@@ -160,11 +165,11 @@ function showPause(uid,li){
 function startLesson(uid,li){
   const u=unit(uid),l=u.lessons[li];
   if(!S.lessons[lid(uid,li)]&&doneToday()>=DAILY_MAX&&S.pauseSeen!==dayKey()){showPause(uid,li);return}
-  const fresh=l.ex.map((e,i)=>({...e,id:`${uid}-${li}-${i}`}));
+  const fresh=choisir(l.ex.map((e,i)=>({...e,id:`${uid}-${li}-${i}`})));
   // rappel : 4 questions déjà vues (autres leçons faites), en priorité les ratées, comme le 5+5 du quiz d'ouverture
   const pool=[];UNITS.filter(x=>x.open).forEach(x=>x.lessons.forEach((ll,j)=>{if(S.lessons[lid(x.id,j)]&&!(x.id===uid&&j===li))ll.ex.forEach((e,k)=>pool.push({...e,id:`${x.id}-${j}-${k}`,rappel:true,u:x.id}))}));
   const w=poids;
-  const rap=[];let cand=pool.slice();while(rap.length<4&&cand.length){const tot=cand.reduce((s,e)=>s+w(e),0);let r=Math.random()*tot,k=0;for(;k<cand.length;k++){r-=w(cand[k]);if(r<=0)break}k=Math.min(k,cand.length-1);rap.push(cand[k]);cand.splice(k,1)}
+  const rap=[];let cand=pool.slice();while(rap.length<NRAP&&cand.length){const tot=cand.reduce((s,e)=>s+w(e),0);let r=Math.random()*tot,k=0;for(;k<cand.length;k++){r-=w(cand[k]);if(r<=0)break}k=Math.min(k,cand.length-1);rap.push(cand[k]);cand.splice(k,1)}
   const vi=fresh.filter(e=>e.k==="spot"||e.k==="pick"),te=fresh.filter(e=>!vi.includes(e));vi.forEach((e,k)=>te.splice(Math.min(te.length,1+k*3),0,e));
   const queue=parNiveau(rap).concat(parNiveau(te));
   L={uid,li,title:u.title,queue,idx:0,total:queue.length,ok1:0,seen:{},again:{},mode:"lesson"};
@@ -181,13 +186,44 @@ function startTraining(onlyUnit,onlyLi){
   L={uid:onlyUnit||0,li:-1,title:onlyUnit?unit(onlyUnit).title:"Entraînement",queue:parNiveau(picked),idx:0,total:picked.length,ok1:0,seen:{},again:{},mode:"train"};
   show("ex");renderEx();
 }
+// ---------- réviser : choisir ses chapitres ----------
+const RV={u:null,n:10};
+function renderReviser(){
+  const us=UNITS.filter(u=>u.open&&u.lessons.length),due=Object.values(S.ex).filter(x=>x.w>0).length;
+  if(!RV.u){const b=us.filter(u=>u.lessons.some((l,i)=>S.lessons[lid(u.id,i)]));RV.u=new Set((b.length?b:us.filter(u=>u.year===S.year).slice(0,1)).map(u=>u.id))}
+  const all=us.every(u=>RV.u.has(u.id));
+  $("#reviser").innerHTML=`${due?`<div class="next"><div class="ov">À consolider</div><h3>${due} erreur${due>1?"s":""} à revoir</h3><button class="btn noir" id="rv-err">Revoir mes erreurs</button></div>`:""}
+  <h2 class="qh">Avant l'examen</h2><p class="rv-p">Choisis tes chapitres.</p>
+  ${[1,2].map(y=>`<div class="rv-y">${y===1?"1re":"2e"} année</div><div class="rv-g">${us.filter(u=>u.year===y).map(u=>`<button class="rv-c ${RV.u.has(u.id)?"on":""}" data-u="${u.id}" aria-pressed="${RV.u.has(u.id)}">${COURT[u.id]}</button>`).join("")}</div>`).join("")}
+  <button class="lien" id="rv-all">${all?"Tout enlever":"Tout choisir"}</button>
+  <div class="rv-n" role="group" aria-label="Nombre de questions">${[10,20].map(n=>`<button class="${RV.n===n?"on":""}" data-n="${n}" aria-pressed="${RV.n===n}">${n} questions</button>`).join("")}</div>
+  <button class="btn" id="rv-go" ${RV.u.size?"":"disabled"}>C'est parti</button>`;
+  const re=()=>{const y=scrollY;renderReviser();scrollTo(0,y)};
+  $$("#reviser .rv-c").forEach(b=>b.onclick=()=>{const i=+b.dataset.u;RV.u.has(i)?RV.u.delete(i):RV.u.add(i);re()});
+  $$("#reviser .rv-n button").forEach(b=>b.onclick=()=>{RV.n=+b.dataset.n;re()});
+  $("#rv-all").onclick=()=>{RV.u=new Set(all?[]:us.map(u=>u.id));re()};
+  $("#rv-go").onclick=()=>startExam([...RV.u],RV.n);
+  if(due)$("#rv-err").onclick=startErreurs;
+}
+function lancer(queue,title,mode){L={uid:0,li:-1,title,queue:parNiveau(queue),idx:0,total:queue.length,ok1:0,seen:{},again:{},mode:"train",exam:mode==="exam",per:{}};show("ex");renderEx()}
+const tous=u=>u.lessons.flatMap((l,i)=>l.ex.map((e,j)=>({...e,id:`${u.id}-${i}-${j}`,u:u.id})));
+function startErreurs(){const p=UNITS.filter(u=>u.open).flatMap(tous).filter(e=>(S.ex[e.id]||{}).w>0).sort((a,b)=>S.ex[b.id].w-S.ex[a.id].w).slice(0,10);if(!p.length){toast("Aucune erreur à revoir.");return}lancer(p,"Mes erreurs","err")}
+// examen : chapitres à parts égales ; la moitié des questions demande d'écrire ou de retrouver sans aide
+function startExam(ids,n){
+  const out=[],vus=new Set(),part=[1,4,2,3,1,3,2,4,1,3],pools=shuffle(ids).map(i=>tous(unit(i)));
+  for(let k=0;out.length<n&&k<n*4;k++){const p=pools[k%pools.length],want=part[(out.length+Math.floor(out.length/10))%10];
+    let c=p.filter(e=>!vus.has(e.id)&&NIV[e.k]===want);if(!c.length)c=p.filter(e=>!vus.has(e.id));if(!c.length)continue;
+    let t=c.reduce((s,e)=>s+poids(e),0),x=Math.random()*t,e=c[c.length-1];for(const y of c){x-=poids(y);if(x<=0){e=y;break}}
+    vus.add(e.id);out.push(e)}
+  lancer(out,"Avant l'examen","exam");
+}
 function renderEx(){
   const e=L.queue[L.idx];
   $("#ex-bar").style.width=(100*Math.min(L.idx,L.total)/L.total)+"%";
   const fix=L.idx>=L.total;$("#ex-cnt").textContent=fix?"Erreurs":(L.idx+1)+"/"+L.total;
   const B=$("#ex-body");B.innerHTML="";
   const btn=$("#ex-btn");btn.disabled=true;btn.textContent="Vérifier";btn.className="btn";btn.onclick=()=>check();
-  const ov=(fix?`<div class="corr">Dernière étape : corrige ${L.queue.length-L.idx>1?`tes ${L.queue.length-L.idx} erreurs`:"ton erreur"}.</div>`:"")+`<div class="ex-ov">${L.mode==="train"?"Entraînement · "+(unit(e.u||L.uid)?.title||""):(e.rappel?"Rappel · "+(unit(e.u)?.title||""):L.title)}</div>`+(fix||e.rappel?"":`<div class="niv" role="img" aria-label="Niveau ${NIV[e.k]} sur 4 : ${NIVN[NIV[e.k]]}">${[1,2,3,4].map(n=>`<i class="${n<=NIV[e.k]?"on":""}"></i>`).join("")}<b>${NIVN[NIV[e.k]]}</b></div>`);
+  const ov=(fix?`<div class="corr">Dernière étape : corrige ${L.queue.length-L.idx>1?`tes ${L.queue.length-L.idx} erreurs`:"ton erreur"}.</div>`:"")+`<div class="ex-ov">${L.mode==="train"?(L.exam?"Examen · ":"Entraînement · ")+(unit(e.u||L.uid)?.title||""):(e.rappel?"Rappel · "+(unit(e.u)?.title||""):L.title)}</div>`+(fix||e.rappel?"":`<div class="niv" role="img" aria-label="Niveau ${NIV[e.k]} sur 4 : ${NIVN[NIV[e.k]]}">${[1,2,3,4].map(n=>`<i class="${n<=NIV[e.k]?"on":""}"></i>`).join("")}<b>${NIVN[NIV[e.k]]}</b></div>`);
   L.state={};
   if(e.k==="qcm"||e.k==="tf"){
     const choices=e.k==="tf"?["Vrai","Faux"]:e.c;
@@ -252,7 +288,7 @@ function check(){
   else if(e.k==="sort"){ok=L.state.errors===0;$$("#cats .cat").forEach(o=>o.disabled=true);shown=ok?"":`${L.state.errors} erreur${L.state.errors>1?"s":""} en route. `}
   else if(e.k==="pairs"){ok=L.state.errors===0;$$("#pairs .opt").forEach(o=>o.disabled=true);shown=ok?"":`${L.state.errors} erreur${L.state.errors>1?"s":""} en route. `}
   else if(e.k==="order"){ok=L.state.picked.every((v,i)=>v===i);$$("#ord .opt").forEach(o=>{o.disabled=true;const i=+o.dataset.i;const pos=L.state.picked.indexOf(i);o.classList.add(pos===i?"ok":"ko")});shown=ok?"":`Ordre juste : ${e.items.join(" › ")}. `}
-  const first=!L.seen[e.id];L.seen[e.id]=true;
+  const first=!L.seen[e.id];L.seen[e.id]=true;if(first&&L.exam){const p=L.per[e.u]=L.per[e.u]||[0,0];p[1]++;if(ok)p[0]++}
   const r=S.ex[e.id]||{w:0,n:0,last:0};r.n++;r.last=Date.now();if(ok){if(first)L.ok1++;r.w=Math.max(0,r.w-1)}else{r.w=Math.min(5,r.w+2);if((L.again[e.id]||0)<2){L.again[e.id]=(L.again[e.id]||0)+1;L.queue.push(e)}}S.ex[e.id]=r;
   if(ok&&first){const f=document.createElement("div");f.className="xpfloat";f.textContent="+"+XP_OK+" XP";$("#ex-body").appendChild(f);setTimeout(()=>f.remove(),900);flyStars()}
   const fb=$("#fb");fb.className="fb "+(ok?"ok":"ko");fb.innerHTML=`<b>${ok?["Bien joué !","Exact.","Oui !","Parfait."][Math.random()*4|0]:titre||"Pas tout à fait."}</b><span>${shown}${e.k==="voc"&&mots(e.w).join()===mots(e.m.map(t=>t[0]).join(" ")).join()?"":e.w||""}</span>`;
@@ -263,7 +299,7 @@ function check(){
 function flyStars(){try{const tgt=$("#ex-cnt").getBoundingClientRect();const src=($("#ex-body .opt.ok")||$("#ex-body .zone.ok")||$("#ex-body .fb")||$("#ex-body")).getBoundingClientRect();for(let k=0;k<6;k++){const s=document.createElement("div");s.className="star";s.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.3l7.1-.7z"/></svg>';const x0=src.left+src.width*(0.2+0.6*Math.random()),y0=src.top+src.height/2;s.style.left=x0+"px";s.style.top=y0+"px";document.body.appendChild(s);const dx=tgt.left+tgt.width/2-x0,dy=tgt.top+tgt.height/2-y0;s.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${dx*0.5+(Math.random()-0.5)*80}px,${dy*0.5-60}px) scale(1.2)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.4)`,opacity:0}],{duration:700+k*60,easing:"cubic-bezier(.3,.7,.3,1)",delay:k*40}).onfinish=()=>s.remove()}setTimeout(()=>{const c=$("#ex-cnt").parentElement;c.animate([{transform:"scale(1)"},{transform:"scale(1.18)"},{transform:"scale(1)"}],{duration:300})},650)}catch(e){}}
 function next(){document.onkeydown=null;L.idx++;if(L.idx>=L.queue.length)finish();else renderEx()}
 function finish(){
-  touchWeek();
+  touchWeek();const avant=level(S.xp).name;
   let gained=L.ok1*XP_OK,unitJustDone=false;S.xp+=gained;bumpWeek();
   if(L.mode==="lesson"){const k=lid(L.uid,L.li);const firstTime=!S.lessons[k];S.last=firstTime?k:S.last;S.lessons[k]={t:Date.now(),s:L.ok1,n:L.total};if(firstTime){S.xp+=XP_LESSON;gained+=XP_LESSON}else{S.xp+=5;gained+=5}
     unitJustDone=firstTime&&unitDone(unit(L.uid));if(unitJustDone){S.xp+=50;gained+=50}}
@@ -274,16 +310,19 @@ function finish(){
   const chest=L.mode==="lesson"&&u&&u.lessons[L.li].mix;
   $("#s-rw").classList.toggle("coffre",!!chest);
   $("#rw-stamp").innerHTML=(chest?`<div class="cof"><img class="a" src="ill/coffre_ferme.png" alt=""><img class="b" src="ill/coffre_ouvert.png" alt=""></div>`:"")+(unitJustDone?`<div class="stampbig">${badgeSVG(u,true)}</div>`:"");
-  $("#rw-title").textContent=unitJustDone?"Badge obtenu":(L.mode==="train"?"Entraînement fini":"Leçon terminée");
-  $("#rw-sub").textContent=unitJustDone?u.title:(L.mode==="train"?"Les notions ratées reviendront plus souvent.":(u?u.lessons[L.li].t:""));
+  const gr=level(S.xp),monte=gr.name!==avant;
+  $("#s-rw").classList.toggle("deblo",!!unitJustDone);$("#s-rw").classList.toggle("sansguide",!!L.exam);
+  $("#rw-grade").innerHTML=(monte?`<div class="promo"><span>Promotion dans l'agence</span><s>${avant}</s><b>${gr.name}</b></div>`:"")+(unitJustDone&&!monte?`<div class="grade"><b>${gr.name}</b><div><i style="--w:${gr.next?Math.round(100*(S.xp-gr.from)/(gr.next[0]-gr.from)):100}%"></i></div>${gr.next?`<span>Encore ${gr.next[0]-S.xp} XP : ${gr.next[1]}</span>`:""}</div>`:"")+(L.exam?`<div class="parch">${Object.entries(L.per).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([u,p])=>`<div><b>${COURT[u]}</b><span><i style="width:${100*p[0]/p[1]}%"></i></span><em>${p[0]}/${p[1]}</em></div>`).join("")}</div>`:"");
+  $("#rw-title").textContent=L.exam?"Révision finie":unitJustDone?"Badge débloqué !":(L.mode==="train"?"Entraînement fini":"Leçon terminée");
+  $("#rw-sub").textContent=unitJustDone?u.title:(L.exam?(w=>w[1][0]<w[1][1]?"À revoir d'abord : "+COURT[w[0]]+".":"Tout est juste !")(Object.entries(L.per).sort((x,y)=>x[1][0]/x[1][1]-y[1][0]/y[1][1])[0]):L.mode==="train"?"Les notions ratées reviendront plus souvent.":(u?u.lessons[L.li].t:""));
   $("#rw-bt").textContent=unitJustDone?"Bravo":(L.ok1===L.total?"Sans faute":"Le conseil");
   $("#rw-tip").textContent=unitJustDone?"Tout le chapitre tient. Reviens le visiter dans une semaine avec un entraînement, c'est là que ça devient durable.":(L.ok1===L.total?"Rien à redire. La prochaine leçon t'attend sur le parcours.":TIPS[Math.random()*TIPS.length|0]);
   $("#rw-xp").textContent="+"+gained;$("#rw-xp-total").textContent=S.xp;$("#rw-score").textContent=L.ok1+"/"+L.total;$("#rw-left").textContent=left;
   $("#rw-again").style.display=left?"block":"none";
   $("#rw-btn").textContent=unitJustDone?"Retour au parcours":"Continuer";
-  const c=$("#confetti");c.innerHTML="";if(L.ok1>=L.total*0.7){const cols=["#B43B2C","#E0876A","#CFECE5","#D9A43B","#124942"];for(let i=0;i<36;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.background=cols[i%5];s.style.animationDelay=(Math.random()*.8+(chest?1.1:0))+"s";c.appendChild(s)}}
+  const c=$("#confetti");c.innerHTML="";if(L.ok1>=L.total*0.7||unitJustDone||monte){const cols=["#B43B2C","#E0876A","#CFECE5","#D9A43B","#124942"];for(let i=0;i<36;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.background=cols[i%5];s.style.animationDelay=(Math.random()*.8+(chest?1.1:0))+"s";c.appendChild(s)}}
   show("rw");
-  $("#rw-btn").onclick=()=>{renderPath();show("path");const el=$("#u"+L.uid);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})};
+  $("#rw-btn").onclick=()=>{if(L.exam){renderReviser();show("train");return}renderPath();show("path");const el=$("#u"+L.uid);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})};
   $("#rw-again").onclick=()=>{const wrong=L.queue.filter((e,i)=>i<L.total&&(S.ex[e.id]||{}).w>0);const uniq=[...new Map(wrong.map(e=>[e.id,e])).values()];if(!uniq.length){toast("Tout est juste !");return}L={uid:L.uid,li:L.li,title:L.title,queue:uniq,idx:0,total:uniq.length,ok1:0,seen:{},again:{},mode:"train"};show("ex");renderEx()};
 }
 const closeQuit=()=>{$("#quit").hidden=true;$("#ex-quit").focus()};
@@ -405,7 +444,7 @@ function renderProfile(){
   <div class="card"><h3>Mes badges</h3><div class="badges">${UNITS.filter(u=>u.open&&u.lessons.length).map(u=>`<div class="${unitDone(u)?"":"lock"}">${badgeSVG(u,unitDone(u))}Ch. ${u.id}</div>`).join("")}</div></div>
   <div class="card" style="display:none"><h3>Mes chapitres validés</h3><p>${done.length?"":"Termine toutes les étapes d'un chapitre pour le tamponner « validé ». Le tampon pâlit après deux semaines sans entraînement."}</p><div class="crowns">${done.map(u=>`<div><svg viewBox="0 0 24 24" fill="none" stroke="${unitGolden(u)?'#B43B2C':'#A39C95'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Ch. ${u.id}</div>`).join("")}</div>${done.length&&gold.length<done.length?`<p style="margin-top:8px">Un tampon pâle redevient rouge avec un entraînement.</p>`:""}</div>
   <div class="card"><h3>Mes compétences</h3>${compHTML()}<div style="height:12px"></div><button class="btn vert" id="p-train">Lancer un entraînement</button></div>
-  <div class="card"><h3>Comment ça marche</h3><p>Des leçons de 3 minutes. Du plus facile au plus dur : tu reconnais, tu comprends, tu écris, puis tu retrouves les mots sans aide. Une réponse ratée revient à la fin, puis dans les entraînements. Objectif : 3 leçons par semaine.</p></div>
+  <div class="card"><h3>Comment ça marche</h3><p>Des leçons de ${MIN} minutes. Du plus facile au plus dur : tu reconnais, tu comprends, tu écris, puis tu retrouves les mots sans aide. Une réponse ratée revient à la fin, puis dans les entraînements. Objectif : 3 leçons par semaine.</p></div>
   <div class="card" id="r-card"><h3>Retrouver ma progression</h3><p>Nouveau téléphone ? Mets ton prénom et ton dernier code.</p><div style="height:8px"></div><input id="r-name" placeholder="Ton prénom" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;margin-bottom:8px"><input id="r-code" placeholder="Ton code" autocapitalize="characters" autocomplete="off" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;margin-bottom:10px"><button class="btn ghost" id="r-go">Retrouver</button><p id="r-out" style="margin-top:8px;color:var(--terra);font-weight:700"></p></div>
   <div class="card" style="border-style:dashed"><h3>Tout effacer</h3><p>La progression est enregistrée sur cet appareil.</p><div style="height:10px"></div><button class="btn ghost" id="p-reset">Repartir de zéro</button></div>`;
   $("#p-train").onclick=()=>startTraining();
