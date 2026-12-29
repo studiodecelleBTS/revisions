@@ -60,11 +60,13 @@ function show(id){const n=$("#s-"+id),old=ICI&&ICI!==id?$("#s-"+ICI):null,a=RANG
   if(old&&!SANS)n.classList.add("n-"+mvt);
   if(!old||!SANS&&mvt!=="descend"&&mvt!=="tire"){n.classList.add("entre");clearTimeout(n._e);n._e=setTimeout(()=>n.classList.remove("entre"),1100)}
   if(ICI!==id)ICI=id;SANS=false;
-  const N=$("#nav");N.classList.toggle("cache",id==="ex"||id==="rw"||id==="inst");$$("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.s===id||(id==="chap"&&x.dataset.s==="path")));if(id in ONGLET)N.style.setProperty("--o",ONGLET[id]);window.scrollTo(0,0)}
+  const N=$("#nav");N.classList.toggle("cache",id==="ex"||id==="rw"||id==="inst");$$("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.s===id||(id==="chap"&&x.dataset.s==="path")));if(id in ONGLET)N.style.setProperty("--o",ONGLET[id]);window.scrollTo(0,0);colle();const tc=id==="ex"||id==="rw"?"#124942":id==="path"?TEINTE[COUV]:id==="chap"?TEINTE[CH]:"#FFFAF5";document.querySelector("meta[name=theme-color]").content=tc}
+const TEINTE={"1":"#d88b58","2":"#95684b","3":"#ca8c6d","4":"#f9f8f7","5":"#e39d75","6":"#f4ad80","7":"#af927f","8":"#b28b6b","9":"#b97956","10":"#b87a60","11":"#9f8270","12":"#be8f69"};
 // chiffres qui montent
 function compte(el,to,pre=""){el.textContent=pre+to;if(calme()||to<2)return;const t0=performance.now(),d=550;(function f(t){const p=Math.min(1,Math.max(0,(t-t0)/d));el.textContent=pre+Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
 // la couverture bouge moins vite que la page
-let par=0;addEventListener("scroll",()=>{if(par||!isOn("chap")||calme())return;par=requestAnimationFrame(()=>{par=0;const im=$("#chap .uban img"),tx=$("#chap .uban .tx"),y=scrollY;if(im&&y<320){im.style.transform=`translateY(${Math.max(0,y)*.4}px) scale(${1+Math.max(0,-y)/400})`;tx.style.opacity=Math.max(0,1-y/210)}})},{passive:true});
+const colle=()=>$("#s-path").classList.toggle("colle",scrollY>($("#cov").offsetHeight||400)-150);
+let par=0;addEventListener("scroll",()=>{if(isOn("path")){colle();if(!calme()&&scrollY<520){const c=$("#cov .hero"),t=$("#cov .ht");if(c){c.style.transform=`translateY(${Math.max(0,scrollY)*.35}px)`;t.style.opacity=Math.max(0,1-scrollY/300)}}}if(par||!isOn("chap")||calme())return;par=requestAnimationFrame(()=>{par=0;const im=$("#chap .uban img"),tx=$("#chap .uban .tx"),y=scrollY;if(im&&y<320){im.style.transform=`translateY(${Math.max(0,y)*.4}px) scale(${1+Math.max(0,-y)/400})`;tx.style.opacity=Math.max(0,1-y/210)}})},{passive:true});
 $$("#nav button").forEach(b=>b.onclick=()=>{if(b.dataset.s==="train"){renderReviser();show("train")}else if(b.dataset.s==="prof"){renderProfile();show("prof")}else goHome()});
 $$(".years button").forEach(b=>b.onclick=()=>{if(S.year===+b.dataset.y)return;S.year=+b.dataset.y;save();renderPath();const n=$("#s-path");n.classList.remove("entre");void n.offsetWidth;n.classList.add("entre");clearTimeout(n._e);n._e=setTimeout(()=>n.classList.remove("entre"),1100)});
 
@@ -80,7 +82,7 @@ const COURT={1:"Veille",2:"Brief",3:"Identité",4:"Print",5:"Web",6:"Réseaux",7
 function weekCount(){const w=weekId();if(S.wk&&S.wk.w===w)return S.wk.n;return Object.values(S.lessons).filter(v=>weekId(new Date(v.t))===w).length}
 function bumpWeek(){const w=weekId(),n=weekCount();S.wk={w,n:n+1}}
 // accueil = les chapitres ; chaque chapitre a sa page (#u4), avec son parcours
-let CH=0;const base=()=>location.pathname+location.search;
+let CH=0,COUV=1;const base=()=>location.pathname+location.search;
 function goHome(){CH=0;try{if(location.hash)history.replaceState(null,"",base())}catch(e){}renderPath();show("path")}
 function openUnit(id,sansHisto){const u=unit(id);if(!u||!u.lessons.length)return goHome();CH=id;S.year=u.year;save();
   try{if(!sansHisto&&location.hash!=="#u"+id)history.pushState({u:id},"","#u"+id)}catch(e){}
@@ -97,7 +99,7 @@ function renderPath(){
   const anyDone=Object.keys(S.lessons).length>0;
   const add=(h,c="today")=>{const d=document.createElement("div");d.className=c;d.innerHTML=h.trim();P.appendChild(d);return d};
   const FL='<svg class="fl" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',PLAY='<span class="play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
-  const hero=(img,ov,h,b,a)=>add(`<button class="hero" data-a="${a}"><img src="ill/ch${img}.jpg" alt=""><span class="ht"><span class="ov">${ov}</span><b>${h}</b><span class="hb">${PLAY}${b}</span></span></button>`).firstChild;
+  const hero=(img,ov,h,b,a)=>{const u=unit(img),li=nextLesson(u);$("#cov").innerHTML=`<button class="hero" data-a="${a}"><img src="ill/g${img}.jpg" alt=""><span class="ht"><span class="ov">${ov}</span><b>${h}</b><span class="hseg" aria-hidden="true">${u.lessons.map((l,i)=>`<i class="${S.lessons[lid(u.id,i)]?"f":i===li?"c":""}"></i>`).join("")}</span><span class="hb">${PLAY}${b}</span></span></button>`;COUV=img;return $("#cov .hero")};
   if(inProg){const li=nextLesson(inProg);hero(inProg.id,`Chapitre ${inProg.id} · ${COURT[inProg.id]}`,inProg.lessons[li].t,`${anyDone?"Continuer":"Commencer"} · ${MIN} min`,"go").onclick=()=>startLesson(inProg.id,li)}
   else hero(units[0].id,"Tout est validé","On garde le rythme ?","S'entraîner","train").onclick=()=>startTraining();
   if(anyDone){const n=Math.min(weekCount(),WEEK_GOAL),x=WEEK_GOAL-n;
@@ -115,7 +117,7 @@ function dessineUnit(u,P){
     const done=u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length;
     const el=document.createElement("div");el.className="unit";el.id="chap-"+u.id;
     const dn=unitDone(u);
-    el.innerHTML=`<div class="uban ${open?"":"lock"}"><img src="ill/ch${u.id}.jpg" alt=""><span class="tape"></span>${dn?`<div class="seal">${stampSVG("CHAPITRE VALIDÉ · LE STUDIO · ",unitGolden(u)?"#FFFAF5":"#D8CCC2")}</div>`:""}<div class="tx"><div class="ov">Chapitre ${String(u.id).padStart(2,"0")}${open?` · ${u.lessons.length} étapes`:" · bientôt en classe"}</div><h2>${u.title}</h2>${open?`<div class="line"><i class="grow" style="--w:${100*done/u.lessons.length}%"></i></div><div class="meta"><span>${u.sub||""}</span><span>${done}/${u.lessons.length}</span></div>`:""}</div></div>`;
+    el.innerHTML=`<div class="uban ${open?"":"lock"}"><img src="ill/g${u.id}.jpg" alt=""><span class="tape"></span>${dn?`<div class="seal">${stampSVG("CHAPITRE VALIDÉ · LE STUDIO · ",unitGolden(u)?"#FFFAF5":"#D8CCC2")}</div>`:""}<div class="tx"><div class="ov">Chapitre ${String(u.id).padStart(2,"0")}${open?` · ${u.lessons.length} étapes`:" · bientôt en classe"}</div><h2>${u.title}</h2>${open?`<div class="line"><i class="grow" style="--w:${100*done/u.lessons.length}%"></i></div><div class="meta"><span>${u.sub||""}</span><span>${done}/${u.lessons.length}</span></div>`:""}</div></div>`;
     const vis=open;
     if(vis){
       const trail=document.createElement("div");trail.className="trail";
@@ -246,7 +248,10 @@ function startExam(ids,n,refaire){
   tour(e=>!rate(e));tour(()=>true);
   if(out.length)lancer(out,"Avant l'examen","exam");
 }
-function renderEx(){
+// la question et sa consigne passent dans le bandeau vert
+function bandeau(){const B=$("#ex-body"),q=B.querySelector(".ex-q");if(!q)return;const t=document.createElement("div");t.className="tete";while(B.firstChild&&B.firstChild!==q)t.appendChild(B.firstChild);t.appendChild(q);const h=B.firstElementChild;if(h&&h.classList.contains("ex-h"))t.appendChild(h);B.prepend(t);$("#s-ex").classList.toggle("corrige",L.idx>=L.total)}
+function renderEx(){dessineEx();bandeau()}
+function dessineEx(){
   const e=L.queue[L.idx];
   $("#ex-bar").style.width=(100*Math.min(L.idx,L.total)/L.total)+"%";
   const fix=L.idx>=L.total;$("#ex-cnt").textContent=fix?"Erreurs":(L.idx+1)+"/"+L.total;
@@ -341,7 +346,7 @@ function finish(){
   const left=L.queue.slice(0,L.total).filter(e=>(S.ex[e.id]||{}).w>0).length;
   const chest=L.mode==="lesson"&&u&&u.lessons[L.li].mix;
   $("#s-rw").classList.toggle("coffre",!!chest);
-  $("#rw-stamp").innerHTML=(chest?`<div class="cof"><img class="a" src="ill/coffre_ferme.png" alt=""><img class="b" src="ill/coffre_ouvert.png" alt=""></div>`:"")+(unitJustDone?`<div class="stampbig">${badgeSVG(u,true)}</div>`:"");
+  const pj=L.ok1/L.total;$("#s-rw").classList.toggle("avecrond",!chest&&!unitJustDone);$("#rw-stamp").innerHTML=(!chest&&!unitJustDone?`<div class="rond"><svg viewBox="0 0 120 120"><defs><linearGradient id="gr"><stop stop-color="#E0876A"/><stop offset="1" stop-color="#FFCB8A"/></linearGradient></defs><circle cx="60" cy="60" r="54"/>${pj?`<circle class="v" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="${100*pj} 100"/>`:""}</svg><div><b>${L.ok1}/${L.total}</b><small>${L.ok1>1?"justes":"juste"}</small></div></div>`:"")+(chest?`<div class="cof"><img class="a" src="ill/coffre_ferme.png" alt=""><img class="b" src="ill/coffre_ouvert.png" alt=""></div>`:"")+(unitJustDone?`<div class="stampbig">${badgeSVG(u,true)}</div>`:"");
   const gr=level(S.xp),monte=gr.name!==avant;
   $("#s-rw").classList.toggle("deblo",!!unitJustDone);$("#s-rw").classList.toggle("sansguide",!!L.exam);
   $("#rw-grade").innerHTML=(monte?`<div class="promo"><span>Promotion dans l'agence</span><s>${avant}</s><b>${gr.name}</b></div>`:"")+(unitJustDone&&!monte?`<div class="grade"><b>${gr.name}</b><div><i style="--w:${gr.next?Math.round(100*(S.xp-gr.from)/(gr.next[0]-gr.from)):100}%"></i></div>${gr.next?`<span>Encore ${gr.next[0]-S.xp} XP : ${gr.next[1]}</span>`:""}</div>`:"")+(L.exam?`<div class="parch">${Object.entries(L.per).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([u,p])=>`<div><b>${u}. ${COURT[u]}</b><span><i style="width:${100*p[0]/p[1]}%"></i></span><em>${p[0]}/${p[1]}</em></div>`).join("")}</div>`:"");
@@ -477,7 +482,7 @@ function renderProfile(){
   const ex=Object.values(S.ex);const acc=ex.length?Math.round(100*ex.filter(r=>!r.w).length/ex.length):0;
   const gr=level(S.xp),pc=gr.next?Math.round(100*(S.xp-gr.from)/(gr.next[0]-gr.from)):100;
   $("#prof").innerHTML=`
-  <div class="moi"><div class="ov">${S.name?S.name.replace(/[<>&"]/g,""):"Mon grade"}</div><h3>${gr.name}</h3><div class="mb"><i style="width:${pc}%"></i></div><p>${gr.next?`Encore ${gr.next[0]-S.xp} XP : ${gr.next[1]}`:"Dernier grade atteint"}</p></div>
+  <div class="moi"><div class="mt"><b>Le Studio<i>.</i></b><span>BTS Communication</span></div><div class="ov">${S.name?S.name.replace(/[<>&"]/g,""):"Mon grade"}</div><h3>${gr.name}</h3><div class="mb"><i style="width:${pc}%"></i></div><p>${gr.next?`Encore ${gr.next[0]-S.xp} XP : ${gr.next[1]}`:"Dernier grade atteint"}</p></div>
   <div class="stats"><div class="stat"><b>${lessons}<em>/${total}</em></b><span>leçons</span></div><div class="stat"><b>${S.xp}</b><span>XP</span></div><div class="stat"><b>${streak()}</b><span>semaine${streak()>1?"s":""}</span></div></div>
   <div class="card"><h3>Mon code pour la prof</h3><p>Écris ton prénom, puis recopie le code sur ton livret ou montre-le en classe.</p><div style="height:8px"></div><input id="p-name" value="${(S.name||"").replace(/"/g,"&quot;")}" placeholder="Ton prénom" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit"><div id="p-code" style="margin-top:10px;font-family:'Fraunces',serif;font-size:19px;letter-spacing:.04em;color:var(--terra);min-height:30px;white-space:nowrap">${progCode()}</div><p style="margin-top:4px;color:var(--gris);font-size:13px">${S.name?"Le code change à chaque leçon finie. Il n'est valable qu'avec ton prénom.":""}</p></div>
   <div class="card"><h3>Mes badges</h3><div class="badges">${UNITS.filter(u=>u.open&&u.lessons.length).map(u=>`<div class="${unitDone(u)?"":"lock"}">${badgeSVG(u,unitDone(u))}${COURT[u.id]}</div>`).join("")}</div></div>
@@ -486,6 +491,7 @@ function renderProfile(){
   <details class="card pli"><summary>Comment ça marche</summary><p>Des leçons de ${MIN} minutes. Du plus facile au plus dur : tu reconnais, tu comprends, tu écris, puis tu retrouves les mots sans aide. Une réponse ratée revient à la fin, puis dans les entraînements. Objectif : 3 leçons par semaine.</p></details>
   <details class="card pli" id="r-card"><summary>Retrouver ma progression</summary><p>Nouveau téléphone ? Mets ton prénom et ton dernier code.</p><div style="height:8px"></div><input id="r-name" placeholder="Ton prénom" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;margin-bottom:8px"><input id="r-code" placeholder="Ton code" autocapitalize="characters" autocomplete="off" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;margin-bottom:10px"><button class="btn ghost" id="r-go">Retrouver</button><p id="r-out" style="margin-top:8px;color:var(--terra);font-weight:700"></p></details>
   <details class="card pli"><summary>Tout effacer</summary><p>La progression est enregistrée sur cet appareil.</p><div style="height:10px"></div><button class="btn ghost" id="p-reset">Repartir de zéro</button></details>`;
+  const m=$(".moi");if(!calme()){m.onpointermove=ev=>{const r=m.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;m.classList.add("tient");m.style.setProperty("--ry",x*16+"deg");m.style.setProperty("--rx",-y*12+"deg");m.style.setProperty("--rf",70+x*110)};m.onpointerleave=m.onpointercancel=m.onpointerup=()=>{m.classList.remove("tient");["--rx","--ry","--rf"].forEach(p=>m.style.removeProperty(p))}}
   $("#p-train").onclick=()=>startTraining();
   $$("#prof .cp.frag").forEach(b=>b.onclick=()=>startTraining(+b.dataset.u,+b.dataset.l));
   $("#r-go").onclick=()=>{const r=restore($("#r-code").value,$("#r-name").value);if(!r.ok){$("#r-out").textContent=r.why;return}renderPath();show("path");toast("Progression retrouvée.")};
