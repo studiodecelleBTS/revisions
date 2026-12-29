@@ -43,8 +43,8 @@ const norm=s=>(s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
 // ---------- navigation ----------
-function show(id){$$(".screen").forEach(s=>s.classList.remove("on"));$("#s-"+id).classList.add("on");$("#nav").style.display=(id==="ex"||id==="rw"||id==="inst")?"none":"flex";$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===id||(id==="path"&&b.dataset.s==="path")));window.scrollTo(0,0)}
-$$("#nav button").forEach(b=>b.onclick=()=>{if(b.dataset.s==="train"){renderReviser();show("train")}else if(b.dataset.s==="prof"){renderProfile();show("prof")}else{renderPath();show("path")}});
+function show(id){$$(".screen").forEach(s=>s.classList.remove("on"));$("#s-"+id).classList.add("on");$("#nav").style.display=(id==="ex"||id==="rw"||id==="inst")?"none":"flex";$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===id||(id==="chap"&&b.dataset.s==="path")));window.scrollTo(0,0)}
+$$("#nav button").forEach(b=>b.onclick=()=>{if(b.dataset.s==="train"){renderReviser();show("train")}else if(b.dataset.s==="prof"){renderProfile();show("prof")}else goHome()});
 $$(".years button").forEach(b=>b.onclick=()=>{S.year=+b.dataset.y;save();renderPath()});
 
 // ---------- parcours ----------
@@ -54,11 +54,17 @@ function badgeSVG(u,earned){const id="b"+u.id+(earned?"e":"l");const col=earned?
 <image href="ill/ch${u.id}.jpg" x="24" y="24" width="72" height="72" clip-path="url(#${id}c)" preserveAspectRatio="xMidYMid slice"/><circle cx="60" cy="60" r="36" fill="none" stroke="#fff" stroke-width="3"/>
 <text font-family="DM Sans,Arial" font-size="9.5" font-weight="700" letter-spacing="1.6" fill="${col}"><textPath href="#${id}p" startOffset="2%">${COMP[u.id]||""} · CHAPITRE ${String(u.id).padStart(2,"0")} · LE STUDIO</textPath></text>
 ${earned?`<g transform="translate(60 106)"><circle r="9" fill="#B43B2C"/><path d="M-4 0l3 3 5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`:""}</svg>`}
-const OPENED={},WEEK_GOAL=3;
+const WEEK_GOAL=3;
 const COURT={1:"Veille",2:"Brief",3:"Identité",4:"Print",5:"Web",6:"Réseaux",7:"Achats",8:"Projet",9:"Budget",10:"Production",11:"Jour J",12:"Déontologie"};
 function weekCount(){const w=weekId();if(S.wk&&S.wk.w===w)return S.wk.n;return Object.values(S.lessons).filter(v=>weekId(new Date(v.t))===w).length}
 function bumpWeek(){const w=weekId(),n=weekCount();S.wk={w,n:n+1}}
-function openUnit(id){const u=unit(id);S.year=u.year;if(!OPENED[u.year])OPENED[u.year]=new Set();OPENED[u.year].add(id);renderPath();show("path");const el=$("#u"+id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
+// accueil = les chapitres ; chaque chapitre a sa page (#u4), avec son parcours
+let CH=0;const base=()=>location.pathname+location.search;
+function goHome(){CH=0;try{if(location.hash)history.replaceState(null,"",base())}catch(e){}renderPath();show("path")}
+function openUnit(id,sansHisto){const u=unit(id);if(!u||!u.lessons.length)return goHome();CH=id;S.year=u.year;save();
+  try{if(!sansHisto&&location.hash!=="#u"+id)history.pushState({u:id},"","#u"+id)}catch(e){}
+  renderChap();show("chap")}
+function renderChap(){const u=unit(CH),P=$("#chap");$("#chap-n").textContent="Chapitre "+u.id;P.innerHTML="";dessineUnit(u,P)}
 function renderPath(){
   $$(".years button").forEach(b=>b.classList.toggle("on",+b.dataset.y===S.year));
   $("#xp").textContent=S.xp;$("#streak").textContent=streak();
@@ -68,8 +74,6 @@ function renderPath(){
   const inProg=units.find(u=>u.open&&u.lessons.length&&!unitDone(u)&&nextLesson(u)>0)||units.find(u=>u.open&&u.lessons.length&&!unitDone(u));
   const due=Object.values(S.ex).filter(r=>r.w>0).length;
   const anyDone=Object.keys(S.lessons).length>0;
-  if(!OPENED[S.year])OPENED[S.year]=new Set(inProg?[inProg.id]:[]);
-  const op=OPENED[S.year];
   const add=(h,c="today")=>{const d=document.createElement("div");d.className=c;d.innerHTML=h;P.appendChild(d);return d};
   if(!anyDone&&!S.hello){const t=add(`<div class="tcard hello"><button class="close" aria-label="Fermer">×</button><div class="ov">Bienvenue au Studio</div><h3>${MIN} minutes. Et ça reste.</h3><p>Une réponse ratée revient plus tard.</p><div class="acts"><button class="pill ghost" data-a="code">J'ai déjà un code</button></div></div>`);
     t.querySelector('[data-a="code"]').onclick=()=>{renderProfile();show("prof");$("#r-card").scrollIntoView({block:"center"})};t.querySelector(".close").onclick=()=>{S.hello=1;save();renderPath()}}
@@ -81,17 +85,17 @@ function renderPath(){
   else if(anyDone){const t=add(`<div class="next"><div class="ov">Tout est validé ici</div><h3>On garde le rythme ?</h3><p>${due?due+" notion"+(due>1?"s":"")+" à revoir":"Un entraînement garde les badges frais."}</p><button class="btn noir" data-a="train">Lancer un entraînement</button></div>`);t.querySelector('[data-a="train"]').onclick=()=>startTraining()}
   const ic=installCard();if(ic)P.appendChild(ic);
   const qs=units.filter(u=>u.open&&u.lessons.length);
-  if(qs.length>1){const q=add(`<h2 class="qh">Mes chapitres</h2><div class="quick">${qs.map(u=>{const d=u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length;return `<button data-u="${u.id}" aria-label="Chapitre ${u.id}, ${u.title}"><img src="ill/ch${u.id}.jpg" alt=""><b>${COURT[u.id]}</b><small>Ch. ${u.id}</small><span><i style="width:${100*d/u.lessons.length}%"></i></span></button>`}).join("")}</div>`);
-    q.querySelectorAll("button").forEach(b=>b.onclick=()=>openUnit(+b.dataset.u))}
-  units.forEach((u,ui)=>{
+  const q=add(`<h2 class="qh">Mes chapitres</h2><div class="quick">${qs.map(u=>{const d=u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length,n=u.lessons.length;return `<button data-u="${u.id}" aria-label="Chapitre ${u.id}, ${u.title}, ${d} leçons sur ${n}"><img src="ill/ch${u.id}.jpg" alt="">${d===n?`<em class="fini"><svg viewBox="0 0 24 24">${CHECK}</svg></em>`:""}<small>Chapitre ${u.id}</small><b>${COURT[u.id]}</b><span><i style="width:${100*d/n}%"></i></span></button>`}).join("")}</div>`);
+  q.querySelectorAll("button").forEach(b=>b.onclick=()=>openUnit(+b.dataset.u));
+}
+function dessineUnit(u,P){
+  const anyDone=Object.keys(S.lessons).length>0;
     const open=u.open&&u.lessons.length;
     const done=u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length;
     const el=document.createElement("div");el.className="unit";el.id="u"+u.id;
     const dn=unitDone(u);
     el.innerHTML=`<div class="uban ${open?"":"lock"}"><img src="ill/ch${u.id}.jpg" alt=""><span class="tape"></span>${dn?`<div class="seal">${stampSVG("CHAPITRE VALIDÉ · LE STUDIO · ",unitGolden(u)?"#FFFAF5":"#D8CCC2")}</div>`:""}<div class="tx"><div class="ov">Chapitre ${String(u.id).padStart(2,"0")}${open?` · ${u.lessons.length} étapes`:" · bientôt en classe"}</div><h2>${u.title}</h2>${open?`<div class="line"><i class="grow" style="--w:${100*done/u.lessons.length}%"></i></div><div class="meta"><span>${u.sub||""}</span><span>${done}/${u.lessons.length}</span></div>`:""}</div></div>`;
-    const vis=open&&op.has(u.id);
-    if(open){const bn=el.querySelector(".uban");bn.classList.toggle("plie",!vis);bn.setAttribute("role","button");bn.tabIndex=0;bn.setAttribute("aria-expanded",vis);bn.insertAdjacentHTML("beforeend",`<span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>`);
-      const tog=()=>{vis?op.delete(u.id):op.add(u.id);const y=scrollY;renderPath();scrollTo(0,y)};bn.onclick=tog;bn.onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();tog()}}}
+    const vis=open;
     if(vis){
       const trail=document.createElement("div");trail.className="trail";
       const n=u.lessons.length,nxt=nextLesson(u);
@@ -128,7 +132,6 @@ function renderPath(){
       el.appendChild(trail);
     }
     P.appendChild(el);
-  });
 }
 
 // ---------- niveaux et mots attendus ----------
@@ -158,7 +161,7 @@ function showPause(uid,li){
   const old=$("#pause");if(old)old.remove();
   const div=document.createElement("div");div.id="pause";
   div.innerHTML=`<img src="ill/guide.png" alt=""><div><b>Déjà deux leçons aujourd'hui.</b><br>Tu peux continuer. Mais la même leçon demain tiendra mieux.<br><button class="btn ghost" id="pause-go" style="margin-top:8px">Continuer quand même</button></div>`;
-  const host=$("#path")||document.body;host.prepend(div);div.scrollIntoView({behavior:"smooth",block:"center"});
+  const host=isOn("chap")?$("#chap"):$("#path");host.prepend(div);div.scrollIntoView({behavior:"smooth",block:"center"});
   $("#pause-go").onclick=()=>{div.remove();S.pauseSeen=dayKey();save();startLesson(uid,li)};
   setTimeout(()=>{if(div.isConnected)div.remove()},12000);
 }
@@ -194,7 +197,7 @@ function renderReviser(){
   const all=us.every(u=>RV.u.has(u.id));
   $("#reviser").innerHTML=`${due?`<div class="next"><div class="ov">À consolider</div><h3>${due} erreur${due>1?"s":""} à revoir</h3><button class="btn noir" id="rv-err">Revoir mes erreurs</button></div>`:""}
   <h2 class="qh">Avant l'examen</h2><p class="rv-p">Choisis tes chapitres.</p>
-  ${[1,2].map(y=>`<div class="rv-y">${y===1?"1re":"2e"} année</div><div class="rv-g">${us.filter(u=>u.year===y).map(u=>`<button class="rv-c ${RV.u.has(u.id)?"on":""}" data-u="${u.id}" aria-pressed="${RV.u.has(u.id)}">${COURT[u.id]}</button>`).join("")}</div>`).join("")}
+  ${[1,2].map(y=>`<div class="rv-y">${y===1?"1re":"2e"} année</div><div class="rv-g">${us.filter(u=>u.year===y).map(u=>`<button class="rv-c ${RV.u.has(u.id)?"on":""}" data-u="${u.id}" aria-pressed="${RV.u.has(u.id)}" aria-label="Chapitre ${u.id}, ${COURT[u.id]}"><i>${u.id}</i>${COURT[u.id]}</button>`).join("")}</div>`).join("")}
   <button class="lien" id="rv-all">${all?"Tout enlever":"Tout choisir"}</button>
   <div class="rv-n" role="group" aria-label="Nombre de questions">${[10,20].map(n=>`<button class="${RV.n===n?"on":""}" data-n="${n}" aria-pressed="${RV.n===n}">${n} questions</button>`).join("")}</div>
   <button class="btn" id="rv-go" ${RV.u.size?"":"disabled"}>C'est parti</button>`;
@@ -312,9 +315,9 @@ function finish(){
   $("#rw-stamp").innerHTML=(chest?`<div class="cof"><img class="a" src="ill/coffre_ferme.png" alt=""><img class="b" src="ill/coffre_ouvert.png" alt=""></div>`:"")+(unitJustDone?`<div class="stampbig">${badgeSVG(u,true)}</div>`:"");
   const gr=level(S.xp),monte=gr.name!==avant;
   $("#s-rw").classList.toggle("deblo",!!unitJustDone);$("#s-rw").classList.toggle("sansguide",!!L.exam);
-  $("#rw-grade").innerHTML=(monte?`<div class="promo"><span>Promotion dans l'agence</span><s>${avant}</s><b>${gr.name}</b></div>`:"")+(unitJustDone&&!monte?`<div class="grade"><b>${gr.name}</b><div><i style="--w:${gr.next?Math.round(100*(S.xp-gr.from)/(gr.next[0]-gr.from)):100}%"></i></div>${gr.next?`<span>Encore ${gr.next[0]-S.xp} XP : ${gr.next[1]}</span>`:""}</div>`:"")+(L.exam?`<div class="parch">${Object.entries(L.per).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([u,p])=>`<div><b>${COURT[u]}</b><span><i style="width:${100*p[0]/p[1]}%"></i></span><em>${p[0]}/${p[1]}</em></div>`).join("")}</div>`:"");
+  $("#rw-grade").innerHTML=(monte?`<div class="promo"><span>Promotion dans l'agence</span><s>${avant}</s><b>${gr.name}</b></div>`:"")+(unitJustDone&&!monte?`<div class="grade"><b>${gr.name}</b><div><i style="--w:${gr.next?Math.round(100*(S.xp-gr.from)/(gr.next[0]-gr.from)):100}%"></i></div>${gr.next?`<span>Encore ${gr.next[0]-S.xp} XP : ${gr.next[1]}</span>`:""}</div>`:"")+(L.exam?`<div class="parch">${Object.entries(L.per).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([u,p])=>`<div><b>${u}. ${COURT[u]}</b><span><i style="width:${100*p[0]/p[1]}%"></i></span><em>${p[0]}/${p[1]}</em></div>`).join("")}</div>`:"");
   $("#rw-title").textContent=L.exam?"Révision finie":unitJustDone?"Badge débloqué !":(L.mode==="train"?"Entraînement fini":"Leçon terminée");
-  $("#rw-sub").textContent=unitJustDone?u.title:(L.exam?(w=>w[1][0]<w[1][1]?"À revoir d'abord : "+COURT[w[0]]+".":"Tout est juste !")(Object.entries(L.per).sort((x,y)=>x[1][0]/x[1][1]-y[1][0]/y[1][1])[0]):L.mode==="train"?"Les notions ratées reviendront plus souvent.":(u?u.lessons[L.li].t:""));
+  $("#rw-sub").textContent=unitJustDone?u.title:(L.exam?(w=>w[1][0]<w[1][1]?"À revoir d'abord : chapitre "+w[0]+", "+COURT[w[0]]+".":"Tout est juste !")(Object.entries(L.per).sort((x,y)=>x[1][0]/x[1][1]-y[1][0]/y[1][1])[0]):L.mode==="train"?"Les notions ratées reviendront plus souvent.":(u?u.lessons[L.li].t:""));
   $("#rw-bt").textContent=unitJustDone?"Bravo":(L.ok1===L.total?"Sans faute":"Le conseil");
   $("#rw-tip").textContent=unitJustDone?"Tout le chapitre tient. Reviens le visiter dans une semaine avec un entraînement, c'est là que ça devient durable.":(L.ok1===L.total?"Rien à redire. La prochaine leçon t'attend sur le parcours.":TIPS[Math.random()*TIPS.length|0]);
   $("#rw-xp").textContent="+"+gained;$("#rw-xp-total").textContent=S.xp;$("#rw-score").textContent=L.ok1+"/"+L.total;$("#rw-left").textContent=left;
@@ -322,13 +325,18 @@ function finish(){
   $("#rw-btn").textContent=unitJustDone?"Retour au parcours":"Continuer";
   const c=$("#confetti");c.innerHTML="";if(L.ok1>=L.total*0.7||unitJustDone||monte){const cols=["#B43B2C","#E0876A","#CFECE5","#D9A43B","#124942"];for(let i=0;i<36;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.background=cols[i%5];s.style.animationDelay=(Math.random()*.8+(chest?1.1:0))+"s";c.appendChild(s)}}
   show("rw");
-  $("#rw-btn").onclick=()=>{if(L.exam){renderReviser();show("train");return}renderPath();show("path");const el=$("#u"+L.uid);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})};
+  $("#rw-btn").onclick=()=>{if(L.exam){renderReviser();show("train");return}if(L.uid)openUnit(L.uid);else goHome()};
   $("#rw-again").onclick=()=>{const wrong=L.queue.filter((e,i)=>i<L.total&&(S.ex[e.id]||{}).w>0);const uniq=[...new Map(wrong.map(e=>[e.id,e])).values()];if(!uniq.length){toast("Tout est juste !");return}L={uid:L.uid,li:L.li,title:L.title,queue:uniq,idx:0,total:uniq.length,ok1:0,seen:{},again:{},mode:"train"};show("ex");renderEx()};
 }
 const closeQuit=()=>{$("#quit").hidden=true;$("#ex-quit").focus()};
 $("#ex-quit").onclick=()=>{$("#quit").hidden=false;$("#q-stay").focus()};
 $("#q-stay").onclick=closeQuit;$("#quit").onclick=ev=>{if(ev.target.id==="quit")closeQuit()};$("#quit").onkeydown=ev=>{ev.stopPropagation();if(ev.key==="Escape")closeQuit()};
-$("#q-go").onclick=()=>{$("#quit").hidden=true;document.onkeydown=null;renderPath();show("path")};
+const sortir=()=>{$("#quit").hidden=true;document.onkeydown=null;if(L.exam){renderReviser();show("train")}else if(L.uid)openUnit(L.uid);else goHome()};
+$("#q-go").onclick=sortir;$("#chap-back").onclick=goHome;
+// bouton retour du téléphone
+addEventListener("popstate",()=>{const m=location.hash.match(/^#u(\d+)$/);
+  if($("#s-ex").classList.contains("on")){try{history.pushState(null,"",L.uid?"#u"+L.uid:base())}catch(e){}$("#quit").hidden=false;$("#q-stay").focus();return}
+  if(m)openUnit(+m[1],true);else if(!/verif/.test(location.hash))goHome()});
 
 // ---------- installation sur le téléphone ----------
 const IKEY="studio_rev_install_off";let promptEv=null;
@@ -457,15 +465,14 @@ function renderProfile(){
 // ---------- démarrage ----------
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if($("#s-path").classList.contains("on"))renderPath()},200)});
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(isOn("path"))renderPath();else if(isOn("chap"))renderChap()},200)});
 (function init(){
   if(/verif/.test(location.hash)){renderVerif();return}
   addEventListener("hashchange",()=>{if(/verif/.test(location.hash))renderVerif()});
   const m=location.hash.match(/u(\d+)/);
-  if(m){const u=unit(+m[1]);if(u){S.year=u.year;OPENED[u.year]=new Set([u.id]);save()}}
+  if(m){const u=unit(+m[1]);if(u){S.year=u.year;save()}}
   renderPath();
   if(wantInstall()){renderInstall();show("inst");return}
-  show("path");
-  if(m)setTimeout(()=>{const el=$("#u"+m[1]);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},150);
+  if(m&&unit(+m[1]))openUnit(+m[1],true);else show("path");
 })();
 })();
