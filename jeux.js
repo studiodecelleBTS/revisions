@@ -23,10 +23,10 @@ let CHOIX=false;
 function rendre(){
   const s=S(),ids=chap(),fait=s.defi===cle();
   $("#jeux").innerHTML=`<button class="dj ${fait?"fait":""}" id="j-defi" ${fait?"disabled":""}><span><small>Défi du jour</small><b>${fait?"Réussi. À demain !":"3 questions"}</b></span><i>${fait?'<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>':'<svg class="pl" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg>'}</i></button>
-  <button class="jv" id="j-course"><img src="jeu/v_course.webp" alt=""><img class="sc1" src="jeu/scooter.webp" alt=""><span><b>La course</b><small>${s.ro?"Record : "+s.ro:"Prends la bonne rue"}</small></span></button>
+  <button class="jv" id="j-course"><img src="jeu/v_course.webp" alt=""><img class="sc1" src="jeu/scooter.webp" alt=""><span><b>La course</b><small>${s.po?"Record : "+s.po:"Prends la bonne rue"}</small></span></button>
   <div class="jg">
-   <button class="jv" id="j-laby"><img src="jeu/v_laby.webp" alt=""><img class="lb1" src="jeu/coffre_f.webp" alt=""><span><b>Labyrinthe</b><small>${s.rl?"Record : "+s.rl+" s":"4 coffres à ouvrir"}</small></span></button>
-   <button class="jv" id="j-bulles"><img src="jeu/bureau.webp" alt=""><img class="mg1" src="jeu/megaphone.webp" alt=""><img class="mg2" src="jeu/bulle.webp" alt=""><span><b>Les bulles</b><small>${s.rm?"Record : "+s.rm:"Vise juste"}</small></span></button>
+   <button class="jv" id="j-laby"><img src="jeu/v_laby.webp" alt=""><img class="lb1" src="jeu/coffre_f.webp" alt=""><span><b>Labyrinthe</b><small>${s.pl?"Record : "+s.pl:"4 coffres à ouvrir"}</small></span></button>
+   <button class="jv" id="j-bulles"><img src="jeu/bureau.webp" alt=""><img class="mg1" src="jeu/megaphone.webp" alt=""><img class="mg2" src="jeu/bulle.webp" alt=""><span><b>Les bulles</b><small>${s.pm?"Record : "+s.pm:"Vise juste"}</small></span></button>
    <button class="jc b" id="j-duel">${ICO.duel}<b>Duel</b><small>Défie ton voisin</small></button>
    <button class="jc c" id="j-chrono">${ICO.chrono}<b>Chrono</b><small>${s.rc?"Record : "+s.rc:"60 secondes"}</small></button>
   </div>
