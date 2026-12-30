@@ -1,4 +1,4 @@
-/* Le Studio · Révisions · compléments des chapitres 1, 6 et 7, calés sur les livrets et les applis de chapitre (déc. 2026).
+/* Le Studio · Révisions · compléments des chapitres 1, 2, 6 et 7, calés sur les livrets et les applis de chapitre (déc. 2026).
    Chargé après comparer.js : toujours ajouté à la fin des leçons, ne pas changer l'ordre. Bonne réponse en premier. */
 (function(){
 const Q=(q,ok,x,y,w)=>({k:"qcm",q,c:[ok,x,y],a:0,w}),F=(s,a,w)=>({k:"tf",s,a,w}),T=(t,cats,items,w)=>({k:"sort",t,cats,items,w}),M=(q,a,alt,w)=>({k:"type",q,a,alt:[a,...alt],w});
@@ -14,6 +14,18 @@ const C={
  Q("« Pourquoi cette photo ? » Tu réponds…","On partage le plat : c'est convivial","Elle est très nette","Elle plaît sur Pinterest","Ce qu'on voit, l'émotion, la valeur."),
  Q("Ta planche a 40 images. Tu en gardes…","20 au maximum","30","40, bien rangées","Un moodboard trie, il n'accumule pas."),
  M("La direction qui sort du moodboard : l'axe…","créatif",["creatif"],"Ambiance, valeurs, ton.")],
+"2-0":[Q("« Budget : raisonnable. » Tu…","demandes une fourchette","proposes le mieux possible","prends celui d'un autre client","Un élément flou se précise avec le client."),
+ T("Quel élément du brief ?",["Objectif","Contrainte","Cible"],[["300 menus avant le 28 février",0],["En vitrine, avec notre charte",1],["Les actifs du quartier",2],["À livrer le 12",1]],"Commanditaire, objectif, cible, message, contraintes, budget."),
+ Q("Qui écrit la note de conception ?","l'agence","le client","le persona","Le client écrit le brief. L'agence répond avec la note.")],
+"2-1":[Q("Objectif : 300 menus. Résultat : 2 000 j'aime. Tu regardes…","les menus vendus","les j'aime","les abonnés","L'indicateur suit l'objectif."),
+ Q("Le cœur de cible est…","plus étroit que la cible","plus large que la cible","la même chose","Le groupe qu'on veut convaincre d'abord."),
+ Q("Ton persona vient déjà tous les midis. Il est…","peu utile pour la campagne","parfait","trop jeune","Sans frein, il n'y a personne à convaincre."),
+ T("Insight, donnée ou goût ?",["Insight","Donnée","Goût"],[["Je voudrais danser, mais j'ai peur qu'on me regarde",0],["6 actifs sur 10 déjeunent en 30 minutes",1],["J'adore les burgers",2],["Je mange vite, donc mal, et je m'en veux",0]],"Un insight : une tension vécue.")],
+"2-2":[Q("Laquelle est une vraie preuve ?","Un minuteur au comptoir","Une ambiance conviviale","Une équipe passionnée","Un adjectif n'est pas une preuve."),
+ Q("Slogan : « Prends ton temps ». Preuve : 10 minutes. C'est…","incohérent","rassurant","original","Promesse, preuve, bénéfice et ton racontent la même histoire."),
+ M("Rouge, jaune, burger géant : ce sont les … de catégorie","codes",["code"],"En garder un rassure, en détourner un fait remarquer.")],
+"2-3":[Q("Combien de pistes montres-tu au client ?","2, et tu en recommandes une","1, la tienne","5, il choisira","Il compare, et il a ton avis."),
+ Q("« Pourquoi cette piste ? » Tu réponds…","Elle lève le frein du persona","Elle est la plus jolie","Elle est très actuelle","On justifie par le brief et le persona.")],
 "6-0":[Q("Tu lances un vote. Quel compte t'aide le plus ?","900 abonnés, 60 réponses","12 000 abonnés, 3 réponses","5 000 abonnés, 10 réponses","L'audience regarde. La communauté réagit."),
  T("Audience ou communauté ?",["Audience","Communauté"],[["Ils ont vu le post",0],["Ils commentent chaque semaine",1],["Ils votent dans tes stories",1],["Ils ont défilé devant",0]],"Audience : ceux qui regardent. Communauté : ceux qui reviennent.")],
 "6-1":[Q("Ton affiche A3 devient une story. Tu fais quoi ?","Je recompose en 9:16","Je la pose entière, au milieu","Je coupe les bords","Entière, le prix devient illisible. On recompose.")],
