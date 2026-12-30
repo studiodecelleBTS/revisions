@@ -86,6 +86,13 @@ nav a{display:grid;place-items:center;color:#fff;min-height:44px}nav.app div{gri
 .f{background:var(--menthe)}.r{background:var(--blush)}.c{background:#F6D98B}
 .key{display:flex;flex-wrap:wrap;gap:8px;font-weight:700;font-size:14px;margin-bottom:18px}.key span{padding:4px 10px;border-radius:8px}
 .count{font-weight:700;font-size:14px;color:#5a5a60;margin-bottom:12px}
+.tete{display:flex;align-items:center;gap:16px;min-height:44px;margin:-12px 0 6px}.seg{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.seg i{height:5px;border-radius:5px;background:#e3e3e6;overflow:hidden}.seg i.f{background:var(--vert)}.seg i.n::before{content:"";display:block;height:100%;background:var(--vert);animation:rempl .7s ease-out both}@keyframes rempl{from{width:0}to{width:100%}}
+.bloc{display:grid;gap:10px;margin:16px 0 20px}.bloc p{border-radius:16px;padding:12px 16px;font-size:18px;line-height:1.35}.bloc b{display:block;font-size:14px;margin-bottom:2px}.bloc .new{animation:glisse .5s cubic-bezier(.3,1.4,.5,1) both}@keyframes glisse{from{transform:translateX(-40px) rotate(-1.5deg);opacity:0}}
+.bloc .new u{animation-name:dit}u{text-decoration:none;display:inline-block;white-space:pre;animation:none .3s both}@keyframes dit{from{opacity:0;transform:translateY(6px)}}
+.bloc .new+.new{animation-delay:.5s}.bloc .new+.new+.new{animation-delay:1s}
+.fin{flex:none;background:none;border:0;min-height:44px;padding:8px 4px;font-weight:700;color:#5a5a60;text-decoration:underline;text-underline-offset:4px}
+@media(min-width:700px){.bloc{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
+.memo{border:2px solid var(--menthe);border-radius:16px;padding:0 16px;margin-top:20px}.memo summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer;color:var(--vert)}.memo summary::after{content:"+";margin-left:auto;font-size:24px}.memo[open] summary::after{content:"–"}.memo .bloc{margin:0 0 16px}.memo .bloc p{font-size:16px}
 .autres{display:grid;gap:10px;margin-bottom:20px}.autres h3{font-size:17px;margin:6px 0 0}
 .autres p{border:2px solid #e3e3e6;border-radius:14px;padding:10px 14px;line-height:1.4}.autres b{color:var(--terra)}.autres q{display:block;color:#5a5a60;font-size:14px}.autres .moi{border-color:var(--corail);background:#FFF6F1}
 .ex .opt{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:center}.ex .opt>i{width:36px;height:36px;border-radius:50%;background:var(--menthe);display:grid;place-items:center;font-style:normal;font-weight:800;color:var(--vert)}
@@ -198,17 +205,34 @@ for(const b of document.querySelectorAll('nav button')){b.toggleAttribute('aria-
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>go(b.dataset.go);
 
 /* Accueil */
-function home(){M(`<h2>Tu es en quelle année ?</h2><div class="lv"><button id="l1" aria-pressed="${!S.lv}"><strong>1re année</strong>Je découvre l'oral</button><button id="l2" aria-pressed="${!!S.lv}"><strong>2e année</strong>Je prépare l'examen</button></div><button class="btn" id="in">Pousser la porte</button>`);
+function home(){M(`<h2>Tu es en quelle année ?</h2><div class="lv"><button id="l1" aria-pressed="${!S.lv}"><strong>1re année</strong>Je découvre l'oral</button><button id="l2" aria-pressed="${!!S.lv}"><strong>2e année</strong>Je prépare l'examen</button></div><div class="row"><button class="btn" id="in">Pousser la porte</button><button class="btn alt" id="cr">Comment répondre ?</button></div>`);on('cr',()=>{S.vuIn=0;go('quiz')});
 on('l1',()=>{S.lv=0;save();home()});on('l2',()=>{S.lv=1;save();home()});
 on('in',()=>{$('in').disabled=true;$('stage').classList.add('open');const r=run;setTimeout(()=>r==run&&go('quiz'),1100)})}
 
 /* Quiz adaptatif */
+/* Introduction animée : comment construire une réponse. Six écrans, muets, qu'on peut passer. */
+const dit=t=>t.split(' ').map((w,i)=>`<u style="animation-delay:${(.35+i*.09).toFixed(2)}s">${esc(w)} </u>`).join('');
+const BL=[['f',"1. Ce que j'ai fait","J'ai choisi une photo de la foule."],['r','2. Pourquoi',"On sent l'ambiance tout de suite."],['c','3. Pour qui','Les 18-25 ans viennent pour ça.']];
+const bloc=(l,neuf)=>`<div class="bloc">${l.map(([c,t,x],i)=>`<p class="${c}${i>=neuf?' new':''}"><b>${t}</b>${i>=neuf?dit(x):esc(x)}</p>`).join('')}</div>`;
+const SC=[
+{t:'Le jury voit déjà ton travail.',s:'Il veut comprendre tes choix.',q:'Pourquoi cette photo ?',w:1,m:'mid',c:50},
+{t:'Dis ce que tu as fait.',b:[BL.slice(0,1),0],q:'Oui, je vois. Et alors ?',w:1,m:'mid',c:50},
+{t:'Ajoute pourquoi.',b:[BL.slice(0,2),1],q:"Ah, d'accord. Pour qui ?",w:0,m:'mid',c:66},
+{t:'Termine par ta cible.',b:[BL,2],q:'Là, je comprends !',w:1,m:'ok',c:92},
+{t:'Question précise ? Réponse précise.',b:[[['f','Le jury demande',"Comment l'avez-vous vérifié ?"],['c','Donne une preuve',"Cinq amis l'ont lue à trois mètres."]],0],q:'Parfait, rien à ajouter.',w:0,m:'ok',c:95},
+{t:'Tu bloques ? 3 réflexes.',b:[[['f','Respire','Deux secondes de silence, ça passe.'],['r','Dis « je »','Raconte ce que toi, tu as fait.'],['c','Donne un exemple','Un détail vrai suffit à convaincre.']],0],q:'Prenez votre temps.',w:0,m:'ok',c:95}];
+function intro(suite,k=0){const x=SC[k],r=run,der=k==SC.length-1,fin=()=>{S.vuIn=1;save();suite()};if(!k){conf=50;mood=['mid','mid'];look();say(x.q,x.w)}
+M(`<div class="tete"><div class="seg" role="img" aria-label="Écran ${k+1} sur ${SC.length}">${SC.map((_,i)=>`<i class="${i<k?'f':i==k?'n':''}"></i>`).join('')}</div>${der?'':'<button class="fin" id="ps">Je sais, passer</button>'}</div><h2>${x.t}</h2>${x.s?`<p style="font-size:19px;margin:8px 0 22px">${x.s}</p>`:bloc(...x.b)}<div class="row"><button class="btn" id="sv">${der?"C'est parti":'Suivant'}</button>${k?'<button class="btn alt" id="av" aria-label="Écran précédent">Retour</button>':''}</div>`);
+on('sv',()=>der?fin():intro(suite,k+1));if(k)on('av',()=>intro(suite,k-1));if(!der)on('ps',fin);$('sv').focus({preventScroll:true});
+const b=$('sv');if(k)setTimeout(()=>{if(r!=run||$('sv')!==b)return;conf=x.c;mood=[x.m,x.m];look();say(x.q,x.w);if(k==3)party()},1100);else voir()}
+/* Le même contenu, en mémo à rouvrir pendant l'oral */
+const memo=()=>`<details class="memo"><summary>Comment répondre ?</summary>${bloc([['f',"1. Ce que j'ai fait","« J'ai choisi… »"],['r','2. Pourquoi','« Parce que… »'],['c','3. Pour qui','« Comme ça, ma cible… »']],9)}<p style="margin-bottom:16px">Question précise ? Donne juste la preuve, le lieu, la durée ou la source demandée.</p></details>`;
 function exemple(){conf=50;mood=['mid','mid'];look();say('Pourquoi ce fond noir ?',1);const vu=new Set();
 M(`<h2>Une question, trois réponses</h2><p style="margin:8px 0 16px">Touche-les. Regarde le jury.</p><div class="opts ex">${EXO.map((x,i)=>`<button class="opt ${i==2?'bon':''}" id="e${i}"><i>${i+1}</i><span id="t${i}">${esc([].concat(x[0]).join(' '))}</span></button>`).join('')}</div><div class="row sp"><button class="btn" id="go" disabled>À toi de jouer</button></div>`);
 EXO.forEach((x,i)=>on('e'+i,()=>{if(vu.has(i))return;vu.add(i);$('e'+i).classList.add('vu');mood=[x[3]=='no'?'mid':x[3],x[3]];conf=[38,46,72][i];look();say(['Et alors ?','Ça, je le vois.','Là, je comprends.'][i],1);
 $('t'+i).innerHTML=(i==2?x[0].map((g,k)=>`<span class="${'frc'[k]}">${esc(g)}</span>`).join(' '):esc(x[0]))+`<small><b>${x[1]}.</b> ${esc(x[2])}</small>`;if(vu.size==3)$('go').disabled=false}));
 on('go',()=>{S.vuEx=1;save();quiz()})}
-function quiz(){if(!S.vuEx)return exemple();conf=50;mood=['mid','mid'];look();Z={lv:S.lv?2:1,used:[],miss:[],i:0,again:0};S.sk={};next()}
+function quiz(){if(!S.vuIn)return intro(quiz);if(!S.vuEx)return exemple();conf=50;mood=['mid','mid'];look();Z={lv:S.lv?2:1,used:[],miss:[],i:0,again:0};S.sk={};next()}
 function pick(){let a=Q.filter(q=>!Z.used.includes(q.id)&&!S.right.includes(q.id));if(!a.length)a=Q.filter(q=>!Z.used.includes(q.id));
 const seen=k=>S.sk[k]?S.sk[k][1]:0;
 return shuf(a).sort((x,y)=>(Math.abs(x.n-Z.lv)*2+seen(x.s)-(weak().includes(x.s)?1.5:0))-(Math.abs(y.n-Z.lv)*2+seen(y.s)-(weak().includes(y.s)?1.5:0)))[0]}
@@ -252,7 +276,7 @@ try{r.start()}catch(e){stop('La dictée ne marche pas ici. Écris ta réponse.')
 
 /* Entraînement */
 const FI=[['projet','Ton projet','Ex. : affiche pour un salon de coiffure'],['cible','Ta cible','Ex. : lycéens de Villefranche'],['role','Ce que tu as fait, toi','Ex. : la maquette et le logo']];
-function train(){conf=50;mood=['ok','mid'];look();say("Parlez-nous de votre vrai projet.",0);
+function train(){if(!S.vuIn)return intro(train);conf=50;mood=['ok','mid'];look();say("Parlez-nous de votre vrai projet.",0);
 if(S.tr&&S.tr.log.length&&!S.tr.end){M(`<h2>Tu as un oral en cours</h2><div class="row sp"><button class="btn" id="a">Reprendre</button><button class="btn alt" id="b">Recommencer</button></div>`);on('a',()=>{conf=S.tr.conf;look();turn()});on('b',()=>{S.tr=null;save();train()});return}
 M(`<h2>Ton projet en 3 lignes</h2>${FI.map(([k,l,p])=>`<label for="f-${k}">${l}</label><input id="f-${k}" maxlength="140" placeholder="${p}" value="${esc(S.p[k]||'')}">`).join('')}
 <p class="note">Pas de nom de famille, pas d'info confidentielle sur l'entreprise.</p>
@@ -264,7 +288,7 @@ on('au',()=>chk()&&start(false));
 if($('ia'))on('ia',async()=>{if(!chk())return;const r=run;$('ia').disabled=true;$('msg').textContent='Le jury arrive…';await Promise.race([ready,new Promise(f=>setTimeout(f,9000))]);if(r!=run)return;if(sample)start(true);else{$('ia').disabled=false;$('msg').textContent="Jury IA indisponible ici. Choisis « Entrer dans la salle »."}})}
 const puces=l=>{const o=lire(l.a,l.e);return`<div class="key st"><b>Attendu :</b>${[...o.e].map(k=>`<span class="${o.ok.includes(k)?ATT[k][1]:'off'}">${ATT[k][0]}</span>`).join('')}</div>`};
 function turn(){muet();const t=S.tr;say(t.cur.q,t.cur.w);
-M(`<p class="count">${t.cur.rel?`Question ${FAITES()} sur ${TURNS()} · relance`:`Question ${FAITES()+1} sur ${TURNS()}`}${t.ai?' · jury IA':''}</p>${VOIX?`<button class="mic" id="mic" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="8.500" y="2" width="7" height="12" rx="3.500" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8.500 22h7"/></svg><span><b>${t.draft?'Continuer à parler':'Répondre à voix haute'}</b><small>Touche, puis parle</small></span></button><label for="ans" style="margin:0">Ce que le jury entend</label><textarea id="ans" maxlength="1500" placeholder="Tes mots s'affichent ici. Tu peux corriger, ou écrire.">${esc(t.draft||'')}</textarea>`:`<label for="ans" style="margin:0">Dis ta réponse à voix haute, puis écris-la</label><textarea id="ans" maxlength="1500">${esc(t.draft||'')}</textarea><p class="note">Sur téléphone : touche le micro du clavier et parle.</p>`}<div class="row sp"><button class="btn" id="ok">Répondre</button><button class="btn alt" id="stop">Finir l'oral</button></div><p class="note" id="msg" role="status"></p>
+M(`<p class="count">${t.cur.rel?`Question ${FAITES()} sur ${TURNS()} · relance`:`Question ${FAITES()+1} sur ${TURNS()}`}${t.ai?' · jury IA':''}</p>${VOIX?`<button class="mic" id="mic" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="8.500" y="2" width="7" height="12" rx="3.500" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8.500 22h7"/></svg><span><b>${t.draft?'Continuer à parler':'Répondre à voix haute'}</b><small>Touche, puis parle</small></span></button><label for="ans" style="margin:0">Ce que le jury entend</label><textarea id="ans" maxlength="1500" placeholder="Tes mots s'affichent ici. Tu peux corriger, ou écrire.">${esc(t.draft||'')}</textarea>`:`<label for="ans" style="margin:0">Dis ta réponse à voix haute, puis écris-la</label><textarea id="ans" maxlength="1500">${esc(t.draft||'')}</textarea><p class="note">Sur téléphone : touche le micro du clavier et parle.</p>`}<div class="row sp"><button class="btn" id="ok">Répondre</button><button class="btn alt" id="stop">Finir l'oral</button></div><p class="note" id="msg" role="status"></p>${memo()}
 ${t.log.length?`<div class="log">${t.log.slice(-1).map(l=>`${t.ai?'':puces(l)}${l.sec?`<p class="note" style="margin-top:0">${l.sec} s à l'oral${tics(l.a).filter(x=>x[1]>1).slice(0,2).map(x=>` · ${x[1]} « ${x[0]} »`).join('')}</p>`:''}<p><b>${esc(l.q)}</b></p><p>${esc(l.a)}</p>`).join('')}</div>`:''}`);
 $('ans').oninput=e=>{if(V)V.stop();t.draft=e.target.value;save()};
 on('stop',()=>{if(busy)return;t.log.length?finish():(S.tr=null,save(),train())});on('ok',answer);if(VOIX)on('mic',()=>V?V.stop():busy||ecouter())}
