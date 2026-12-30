@@ -78,7 +78,29 @@ const C={
  Q("Un petit festival cible…","30 km autour","toute la France","sa rue","Des gens qui peuvent vraiment venir.")],
 "10-4":[Q("Première action face à un bad buzz ?","vérifier les faits","supprimer les commentaires","publier des excuses au hasard","On répond juste quand on sait."),
  T("Je réponds ou je masque ?",["Je réponds","Je masque"],[["« Vous ne triez rien ! »",0],["« Je sais où tu habites. »",1],["« Je suis déçue du concert. »",0],["Un lien d'arnaque",1]],"On accepte la critique, pas la violence."),
- F("« 100 % écolo » se dit sans preuve.",false,"Sans preuve, c'est du greenwashing.")]
+ F("« 100 % écolo » se dit sans preuve.",false,"Sans preuve, c'est du greenwashing.")],
+"11-0":[Q("Une semaine avant, tu règles d'abord…","ce qui dépend des autres","les batteries et les rallonges","le discours de fin","Un imprimeur en retard ne se rattrape pas."),
+ F("« Tout le monde prendra des photos » : le rôle est bien donné.",false,"Un rôle, un nom, un horaire."),
+ Q("3 panneaux pour guider vers la scène. Tu les poses…","là où le chemin se sépare","tous à l'entrée","le long de la scène","On hésite aux carrefours.")],
+"11-1":[Q("Objectif : vendre 300 billets. La vidéo fait 12 000 vues. Réussi ?","On ne sait pas, il faut les ventes","Oui, c'est énorme","Non, c'est trop peu","Le KPI répond à l'objectif."),
+ Q("Personne n'a compté les entrées. Dans le bilan, tu écris…","« non mesuré »","une estimation d'après les photos","le chiffre de l'an dernier","Un chiffre inventé ruine le reste.")],
+"11-2":[Q("Post A : 200 interactions, 10 000 personnes. Post B : 100 et 2 000. Le meilleur ?","B, avec 5 %","A, avec 200","Égalité","A : 2 %. B : 5 %."),
+ Q("Coûts 200 €, gains 180 €. Le ROI ?","− 10 %","10 %","90 %","(180 − 200) ÷ 200.")],
+"11-3":[Q("Deux écarts : − 40 sur 840, et − 90 sur 300. Le plus grave ?","Le deuxième","Le premier","Les deux pareils","− 5 % contre − 30 %."),
+ F("Sur un graphique en barres, l'axe part de zéro.",true,"Sinon, l'écart paraît bien plus grand.")],
+"11-4":[Q("Il a plu samedi. Les billets web se vendaient avant. La pluie explique la baisse ?","Non, la vente était déjà finie","Oui, il a vraiment plu","Oui, en partie","Une cause se prouve."),
+ Q("Un chiffre est décevant. Devant le client, tu…","l'annonces, avec ta solution","attends qu'il le remarque","le mets en tout petit","Assumer rend crédible.")],
+"12-0":[Q("Un slogan en anglais, traduit en minuscule. C'est en règle ?","Non, on doit la lire aussi bien","Oui, la traduction existe","Oui, s'il est court","Aussi lisible que l'original."),
+ Q("Un doute avant d'imprimer. Tu demandes conseil…","à l'ARPP","au Jury de déontologie","au concurrent","Le Jury traite les plaintes, après."),
+ F("« 10 ans de moins en une nuit » passe, avec un astérisque.",false,"Un astérisque ne rend pas une promesse vraie.")],
+"12-1":[T("Quelle page ?",["Mentions légales","Confidentialité"],[["L'hébergeur",0],["La durée de conservation",1],["Le directeur de la publication",0],["Comment faire effacer ses données",1]],"Qui publie. Ce que deviennent les données.")],
+"12-2":[Q("Pour repérer un cliché, tu…","échanges les rôles","comptes les personnes","changes les couleurs","Si l'image devient bizarre, c'en est un."),
+ Q("Une crème offerte, sans argent. L'influenceuse écrit…","« Collaboration commerciale »","« Merci pour le cadeau »","rien du tout","Un cadeau est une contrepartie.")],
+"12-3":[Q("Un jeu demande le numéro de 3 amis. Le problème ?","Ils n'ont rien demandé","Il en faut 5","Les numéros sont trop longs","Une donnée se demande à la personne."),
+ Q("Une femme avait signé. Elle veut retirer sa photo. Tu…","la retires et tu confirmes","refuses, c'est signé","floutes son visage","Un accord peut se retirer.")],
+"12-4":[Q("« Festival 100 % vert » devient…","« 3 000 gobelets évités »","« Festival très vert »","« Festival engagé »","Un fait se vérifie."),
+ Q("« Neutre en carbone », grâce à 100 arbres. Tu…","évites cette phrase","l'écris en vert","ajoutes un arbre au logo","Planter n'efface pas les trajets."),
+ T("Je supprime ou je réponds ?",["Je réponds","Je supprime"],[["« Votre berge était sale. »",0],["Une insulte raciste",1],["« Vos prix ont doublé ! »",0],["Une menace",1]],"La critique, on y répond.")]
 };
 UNITS.forEach(u=>u.lessons.forEach((l,i)=>{const c=C[u.id+"-"+i];if(c)l.ex=l.ex.concat(c)}));
 })();
