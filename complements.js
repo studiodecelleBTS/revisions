@@ -1,4 +1,4 @@
-/* Le Studio · Révisions · compléments des chapitres 1, 2, 6 et 7, calés sur les livrets et les applis de chapitre (déc. 2026).
+/* Le Studio · Révisions · compléments des chapitres 1, 2, 3, 6 et 7, calés sur les livrets et les applis de chapitre (déc. 2026).
    Chargé après comparer.js : toujours ajouté à la fin des leçons, ne pas changer l'ordre. Bonne réponse en premier. */
 (function(){
 const Q=(q,ok,x,y,w)=>({k:"qcm",q,c:[ok,x,y],a:0,w}),F=(s,a,w)=>({k:"tf",s,a,w}),T=(t,cats,items,w)=>({k:"sort",t,cats,items,w}),M=(q,a,alt,w)=>({k:"type",q,a,alt:[a,...alt],w});
@@ -26,6 +26,18 @@ const C={
  M("Rouge, jaune, burger géant : ce sont les … de catégorie","codes",["code"],"En garder un rassure, en détourner un fait remarquer.")],
 "2-3":[Q("Combien de pistes montres-tu au client ?","2, et tu en recommandes une","1, la tienne","5, il choisira","Il compare, et il a ton avis."),
  Q("« Pourquoi cette piste ? » Tu réponds…","Elle lève le frein du persona","Elle est la plus jolie","Elle est très actuelle","On justifie par le brief et le persona.")],
+"3-0":[Q("Burger Braise ouvre, personne ne la connaît. Sur l'enseigne…","la flamme et le nom","la flamme seule","un grand B","Un signe seul marche quand la marque est connue."),
+ Q("Tu as une première idée de logo. Tu…","en dessines 5 autres au crayon","ouvres Canva","prends un modèle tout fait","Le rough : plusieurs pistes avant l'écran."),
+ M("Un croquis rapide, au crayon : un…","rough",["roughs"],"On cherche avant de choisir.")],
+"3-1":[Q("Sur l'icône d'une appli, tu mets…","le symbole seul","le logo complet","le nom seul","À 1 cm, aucun mot ne se lit."),
+ T("Quelle version du logo ?",["Couleur","Claire"],[["Sur le menu crème",0],["Sur le tablier vert foncé",1],["Sur une photo de nuit",1],["Sur une facture blanche",0]],"Fond clair : version couleur. Fond foncé : version claire."),
+ Q("Le meilleur test de mémoire ?","Le faire redessiner sans le voir","Demander s'il plaît","L'afficher en grand","On teste ce qu'on retient, pas ce qui plaît.")],
+"3-2":[T("Quelle règle est cassée ?",["Proportions","Espace libre","Couleurs"],[["Logo élargi sur le sac",0],["« Nouveau menu » collé au logo",1],["Logo rose sur le gobelet",2],["Logo aplati en bas du flyer",0]],"On nomme la règle, puis la correction."),
+ Q("« Mets le logo en rose, ça attirera ! » Tu proposes…","un logo plus grand, avec du vide","le rose, mais en petit","d'attendre l'an prochain","Le problème, son effet, ta proposition."),
+ Q("Deux logos partenaires se posent…","à la même taille, sans retouche","dans les mêmes couleurs","le plus connu en grand","Chacun garde sa charte.")],
+"3-3":[Q("Le logo pour une bâche de 4 mètres ?","SVG","PNG","JPG","Des tracés, nets à toute taille."),
+ Q("Le logo sur le fond vert d'un site ?","PNG transparent","JPG","PDF en CMJN","Pas de carré blanc autour."),
+ Q("La date du flyer change. Tu ouvres…","le fichier source","le PDF","une page vierge","L'export est figé.")],
 "6-0":[Q("Tu lances un vote. Quel compte t'aide le plus ?","900 abonnés, 60 réponses","12 000 abonnés, 3 réponses","5 000 abonnés, 10 réponses","L'audience regarde. La communauté réagit."),
  T("Audience ou communauté ?",["Audience","Communauté"],[["Ils ont vu le post",0],["Ils commentent chaque semaine",1],["Ils votent dans tes stories",1],["Ils ont défilé devant",0]],"Audience : ceux qui regardent. Communauté : ceux qui reviennent.")],
 "6-1":[Q("Ton affiche A3 devient une story. Tu fais quoi ?","Je recompose en 9:16","Je la pose entière, au milieu","Je coupe les bords","Entière, le prix devient illisible. On recompose.")],
