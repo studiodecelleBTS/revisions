@@ -68,7 +68,7 @@ window.UNITS = [
   {k:"tf", s:"Le bénéfice se décrit du point de vue du client.", a:true, w:"« Je mange bien sans sacrifier ma pause. »"},
   {k:"type", q:"L'élément de la copy strategy qui définit la manière de parler :", a:"ton", alt:["ton","le ton"], w:"Le ton."},
   {k:"sort", t:"Promesse, preuve ou bénéfice ?", cats:["Promesse","Preuve","Bénéfice"], items:[["Grillé à la flamme en moins de 10 minutes",0],["Le gril est visible depuis la salle",1],["Je profite de ma pause",2],["Chrono affiché au comptoir",1],["Un vrai déjeuner, vite",0]], w:"Promesse = ce qu'on dit. Preuve = ce qui le montre. Bénéfice = ce que j'y gagne."},
-  {k:"qcm", q:"Pourquoi le vert pour Burger Braise ?", c:["il donne faim","il dit « frais » et se distingue","il fait premium"], a:1, w:"Une couleur se justifie par la cible et la concurrence."}
+  {k:"qcm", q:"Pourquoi le vert pour Burger Braise ?", c:["il donne faim, comme le rouge et le jaune","il dit « frais » et se distingue","il fait premium"], a:1, w:"Une couleur se justifie par la cible et la concurrence."}
  ]},
  { t:"Message ou slogan", ex:[
   {k:"sort", t:"Message ou slogan ?", cats:["Message","Slogan"], items:[["Le feu, sans attendre",1],["Bien manger en 20 minutes",0],["Croque le feu",1],["Un vrai déjeuner qui tient dans une pause",0],["Braise-moi ça.",1],["Des burgers grillés à la flamme pour les jeunes actifs pressés",0]], w:"Le message dit quoi à qui ; le slogan le condense en quelques mots."},
@@ -76,13 +76,13 @@ window.UNITS = [
   {k:"tf", s:"Un message peut être plus long qu'un slogan.", a:true, w:"Slogan : quelques mots."},
   {k:"qcm", q:"Le slogan découle…", c:["de l'offre","du message","du logo"], a:1, w:"Insight → message → slogan."},
   {k:"type", q:"La formule courte et mémorisable qui signe la marque :", a:"slogan", alt:["slogan","le slogan"], w:"Slogan."},
-  {k:"qcm", q:"Lequel est un message ?", c:["Braise-moi ça, ce midi !","Les actifs pressés mangent bien en 20 minutes","Le feu, sans attendre"], a:1, w:"Il dit quoi, et à qui."}
+  {k:"qcm", q:"Lequel est un message ?", c:["Braise-moi ça, ce midi, et plus vite que ça !","Les actifs pressés mangent bien en 20 minutes","Le feu, sans attendre"], a:1, w:"Il dit quoi, et à qui."}
  ]},
  { t:"Bilan de l'unité", mix:true, ex:[
   {k:"qcm", q:"Objectif mesurable :", c:["Attirer 2 fois plus de clients","300 menus avant mars","Vendre plus de menus avant mars"], a:1, w:"Chiffre + date."},
   {k:"type", q:"Ce qui rend la promesse crédible :", a:"preuve", alt:["preuve","la preuve"], w:"La preuve."},
   {k:"sort", t:"Message ou slogan ?", cats:["Message","Slogan"], items:[["Le feu, sans attendre",1],["Bien manger en 20 minutes",0],["Braise-moi ça.",1]], w:"Court = slogan."},
-  {k:"qcm", q:"L'insight, c'est…", c:["l'idée de la campagne","une vérité vécue par la cible","le besoin du client"], a:1, w:"Ce que la cible pense vraiment."},
+  {k:"qcm", q:"L'insight, c'est…", c:["l'idée de la campagne","une vérité vécue par la cible","le besoin du client, écrit dans le brief"], a:1, w:"Ce que la cible pense vraiment."},
   {k:"tf", s:"« Faire connaître la marque en juin » est un objectif mesurable.", a:false, w:"Une date, mais aucun chiffre."},
   {k:"qcm", q:"Rappel veille : une alerte Google, c'est du…", c:["push","pull"], a:0, w:"L'info vient à moi : push."}
  ]}
