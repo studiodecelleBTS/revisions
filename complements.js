@@ -64,7 +64,21 @@ const C={
 "7-4":[Q("Le logo touche presque le bord. Tu le places…","à 5 mm du bord","à 1 mm du bord","dans le fond perdu","La lame ne coupe pas au millimètre."),
  Q("Le fond perdu sert à…","éviter un filet blanc","protéger le papier","alléger le fichier","3 mm d'image en plus, coupés."),
  F("Pour évaluer un prestataire, le prix suffit.",false,"On note aussi la qualité, le délai et la relation."),
- Q("La police risque de changer chez l'imprimeur. Tu…","la vectorises","la mets en gras","l'écris plus grand","Vectorisée, elle devient un dessin.")]
+ Q("La police risque de changer chez l'imprimeur. Tu…","la vectorises","la mets en gras","l'écris plus grand","Vectorisée, elle devient un dessin.")],
+"10-0":[Q("Le numéro de l'affiche est à 2 mm du bord. Tu…","le rentres de quelques millimètres","l'écris plus gros","l'agrandis jusqu'au bord","Près de la coupe, il peut disparaître."),
+ Q("La photo est à 72 dpi. Tu…","cherches l'original en haute définition","l'agrandis dans le logiciel","l'envoies en PNG","On n'invente pas des pixels qui manquent.")],
+"10-1":[Q("Sur le BAT, l'heure est fausse. Tu…","corriges et demandes un nouveau BAT","signes, puis tu appelles","colles une étiquette sur les affiches","Un fichier changé, un nouveau BAT."),
+ M("L'épreuve qu'on relit avant d'imprimer : le bon à …","tirer",[],"Signé, il t'engage.")],
+"10-2":[Q("Pour montrer où l'on est, tu filmes…","un plan large","un gros plan","un plan moyen","Large pour situer."),
+ T("Quel rôle ?",["Plan large","Plan moyen","Gros plan"],[["Tout le site du festival",0],["Le cuisinier à son stand",1],["Un visage qui rit",2],["La prairie et la scène",0],["Des mains dressent une assiette",2]],"Situer, montrer l'action, faire ressentir."),
+ Q("L'accroche d'une vidéo, c'est…","les 3 premières secondes","le titre du fichier","la musique de fin","L'œil décide tout de suite."),
+ F("On peut publier des sous-titres automatiques sans les relire.",false,"Ils se trompent, surtout sur les noms.")],
+"10-3":[Q("30 € de pub, 15 billets vendus. Le coût d'un billet ?","2 €","0,50 €","15 €","Budget divisé par résultats."),
+ Q("Une spectatrice rit, face caméra. Pour la pub, il faut…","son accord écrit","son accord à l'oral","enlever son prénom","Reconnaissable : accord écrit."),
+ Q("Un petit festival cible…","30 km autour","toute la France","sa rue","Des gens qui peuvent vraiment venir.")],
+"10-4":[Q("Première action face à un bad buzz ?","vérifier les faits","supprimer les commentaires","publier des excuses au hasard","On répond juste quand on sait."),
+ T("Je réponds ou je masque ?",["Je réponds","Je masque"],[["« Vous ne triez rien ! »",0],["« Je sais où tu habites. »",1],["« Je suis déçue du concert. »",0],["Un lien d'arnaque",1]],"On accepte la critique, pas la violence."),
+ F("« 100 % écolo » se dit sans preuve.",false,"Sans preuve, c'est du greenwashing.")]
 };
 UNITS.forEach(u=>u.lessons.forEach((l,i)=>{const c=C[u.id+"-"+i];if(c)l.ex=l.ex.concat(c)}));
 })();
