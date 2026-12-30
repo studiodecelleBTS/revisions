@@ -1,8 +1,19 @@
-/* Le Studio · Révisions · compléments des chapitres 6 et 7, calés sur les livrets et les applis de chapitre (déc. 2026).
+/* Le Studio · Révisions · compléments des chapitres 1, 6 et 7, calés sur les livrets et les applis de chapitre (déc. 2026).
    Chargé après comparer.js : toujours ajouté à la fin des leçons, ne pas changer l'ordre. Bonne réponse en premier. */
 (function(){
 const Q=(q,ok,x,y,w)=>({k:"qcm",q,c:[ok,x,y],a:0,w}),F=(s,a,w)=>({k:"tf",s,a,w}),T=(t,cats,items,w)=>({k:"sort",t,cats,items,w}),M=(q,a,alt,w)=>({k:"type",q,a,alt:[a,...alt],w});
 const C={
+"1-0":[Q("Une marque de steaks végétaux annonce : 70 % des Français en veulent. Tu…","croises avec une autre source","cites le chiffre, il est précis","écartes la marque, elle ment","Elle vend du végétal : elle est juge et partie."),
+ T("Primaire ou secondaire ?",["Primaire","Secondaire"],[["Tu interroges 12 clients",0],["Une étude de l'INSEE",1],["Tu comptes la file d'attente",0],["Un article de presse",1]],"Primaire : je la récolte. Secondaire : elle est déjà publiée."),
+ Q("Une étude parfaite, mais seul le résumé est gratuit. Il manque…","l'accessibilité","la récence","la pertinence","Fiable : pertinente, récente, complète, accessible, vérifiable.")],
+"1-1":[Q("4 concurrents à suivre, 10 minutes par semaine. Tu…","crées des alertes","visites chaque site le lundi","demandes au client","Le push fait gagner du temps."),
+ Q("Une veille lancée pour une ouverture en mai est…","ponctuelle","permanente","sectorielle","Ponctuelle : un projet daté. Permanente : toute l'année.")],
+"1-3":[T("Constat, tendance ou recommandation ?",["Constat","Tendance","Recommandation"],[["Un café a repeint sa façade en vert",0],["9 cafés sur 12 montrent leurs coulisses",1],["Prévoyons une story coulisses",2],["6 pubs sur 9 jouent la nature",1]],"J'ai vu. Ça revient. Donc je propose."),
+ Q("Les 3 concurrents parlent aux experts. La place libre ?","Les débutants","Les experts aussi","Tout le monde à la fois","Le benchmark sert à se différencier."),
+ Q("Le filtre rose est viral depuis 2 semaines. Tu le mets…","en story","dans la charte","sur l'enseigne","Une mode passe, une charte reste."),
+ Q("« Pourquoi cette photo ? » Tu réponds…","On partage le plat : c'est convivial","Elle est très nette","Elle plaît sur Pinterest","Ce qu'on voit, l'émotion, la valeur."),
+ Q("Ta planche a 40 images. Tu en gardes…","20 au maximum","30","40, bien rangées","Un moodboard trie, il n'accumule pas."),
+ M("La direction qui sort du moodboard : l'axe…","créatif",["creatif"],"Ambiance, valeurs, ton.")],
 "6-0":[Q("Tu lances un vote. Quel compte t'aide le plus ?","900 abonnés, 60 réponses","12 000 abonnés, 3 réponses","5 000 abonnés, 10 réponses","L'audience regarde. La communauté réagit."),
  T("Audience ou communauté ?",["Audience","Communauté"],[["Ils ont vu le post",0],["Ils commentent chaque semaine",1],["Ils votent dans tes stories",1],["Ils ont défilé devant",0]],"Audience : ceux qui regardent. Communauté : ceux qui reviennent.")],
 "6-1":[Q("Ton affiche A3 devient une story. Tu fais quoi ?","Je recompose en 9:16","Je la pose entière, au milieu","Je coupe les bords","Entière, le prix devient illisible. On recompose.")],
