@@ -143,6 +143,7 @@ try{Object.assign(S,JSON.parse(localStorage.getItem('face-au-jury')||'{}'))}catc
 S.view='home';
 /* Anciennes versions : la coche d'un entraînement non terminé ne compte plus, et un oral commencé avec l'ancien jury repart à zéro */
 if(S.v!==3){const plein=S.tr&&S.tr.log&&S.tr.log.length>=(S.lv?9:7);if(!plein){delete S.done.train;S.bilan=null}S.tr=null;S.v=3}
+if(S.tr&&S.tr.cur)S.tr.cur.e=({L:'LM',D:'DA'})[/voit-on ce support|viennent vos images/.test(S.tr.cur.b||'')?S.tr.cur.e:'']||S.tr.cur.e;
 const save=()=>{try{localStorage.setItem('face-au-jury',JSON.stringify(S))}catch(e){}};
 let conf=50,mood=['mid','mid'],Z=null,tick=null,sample=null,busy=false,run=0;
 const ready=(async()=>{try{sample=await window.claude?.use?.('sample')||null}catch(e){}return sample})();
@@ -152,7 +153,9 @@ $('jurors').innerHTML=FACE.map(([n,e],k)=>`<div class="jr ${k?'b':''}" id="j${k}
 
 const look=()=>{$('cl').textContent=S.view=='train'&&!(S.tr&&S.tr.ai)?'Structure de tes réponses':'Confiance du jury';for(const k of[0,1])$('j'+k).dataset.m=mood[k];$('bar').style.width=conf+'%';$('bar').style.background=conf>60?'#7CCBB9':conf<35?'#E45A45':'#E0876A'};
 const bump=d=>{conf=Math.max(6,Math.min(100,conf+d));const m=d>0?'ok':d<0?'no':'mid';mood=[d<0?'mid':m,m];look()};
-const say=(t,w)=>{$('talk').innerHTML='<div class="bubble '+(w?'d':'')+'"><small>'+NAMES[w]+'</small></div>';$('talk').firstChild.append(t)};
+/* si l'élève a défilé vers le bas, on remonte à la bulle du jury */
+const voir=()=>{const y=$('stage').offsetTop;if($('stage').hidden||scrollY<=y)return;const z=document.activeElement;if(z&&z.id=='ans')z.blur();scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const say=(t,w)=>{$('talk').innerHTML='<div class="bubble '+(w?'d':'')+'"><small>'+NAMES[w]+'</small></div>';$('talk').firstChild.append(t);requestAnimationFrame(voir)};
 const party=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<36;i++){const e=document.createElement('i');e.className='bit';e.style.cssText=`left:${Math.random()*100}%;background:${['#E0876A','#CFECE5','#F6D98B','#B43B2C'][i%4]};animation-delay:${Math.random()*.5}s`;document.body.append(e);setTimeout(()=>e.remove(),2600)}};
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const M=h=>{$('main').innerHTML=h};
@@ -245,20 +248,30 @@ chiffre:/\d|\b(deux|trois|quatre|cinq|dix|vingt|trente|cent|mille)\b|pour cent|m
 const SUJ=[
 [/\b(couleurs?|rouge|bleue?|verte?|jaune|noire?|blanche?|rose|orange|violet|beige|doree?)s?\b/,[[1,"Vous parlez de couleur. Qu'est-ce qu'elle dit à votre cible ?","EC"],[0,"Le client n'aime pas cette couleur. Vous lui répondez quoi ?","EP"]]],
 [/\b(typo\w*|polices?)\b/,[[1,"Votre typo se lit-elle de loin ? Comment l'avez-vous vérifié ?","T"],[0,"Pourquoi cette typo pour cette marque ?","P"]]],
-[/\b(photos?|images?|illustrations?|visuels?)\b/,[[1,"D'où viennent vos images, et aviez-vous le droit ?","D"],[0,"Que montre votre image que le texte ne dit pas ?","E"]]],
+[/\b(photos?|images?|illustrations?|visuels?)\b/,[[1,"D'où viennent vos images, et aviez-vous le droit ?","DA"],[0,"Que montre votre image que le texte ne dit pas ?","E"]]],
 [/\blogos?\b/,[[1,"Et si on cache le logo, reconnaît-on la marque ?","E"],[0,"Votre logo marche-t-il en tout petit ? Et en noir et blanc ?","T"]]],
 [/\b(slogans?|accroches?|textes?|titres?)\b/,[[0,"Que promet votre texte à la cible ?","E"],[1,"On passe devant en trois secondes. Que retient-on ?","E"]]],
-[/\b(insta\w*|tiktok|facebook|linkedin|story|stories|reels?|posts?|reseaux?)\b/,[[1,"Pourquoi ce réseau, et pas un autre ?","P"],[0,"Quel chiffre regardez-vous pour juger un post ?","K"]]],
-[/\b(affiches?|flyers?|depliants?|brochures?|menus?|kakemonos?)\b/,[[0,"Où voit-on ce support, et pendant combien de temps ?","L"],[1,"Pourquoi imprimer, pour cette cible ?","P"]]],
-[/\b(videos?|montage|films?|teasers?)\b/,[[0,"Que comprend-on de la vidéo sans le son ?","E"],[1,"Que voit-on dans les trois premières secondes ?","E"]]],
-[/\b(sites?|wordpress|page web|landing)\b/,[[0,"Que doit faire le visiteur en premier sur ce site ?","E"],[1,"Sur téléphone, comment l'avez-vous testé ?","T"]]],
-[/\b(evenements?|salons?|soirees?|stands?|portes ouvertes|inauguration)\b/,[[0,"Comment avez-vous fait venir les gens ?","E"],[1,"Il pleut, ou un intervenant annule. Vous aviez prévu quoi ?","E"]]],
+[/\b(insta\w*|tiktok|facebook|linkedin|story|stories|reels?|posts?|reseaux?)\b/,[[1,"Pourquoi ce réseau, et pas un autre ?","P"],[0,"Quel chiffre regardez-vous pour juger un post ?","K"]],"social"],
+[/\b(affiches?|flyers?|depliants?|brochures?|menus?|kakemonos?)\b/,[[0,"Où voit-on ce support, et pendant combien de temps ?","LM"],[1,"Pourquoi imprimer, pour cette cible ?","P"]],"print"],
+[/\b(videos?|montage|films?|teasers?)\b/,[[0,"Que comprend-on de la vidéo sans le son ?","E"],[1,"Que voit-on dans les trois premières secondes ?","E"]],"video"],
+[/\b(sites?|wordpress|page web|landing)\b/,[[0,"Que doit faire le visiteur en premier sur ce site ?","E"],[1,"Sur téléphone, comment l'avez-vous testé ?","T"]],"site"],
+[/\b(evenements?|salons?|soirees?|stands?|portes ouvertes|inauguration)\b/,[[0,"Comment avez-vous fait venir les gens ?","E"],[1,"Il pleut, ou un intervenant annule. Vous aviez prévu quoi ?","E"]],"event"],
 [/\b(charte|moodboard|identite)\b/,[[1,"Donnez-moi une règle de votre charte, et sa raison.","EP"]]],
 [/\b(budget|euros?|devis|cout|imprimeur|prestataires?)\b|€/,[[1,"Qu'avez-vous choisi de ne pas payer, et pourquoi ?","EP"]]],
 [/\b(ia|chatgpt|midjourney|intelligence artificielle)\b/,[[1,"Qu'avez-vous changé dans ce que l'IA proposait ?","E"]]],
 [/\b(illustrator|photoshop|indesign|canva|figma|premiere)\b/,[[0,"Pourquoi cet outil, et pas un autre ?","P"]]],
-[/\b(sondages?|enquetes?|questionnaires?|interviews?|etudes?)\b/,[[1,"Combien de personnes ont répondu ? Qu'est-ce que ça a changé ?","T"]]],
+[/\b(sondages?|enquetes?|questionnaires?|interviews?|etudes?)\b/,[[1,"Combien de personnes ont répondu ? Qu'est-ce que ça a changé ?","NR"]]],
 [/\bconcurren\w+/,[[1,"Que font les concurrents, et que vous avez refusé de faire ?","E"]]]];
+/* Le support réalisé : on ne questionne que sur ce que l'élève a vraiment fait */
+const SUP={
+social:/\b(insta\w*|tiktok|facebook|linkedin|snap\w*|stor(y|ies)|reels?|posts?|carrousels?|reseaux? (sociaux?|social)|community|publications?)\b/,
+print:/\b(affich(e|es|ette|ettes)|flyers?|tracts?|depliants?|brochures?|plaquettes?|catalogues?|menus?|kakemonos?|roll-?ups?|cartes? de visite|invitations?|magazines?|packagings?|etiquettes?|enseignes?|plv|prospectus|panneaux?)\b/,
+video:/\b(videos?|films?|teasers?|spots?|montage video|motion)\b/,
+site:/\b(sites?( web| internet| vitrine)?|wordpress|page web|landing|newsletters?|appli\w*)\b/,
+event:/\b(evenements?|soirees?|stands?|portes ouvertes|inauguration|festivals?|concours|journee)\b/};
+const NON=/\b(pas|sans|jamais|ni|aucune?|plutot qu'?e?|au lieu d'?e?|contrairement|concurrents?)\b[^.!?]{0,45}$/,FAIRE=/\b(fait|faire|cree\w*|creer|realis\w+|concu\w*|publie\w*|poste|prepar\w+|tourne|monte|filme\w*|organis\w+|declin\w+|imprime\w*|mis en ligne|gere|charge\w*)\b[^.!?]{0,60}$/;
+const faits=()=>{const f=new Set(),d=nm([S.p.projet,S.p.role].join(' . '));for(const k in SUP)if(SUP[k].test(d))f.add(k);
+S.tr.log.forEach((l,i)=>{const t=nm(l.a);for(const k in SUP){const m=t.match(SUP[k]);if(!m)continue;const av=t.slice(0,m.index);if(!NON.test(av)&&(FAIRE.test(av)||!i&&!f.size))f.add(k)}});return f};
 const cib=()=>clip(S.p.cible,38),rol=()=>clip(S.p.role,38);
 const BANK=()=>({
 demande:[[0,"Quel problème le client voulait-il régler ?","O"],[1,"L'objectif, en une seule phrase ?","O"],[0,"Quelle contrainte vous a le plus compliqué la tâche ?","E"]],
@@ -282,30 +295,38 @@ O:["Le besoin du client",'f',"Que voulait le client, au fond ?","On comprend la 
 P:["Pourquoi",'r',"Pourquoi ce choix ?","La raison est claire.","Après chaque choix, dis pourquoi.",'tu donnes une raison'],
 C:["Pour qui",'c',"Et pour votre cible, ça change quoi ?","Vous pensez à votre cible.","Relie tes choix à ta cible.",'tu penses à ta cible'],
 T:["Une preuve",'c',"Un test, un chiffre ? Comment le savez-vous ?","Voilà une preuve concrète.","Prépare un test ou un chiffre pour prouver ce que tu dis.",'tu apportes une preuve'],
-L:["Le lieu, la durée",'c',"Où exactement ? Et on le voit combien de temps ?","On situe bien le support.","Sache dire où on voit ton support, et combien de temps.",'tu situes ton support'],
-D:["La source, l'accord",'c',"Elles viennent d'où, précisément ?","C'est clair pour les images.","Note l'origine et la licence de chaque image.","tu donnes l'origine de tes images"],
+L:["Le lieu",'c',"Et où exactement ?","On situe bien le support.","Sache dire où on voit ton support.",'tu situes ton support'],
+M:["La durée",'r',"Et pendant combien de temps ?","Lieu et durée : c'est complet.","Sache dire combien de temps on voit ton support.",'tu donnes une durée'],
+D:["L'origine",'c',"Elles viennent d'où, précisément ?","L'origine est claire.","Note l'origine de chaque image.","tu donnes l'origine de tes images"],
+A:["Le droit",'r',"Et aviez-vous le droit de les utiliser ?","Origine et droits : c'est clair.","Vérifie la licence ou l'accord pour chaque image.",'tu as vérifié tes droits'],
+N:["Un nombre",'c',"Combien de personnes, exactement ?","Le nombre est clair.","Retiens le nombre de réponses de ton enquête.",'tu donnes un nombre'],
+R:["Ce que ça a changé",'r',"Et qu'est-ce que ça a changé dans votre projet ?","On voit à quoi ça a servi.","Dis ce que ton enquête a changé.",'tu dis ce que ça a changé'],
 S:["La source",'c',"D'où tenez-vous ça ?","L'info a une source.","Note d'où viennent tes infos sur la cible.",'tu cites ta source'],
 K:["L'indicateur",'c',"Quel chiffre, précisément ?","L'indicateur est clair.","Choisis un indicateur pour chaque post.",'tu nommes un indicateur']};
 const LU={T:/\b(test\w*|verifi\w+|mesur\w+|essa[iy]\w*|compt(e|es|er|ait|ant)|sond\w+|interrog\w+|compar\w+|imprime\w*|demande a|montre a|regarde de loin|recul\w*)\b/,
 T2:/\b(personnes?|gens|amis?|eleves?|camarades?|clients?|clientes?|passants?|lecteurs?|metres?|cm|secondes?|clics?|m|vues|ventes?|vendus?|inscri\w+|rendez-vous|abonnes?|commandes?|reservations?|visit\w+|entrees|reponses?|euros?|pour cent|fois|menus?)\b|%/,
-L:/\b(rues?|vitrines?|arrets?|abribus|bus|metro|gares?|couloirs?|entrees?|halls?|murs?|magasins?|boutiques?|comptoirs?|tables?|ecoles?|lycees?|quartiers?|villes?|centre|routes?|parking|devant|affichees?|distribue\w*|boites? aux lettres|en ligne|secondes?|minutes?|jours?|semaines?|mois)\b/,
-D:/banque d'images|unsplash|pexels|pixabay|adobe stock|shutterstock|freepik|licence|libres? de droits?|creative commons|accord|autoris|signe|moi-meme|ai pris|photograph|droits?|credit|genere|client\w* (nous |m'|me )?(a |les )?(a )?(fourni|donne|envoye)/,
+L:/\b(rues?|vitrines?|arrets?|abribus|bus|metro|gares?|couloirs?|entrees?|halls?|murs?|magasins?|boutiques?|comptoirs?|tables?|ecoles?|lycees?|facs?|campus|quartiers?|villes?|villages?|centre|routes?|parkings?|salles?|salons?|mairie|marche|caisse|portes?|panneaux?|boites? aux lettres|chez|a l'interieur|a l'exterieur|dehors|sur place)\b/,
+M:/\b(secondes?|minutes?|heures?|jours?|journees?|semaines?|mois|trimestre|ans?|annees?|ete|hiver|week-ends?|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|en permanence|tout le temps|toute l'annee|le temps d\w*)\b|jusqu'(au|a)\b/,
+D:/banque d'images|unsplash|pexels|pixabay|adobe stock|shutterstock|freepik|canva|google|internet|moi-meme|ai pris|photograph|ai (dessine|genere)|genere|client\w* .{0,20}(fourni|donne|envoye)|(fourni|donne|envoye)\w* par|viennent d|vient d/,
+A:/licence|libres? de droits?|creative commons|accord|autoris|signe|\bdroits?\b|credit|permission|payee?s?|achetee?s?|moi-meme|ai (pris|dessine)|droit a l'image/,
+N:/\d|\b(deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt|trente|quarante|cinquante|cent)\b/,
+R:/chang|modifi|ajout|enlev|retir|remplac|agrand|corrig|adapt|choisi|garde|abandon|\bdonc\b|du coup|\balors\b|refait|rien change/,
 S:/etudes?|insee|sondage|questionnaire|enquete|interview|interrog|observ|statisti|\bstats?\b|demande|article|tuteur|tutrice|client\w* m|chiffres?|donnees|\d/,
 K:/taux|clics?|portee|vues|engagement|abonne|commentaire|partage|likes?|j'aime|enregistrement|impressions|messages?|visites?|ventes?|reservation|inscription/,
 P:/\bpour (ne pas |mieux |bien |les |la |le |l'|qu')?[a-z]+(er|ir|re|oir)\b|sinon|comme ca|vu que|etant donne|le but|l'idee (c'|etait)|ca (evite|permet|aide|donne|rend)|\bcar\b|a cause/};
 /* Lecture : quels éléments attendus sont là ? */
 const lire=(a,e)=>{e=e||'E';const t=nm(a),o={e};for(const k in RX)o[k]=RX[k].test(t);o.n=a.trim().split(/\s+/).length;
 o.cible=o.cible||[...mots(S.p.cible||'')].some(w=>!VIDE.has(w)&&t.includes(w));const l=lien(a),P=o.raison||LU.P.test(t);
-const v={T:LU.T.test(t)||o.chiffre&&LU.T2.test(t),L:LU.L.test(t),D:LU.D.test(t),S:LU.S.test(t),K:LU.K.test(t),C:o.cible,J:o.je,
+const v={T:LU.T.test(t)||o.chiffre&&LU.T2.test(t),L:LU.L.test(t),M:LU.M.test(t),D:LU.D.test(t),A:LU.A.test(t),N:LU.N.test(t),R:LU.R.test(t)&&l,S:LU.S.test(t),K:LU.K.test(t),C:o.cible,J:o.je,
 O:o.n>4&&(l||o.objectif),E:o.n>6&&l,F:o.n>6&&l,P:P&&l||e=='P'&&o.n>6&&l&&(o.cible||o.chiffre||o.compare)};
-o.ok=[...e].filter(k=>v[k]);o.non=[...e].filter(k=>!v[k]);o.lien=l||o.ok.some(k=>'TLDSK'.includes(k));if(!o.lien)o.ok=[],o.non=[...e];
+o.ok=[...e].filter(k=>v[k]);o.non=[...e].filter(k=>!v[k]);o.lien=l||o.ok.some(k=>'TLMDANSK'.includes(k));if(!o.lien)o.ok=[],o.non=[...e];
 o.tout=!o.non.length;o.r=o.ok.length/e.length;o.plus=(P?1:0)+(o.cible?1:0)+(o.chiffre?1:0)+(o.compare?1:0);return o};
 /* La suite logique : [ce qui manque, juré, relance, points, mot repris, ce que la relance attend].
 La jauge ne baisse que si la réponse est hors sujet, vide, répétée, ou ne contient rien de ce qui était attendu. */
 function defaut(a,o,s,avant){let m;const q=(k,w,t,d,mot,e)=>({k,w,t,d,mot,e:e||'E'}),doux=o.tout?4:o.ok.length?1:o.plus?0:-4;
 if(hit(a,/je (ne )?sais (pas|plus)|aucune idee|j'en sais rien/)&&o.n<14)return q('fait',0,"Ça arrive. Prenez un seul détail de votre projet : lequel ?",-4);
 if(!o.lien&&o.n>4)return q('sujet',avant.length%2,avant.length%2?"Je ne vois pas le lien avec votre projet. Vous précisez ?":"Quel rapport avec votre projet ? Expliquez-moi.",-10,'',o.e);
-if(!o.tout&&o.n<5)return q('fait',0,"C'est court. Vous pouvez développer ?",-6,'',o.e);
+if(!o.ok.length&&o.n<5)return q('fait',0,"C'est court. Vous pouvez développer ?",-6,'',o.e);
 if(avant.some(x=>same(x,a)))return q('fait',1,"Ça, vous l'avez déjà dit. Un autre exemple ?",-6);
 if(/[CEF]/.test(o.e)&&(m=hit(a,/tout le monde|tous publics?|n'importe qui|le grand public|tous les ages/)))return q('large',1,`« ${m} », c'est très large. Qui en priorité ?`,Math.min(doux,0),m,'C');
 if(!(o.chiffre||LU.T.test(nm(a)))&&(m=hit(a,/a (tres |bien |vraiment )*(marche|fonctionne|plu)\b|(tres )?bons? (retours?|resultats?)|(tres |super )?(contente?|satisfaite?|ravie?)s?\b/)))return q('preuve',1,`« ${m} » : qu'est-ce qui le prouve ?`,o.e=='T'?-4:doux,m,'T');
@@ -314,19 +335,21 @@ if(!o.chiffre&&(m=hit(a,/\b(modernes?|dynamiques?|jolie?s?|beau|belle|sympas?|or
 if(o.e.includes('P')&&hit(a,/(parce que|car|comme|puisque) (le |la |les |mon |notre )?(client|patron|tuteur|entreprise|chef)\w* .{0,30}(voulait|demande|demandait|souhaitait|impose|prefere)/))return q('conseil',1,"Le client l'a demandé. Et vous, vous lui auriez conseillé quoi ?",1);
 if(/[FJ]/.test(o.e)&&!o.je&&o.on)return q('J',1,"« On », c'est qui ? Et vous, qu'avez-vous fait ?",doux>0?2:-3,'','J');
 if(s=='debut'&&!o.objectif)return q('O',0,"Je vois le projet. Mais que voulait le client ?",2,'','O');
-if(!o.tout){const k=o.non[0];return q(k,'EOCL'.includes(k)?0:1,ATT[k][2],doux,'',k)}
+if(!o.tout){const k=o.non[0];return q(k,'EOCLM'.includes(k)?0:1,ATT[k][2],doux,'',k)}
 return null}
+/* mêmes questions, formulées pour un support qu'on voit sur écran */
+const ECRAN={"Votre typo se lit-elle de loin ? Comment l'avez-vous vérifié ?":"Votre typo se lit-elle sur un téléphone ? Comment l'avez-vous vérifié ?","On passe devant en trois secondes. Que retient-on ?":"On fait défiler en trois secondes. Que retient-on ?"};
 function local(a){const t=S.tr,L=t.log,cur=L[L.length-1],s=cur.s||(L.length==1?'debut':'choix'),o=lire(a,cur.e||(s=='debut'?'F':'E')),used=t.used,rest=TURNS()-L.length;
 cur.e=o.e;cur.r=o.r;cur.pts=o.r*10+o.plus;t.cov=t.cov||{};t.cov[s]=1;if(o.objectif&&s=='debut')t.cov.demande=1;if(s=='debut'&&o.je&&o.n>14)t.cov.role=1;
 const d=defaut(a,o,s,L.slice(0,-1).map(l=>l.a)),mou=d&&d.d<0;
-if(d){cur.mot=d.mot||'';if(!cur.rel&&!used.includes(d.t)&&(d.k=='sujet'||(t.nrel||0)<(S.lv?3:2))&&rest>1){used.push(d.t);t.nrel=(t.nrel||0)+1;return{w:d.w,q:d.t,d:d.d,manque:d.k,rel:1,b:d.t,e:d.e,s:s=='debut'?'demande':s}}}
+if(d){cur.mot=d.mot||'';if(!cur.rel&&!used.includes(d.t)&&(d.k=='sujet'||'LMDANR'.includes(d.k)||(t.nrel||0)<(S.lv?3:2))&&rest>1){used.push(d.t);t.nrel=(t.nrel||0)+1;return{w:d.w,q:d.t,d:d.d,manque:d.k,rel:1,b:d.t,e:d.e,s:s=='debut'?'demande':s}}}
 /* réaction courte, sur ce que la réponse contient vraiment */
 const der=o.ok[o.ok.length-1],R=mou&&d.k=='sujet'?["Toujours pas de lien avec le projet.","Revenons à votre projet."]:mou?["Je note.","Hmm, à creuser.","On y reviendra."]:o.tout&&!d?[o.e=='FPC'?"Fait, raison, cible : c'est complet.":ATT[der][3],"Réponse précise, merci.","Très bien."]:["D'accord.","Je note."];
 const re=R.find(x=>!used.includes(x))||(mou?"Autre question.":"Entendu.");used.push(re);
 /* suite : ce qui n'a pas été vu, ses points faibles d'abord, le bilan à la fin */
 const B=BANK(),w=weak(),ord=k=>k=='bilan'?9:k=='defense'?8:w.includes(k)?0:['demande','role','choix','cible'].indexOf(k)+1;
 const todo=Object.keys(B).filter(k=>!t.cov[k]).sort((x,y)=>ord(x)-ord(y));
-const tout=nm(L.map(l=>l.a).reverse().join(' . ')),libre=l=>l.find(x=>!used.includes(x[1])),suj=()=>{for(const src of[nm(a),tout])for(const[r,l]of SUJ)if(r.test(src)&&!t.suj?.includes(r.source)){const x=libre(l);if(x){(t.suj=t.suj||[]).push(r.source);return x}}};
+const tout=nm(L.map(l=>l.a).reverse().join(' . ')),libre=l=>l.find(x=>!used.includes(x[1])),suj=()=>{const fa=faits(),ecran=fa.size&&!fa.has('print')&&!fa.has('event');for(const src of[nm(a),tout])for(const[r,l,k]of SUJ)if((k?fa.has(k)&&(src==tout||SUP[k].test(src)):r.test(src))&&!t.suj?.includes(r.source)){const x=libre(l);if(x){(t.suj=t.suj||[]).push(r.source);return ecran&&ECRAN[x[1]]?(used.push(x[1]),[x[0],ECRAN[x[1]],x[2]]):x}}};
 let k=todo[0],x=null;const fin=todo.includes('bilan')&&(rest==1||d&&d.k=='preuve');
 if(fin)k='bilan';else if(!k||todo.length<rest||k=='choix'){x=suj();if(x)k='choix'}
 if(!x){if(!k)k=['defense','choix','cible','demande','bilan'].find(z=>libre(B[z]))||'defense';x=libre(B[k])||[0,"Quel moment du projet vous a le plus appris ?","E"]}
@@ -338,7 +361,7 @@ if(/suicid|envie de mourir|(veux|vais) mourir|me faire du mal|en finir avec (la|
 busy=true;const r=run;$('ok').disabled=true;t.draft='';t.log.push({q:t.cur.q,a,w:t.cur.w,rel:t.cur.rel,s:t.cur.s,b:t.cur.b,e:t.cur.e,sec:t.sec||0});t.sec=0;save();
 if(t.log.length>=TURNS()){busy=false;return finish()}
 let n=null;if(t.ai&&sample){$('msg').textContent='Le jury réfléchit…';mood=['mid','mid'];look();
-try{const j=await sample.json(`${RULE}\n\nDeux jurés : "perle" (bienveillante, aide à développer) et "doute" (sceptique mais respectueux, cherche la preuve).\nLis la dernière réponse. Si elle est floue, courte, purement descriptive ou sans justification, relance sur CE point précis en reprenant ses mots, une seule fois. Sinon, passe à un autre aspect non abordé (demande du client, rôle, choix, cible, objection, bilan), en priorité ses points faibles. ${S.lv?'Niveau exigeant : objections et mises en situation bienvenues.':'Niveau débutant : questions simples.'}\n\n${brief()}\n\nRéponds uniquement en JSON : {"jure":"perle" ou "doute","replique":"réaction de 8 mots maximum puis UNE question de 18 mots maximum","confiance":entier de -12 à 12 selon la dernière réponse,"manque":"fait","raison","cible","role" ou "rien"}`,{cache:false,modelTier:'default'});
+try{const j=await sample.json(`${RULE}\n\nDeux jurés : "perle" (bienveillante, aide à développer) et "doute" (sceptique mais respectueux, cherche la preuve).\nLis la dernière réponse. Si elle est floue, courte, purement descriptive ou sans justification, relance sur CE point précis en reprenant ses mots, une seule fois. Sinon, passe à un autre aspect non abordé (demande du client, rôle, choix, cible, objection, bilan), en priorité ses points faibles. Ne pose jamais de question sur un support (réseau social, vidéo, site, affiche) qu'il n'a pas réalisé. Si ta question a deux parties et qu'il n'en traite qu'une, relance sur l'autre. ${S.lv?'Niveau exigeant : objections et mises en situation bienvenues.':'Niveau débutant : questions simples.'}\n\n${brief()}\n\nRéponds uniquement en JSON : {"jure":"perle" ou "doute","replique":"réaction de 8 mots maximum puis UNE question de 18 mots maximum","confiance":entier de -12 à 12 selon la dernière réponse,"manque":"fait","raison","cible","role" ou "rien"}`,{cache:false,modelTier:'default'});
 if(j&&typeof j.replique=='string'&&j.replique.trim())n={w:j.jure=='doute'?1:0,q:j.replique.slice(0,320),d:Math.max(-12,Math.min(12,Number(j.confiance)||0)),manque:j.manque}}
 catch(e){if(r==run){t.ai=false}}}
 if(r!=run)return;if(!n)n=local(a);

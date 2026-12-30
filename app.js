@@ -229,6 +229,7 @@ function renderReviser(){
   const all=us.every(u=>RV.u.has(u.id)),nb=reste([...RV.u]);
   const sel=[...RV.u].flatMap(i=>tous(unit(i))),su=e=>{const r=S.ex[e.id];return !!(r&&r.n&&!r.w)},ns=sel.filter(su).length,pm=sel.length?Math.round(100*ns/sel.length):0;
   $("#reviser").innerHTML=`<div class="rv-top"><svg class="ring" viewBox="0 0 44 44" role="img" aria-label="${pm} % des questions sues"><circle cx="22" cy="22" r="18"/>${pm?`<circle class="v" cx="22" cy="22" r="18" pathLength="100" stroke-dasharray="${pm} 100"/>`:""}<text x="22" y="26" text-anchor="middle">${pm}%</text></svg><div><b>${RV.u.size&&!nb?"Rien à revoir":RV.u.size?`${nb} question${nb>1?"s":""}`:"Choisis tes chapitres"}</b><small>${RV.u.size?(nb?"à faire ou à revoir":"Tout est juste."):"juste en dessous"}</small></div><div class="rv-n ${RV.n===20?"deux":""} ${RV.gl?"glisse":""}" role="group" aria-label="Nombre de questions">${[10,20].map(n=>`<button class="${RV.n===n?"on":""}" data-n="${n}" aria-pressed="${RV.n===n}">${n} questions</button>`).join("")}</div></div>
+  <button class="jv" id="rv-jury"><img src="jeu/v_jury.webp" alt=""><span><b>Face au jury</b><small>Entraîne ton oral E6, au micro</small></span></button>
   <div class="rv-h"><div><h2 class="qh">Mes chapitres</h2></div><button class="puce" id="rv-all">${all?"Tout enlever":"Tout choisir"}</button></div>
   ${[1,2].map(y=>`<div class="rv-y">${y===1?"1re":"2e"} année</div><div class="rv-g">${us.filter(u=>u.year===y).map(u=>`<button class="rv-c ${RV.u.has(u.id)?"on":""} ${RV.der===u.id?"touche":""}" data-u="${u.id}" aria-pressed="${RV.u.has(u.id)}" aria-label="Chapitre ${u.id}, ${COURT[u.id]}"><i>${u.id}</i>${COURT[u.id]}<s><em style="width:${Math.round(100*tous(u).filter(su).length/tous(u).length)}%"></em></s></button>`).join("")}</div>`).join("")}
   ${due>0?`<h2 class="qh prio">À revoir en priorité</h2><div class="liste">${fragiles().slice(0,3).map(x=>`<button data-f="${x.u}-${x.i}"><i class="pt"></i><span><b>${x.t}</b><small>${x.u} · ${COURT[x.u]}</small></span><svg class="fl" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join("")}${due>1?`<button id="rv-err" class="tt">Revoir mes ${due} erreurs</button>`:""}</div>`:""}
@@ -236,11 +237,14 @@ function renderReviser(){
   const re=()=>{const y=scrollY;renderReviser();scrollTo(0,y)};
   $$("#reviser .rv-c").forEach(b=>b.onclick=()=>{const i=+b.dataset.u;RV.u.has(i)?RV.u.delete(i):RV.u.add(i);RV.der=i;re();RV.der=0});
   $$("#reviser .rv-n button").forEach(b=>b.onclick=()=>{if(RV.n===+b.dataset.n)return;RV.n=+b.dataset.n;RV.gl=1;re();RV.gl=0});
+  $("#rv-jury").onclick=()=>{try{sessionStorage.setItem("versjury","1")}catch(e){}location.href="jury/#app"+(S.year||1)};
   $("#rv-all").onclick=()=>{RV.u=new Set(all?[]:us.map(u=>u.id));re()};
   if($("#rv-go"))$("#rv-go").onclick=()=>startExam([...RV.u],RV.n);if($("#rv-re"))$("#rv-re").onclick=()=>startExam([...RV.u],RV.n,true);
   if($("#rv-err"))$("#rv-err").onclick=()=>startErreurs();
   $$("#reviser [data-f]").forEach(b=>b.onclick=()=>startErreurs(...b.dataset.f.split("-").map(Number)));
 }
+// retour de « Face au jury » : on revient dans Réviser
+addEventListener("pageshow",e=>{try{if(!sessionStorage.getItem("versjury"))return;sessionStorage.removeItem("versjury");if(!e.persisted){renderReviser();show("train")}}catch(x){}});
 function lancer(queue,title,mode,duel){L={duel,defi:mode==="defi",jeu:mode==="defi"||mode==="duel",uid:0,li:-1,title,queue:parNiveau(queue),idx:0,total:queue.length,ok1:0,seen:{},again:{},mode:"train",exam:mode==="exam",per:{}};show("ex");renderEx()}
 const tous=u=>u.lessons.flatMap((l,i)=>l.ex.map((e,j)=>({...e,id:`${u.id}-${i}-${j}`,u:u.id})));
 const fragiles=()=>UNITS.filter(u=>u.open).flatMap(u=>u.lessons.map((l,i)=>({u:u.id,i,t:l.mix?"Bilan du chapitre":l.t,n:l.ex.reduce((s,e,j)=>s+((S.ex[`${u.id}-${i}-${j}`]||{}).w||0),0)}))).filter(x=>x.n).sort((a,b)=>b.n-a.n);
