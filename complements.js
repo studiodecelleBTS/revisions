@@ -4,7 +4,7 @@
 const Q=(q,ok,x,y,w)=>({k:"qcm",q,c:[ok,x,y],a:0,w}),F=(s,a,w)=>({k:"tf",s,a,w}),T=(t,cats,items,w)=>({k:"sort",t,cats,items,w}),M=(q,a,alt,w)=>({k:"type",q,a,alt:[a,...alt],w});
 const C={
 "6-0":[Q("Tu lances un vote. Quel compte t'aide le plus ?","900 abonnés, 60 réponses","12 000 abonnés, 3 réponses","5 000 abonnés, 10 réponses","L'audience regarde. La communauté réagit."),
- T("Audience ou communauté ?",["Audience","Communauté"],[["Ils ont vu le post",0],["Ils commentent chaque semaine",1],["Ils votent dans tes stories",1],["Ils ont défilé devant",0]],"Audience : les gens touchés. Communauté : ceux qui reviennent.")],
+ T("Audience ou communauté ?",["Audience","Communauté"],[["Ils ont vu le post",0],["Ils commentent chaque semaine",1],["Ils votent dans tes stories",1],["Ils ont défilé devant",0]],"Audience : ceux qui regardent. Communauté : ceux qui reviennent.")],
 "6-1":[Q("Ton affiche A3 devient une story. Tu fais quoi ?","Je recompose en 9:16","Je la pose entière, au milieu","Je coupe les bords","Entière, le prix devient illisible. On recompose.")],
 "6-2":[Q("Tu as 2 heures par semaine. Quel rythme ?","2 posts, chaque semaine","7 posts la première semaine","1 post quand j'ai une idée","Un rythme qu'on tient."),
  Q("Le menu du midi se publie à…","11 h","12 h 30","19 h","Quand la cible peut encore choisir."),
@@ -13,9 +13,11 @@ const C={
  Q("Tu as offert un repas à Léo contre un post. Il écrit…","« Collaboration commerciale »","« Merci pour l'invitation »","rien, il n'est pas payé","Un cadeau est une contrepartie. La mention est obligatoire.")],
 "6-4":[Q("Résultat : 3 %. Objectif : 5 %. Tu en dis quoi ?","On est sous l'objectif","C'est un bon score","On ne peut rien en dire","Un chiffre se compare à l'objectif fixé avant."),
  Q("Objectif : remplir la salle. Tu regardes d'abord…","les réservations","les j'aime","les abonnés","L'indicateur suit l'objectif."),
- M("Le chiffre qui mesure l'objectif : l'…","indicateur",["indicateurs"],"Indicateur.")],
+ M("Le chiffre qui mesure l'objectif : l'…","indicateur",["indicateurs"],"Indicateur."),
+ Q("Objectif : du trafic. Tu regardes d'abord…","les clics vers le site","les j'aime","les abonnés","Le trafic, ce sont des visites.")],
 "7-0":[Q("Tu veux une photo de burger. Tu appelles…","celui qui photographie des plats","celui qui a le plus d'avis","celui qui répond en premier","Des références proches du besoin."),
- Q("Pour vérifier qu'une entreprise existe :","son SIRET","son nombre d'abonnés","son logo","14 chiffres, sur l'Annuaire des entreprises.")],
+ Q("Pour vérifier qu'une entreprise existe :","son SIRET","son nombre d'abonnés","son logo","14 chiffres, sur l'Annuaire des entreprises."),
+ Q("Qui filme et monte une vidéo ?","le vidéaste","le graphiste","le photographe","Image animée : c'est son métier.")],
 "7-1":[Q("Un devis sans date de validité. Le risque ?","Le prix peut changer","La TVA double","Le fichier est refusé","Le prix n'est garanti que jusqu'à cette date."),
  F("Une photo payée pour le site peut servir en affiche.",false,"Il faut un accord écrit pour chaque usage."),
  M("L'accord écrit pour utiliser une création : la … de droits","cession",["cessions"],"Supports, lieu, durée.")],
@@ -26,7 +28,8 @@ const C={
  T("HT ou TTC ?",["HT","TTC"],[["Sans la TVA",0],["Ce que tu paies vraiment",1],["Le prix taxe comprise",1],["Le prix avant la taxe",0]],"TTC = HT + TVA.")],
 "7-4":[Q("Le logo touche presque le bord. Tu le places…","à 5 mm du bord","à 1 mm du bord","dans le fond perdu","La lame ne coupe pas au millimètre."),
  Q("Le fond perdu sert à…","éviter un filet blanc","protéger le papier","alléger le fichier","3 mm d'image en plus, coupés."),
- F("Pour évaluer un prestataire, le prix suffit.",false,"On note aussi la qualité, le délai et la relation.")]
+ F("Pour évaluer un prestataire, le prix suffit.",false,"On note aussi la qualité, le délai et la relation."),
+ Q("La police risque de changer chez l'imprimeur. Tu…","la vectorises","la mets en gras","l'écris plus grand","Vectorisée, elle devient un dessin.")]
 };
 UNITS.forEach(u=>u.lessons.forEach((l,i)=>{const c=C[u.id+"-"+i];if(c)l.ex=l.ex.concat(c)}));
 })();
