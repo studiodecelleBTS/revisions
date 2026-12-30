@@ -23,6 +23,7 @@ let CHOIX=false;
 function rendre(){
   const s=S(),ids=chap(),fait=s.defi===cle();
   $("#jeux").innerHTML=`<button class="dj ${fait?"fait":""}" id="j-defi" ${fait?"disabled":""}><span><small>Défi du jour</small><b>${fait?"Réussi. À demain !":"3 questions"}</b></span><i>${fait?'<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>':'<svg class="pl" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg>'}</i></button>
+  <button class="jv" id="j-jury"><img src="jeu/v_jury.webp" alt=""><span><b>Face au jury</b><small>Entraîne ton oral E6, au micro</small></span></button>
   <button class="jv" id="j-course"><img src="jeu/v_course.webp" alt=""><img class="sc1" src="jeu/scooter.webp" alt=""><span><b>La course</b><small>${s.po?"Record : "+s.po:"Prends la bonne rue"}</small></span></button>
   <div class="jg">
    <button class="jv" id="j-laby"><img src="jeu/v_laby.webp" alt=""><img class="lb1" src="jeu/coffre_f.webp" alt=""><span><b>Labyrinthe</b><small>${s.pl?"Record : "+s.pl:"4 coffres à ouvrir"}</small></span></button>
@@ -33,12 +34,14 @@ function rendre(){
   <button class="jv bas" id="j-paires"><img src="jeu/liege.webp" alt=""><span><b>Paires</b><small>${s.rp?"Record : "+s.rp+" coups":"Retrouve les duos"}</small></span></button>
   <button class="cell jch" id="j-ch" aria-expanded="${CHOIX}"><div><b>${ids.length===1?`Chapitre ${ids[0]} · ${COURT[ids[0]]}`:`${ids.length} chapitres en jeu`}</b><small>${CHOIX?"Touche pour choisir":"Changer de chapitres"}</small></div>${FL}</button>
   ${CHOIX?`<div class="jl">${ouverts().map(u=>`<button data-c="${u.id}" class="${ids.includes(u.id)?"on":""}" aria-pressed="${ids.includes(u.id)}">${u.id} · ${COURT[u.id]}</button>`).join("")}</div>`:""}`;
-  if(!fait)$("#j-defi").onclick=defi;$("#j-course").onclick=AR.course;$("#j-laby").onclick=AR.labyrinthe;$("#j-bulles").onclick=AR.bulles;$("#j-duel").onclick=menuDuel;$("#j-chrono").onclick=chrono;$("#j-paires").onclick=paires;
+  if(!fait)$("#j-defi").onclick=defi;$("#j-jury").onclick=()=>{try{sessionStorage.setItem("versjury","1")}catch(e){}location.href="jury/#app"+(S().year||1)};$("#j-course").onclick=AR.course;$("#j-laby").onclick=AR.labyrinthe;$("#j-bulles").onclick=AR.bulles;$("#j-duel").onclick=menuDuel;$("#j-chrono").onclick=chrono;$("#j-paires").onclick=paires;
   const re=()=>{const y=scrollY;rendre();scrollTo(0,y)};
   $("#j-ch").onclick=()=>{CHOIX=!CHOIX;re();if(CHOIX)$(".jl").scrollIntoView({block:"center",behavior:calme()?"auto":"smooth"})};
   $$(".jl button").forEach(b=>b.onclick=()=>{const c=+b.dataset.c,n=new Set(chap());n.has(c)?n.size>1&&n.delete(c):n.add(c);S().jc=[...n].sort((x,y)=>x-y);save();re()});
 }
 const aller=()=>{stop();rendre();A.show("jeux")};
+// retour de « Face au jury » : on revient dans Jouer
+addEventListener("pageshow",e=>{try{if(!sessionStorage.getItem("versjury"))return;sessionStorage.removeItem("versjury");if(!e.persisted)aller()}catch(x){}});
 
 // ---------- cadre commun ----------
 let T=[],FINI=true;const plus=(f,d)=>{const t=setTimeout(f,d);T.push(t);return t};
