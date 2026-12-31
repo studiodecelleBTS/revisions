@@ -83,3 +83,9 @@ body[data-p=cov]{background:#0E3B35}.cov{min-height:0;padding:0 20px 20px}.cov:b
 [data-es]{cursor:pointer}
 
 .side button{min-height:47px}.bdg span{grid-template-columns:repeat(5,1fr)}.rec4{grid-template-columns:repeat(5,1fr)}@media(max-width:1000px){.rec4{grid-template-columns:1fr 1fr}}@media(max-width:860px){.mis{grid-template-columns:repeat(6,1fr)}}.b4 img{width:54px}
+
+/* 8 missions */
+@media(min-width:861px){.mis button{min-height:43px;padding-top:4px;padding-bottom:4px}.side{padding-top:14px}.side .out button{min-height:42px}.side .bdg{margin:10px 0}}
+.bdg span{grid-template-columns:repeat(8,1fr);gap:3px}.rec4{grid-template-columns:repeat(4,1fr)}@media(max-width:1000px){.rec4{grid-template-columns:1fr 1fr}}@media(max-width:860px){.mis{grid-template-columns:repeat(5,1fr)}.mis i{font-size:21px}}.b4{flex-wrap:wrap}.b4 img{width:46px}
+.dep{gap:9px}.dep>div{padding:9px 16px}.dep b{font-size:18px}.fc img+img{margin-top:14px}
+@media(max-width:480px){.out button{font-size:12px!important;gap:4px!important}.side .out img{width:22px!important;height:22px!important}}
