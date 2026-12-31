@@ -622,7 +622,7 @@ const halt=()=>{clearInterval(tick);end=0;$('play').textContent='Lancer'};
 for(const b of document.querySelectorAll('[data-t]'))b.onclick=()=>{halt();left=tot=b.dataset.t*60;show()};
 on('play',()=>{if(end)return halt();if(left<=0)return;end=Date.now()+left*1000;$('play').textContent='Pause';tick=setInterval(()=>{left=(end-Date.now())/1000;show();if(left<=0){halt();S.done.pass=1;save();$('n3').classList.add('ok');party()}},200)})}
 /* Ouvert depuis l'appli Mes révisions : bouton retour, et l'année déjà choisie */
-const AP=/^#app([12])?$/.exec(location.hash);if(AP&&SEUL){$('nav').classList.add('app');$('ret').hidden=false;$('ret').onclick=e=>{if(document.referrer.startsWith(location.origin)&&history.length>1){e.preventDefault();history.back()}};if(AP[1]&&!S.tr)S.lv=AP[1]-1}
+const AP=/^#app([12])?$/.exec(location.hash);if(location.hash==='#dans2'&&!S.tr)S.lv=1; /* ouvert dans l'appli Welcome back */if(AP&&SEUL){$('nav').classList.add('app');$('ret').hidden=false;$('ret').onclick=e=>{if(document.referrer.startsWith(location.origin)&&history.length>1){e.preventDefault();history.back()}};if(AP[1]&&!S.tr)S.lv=AP[1]-1}
 go('home');
 }
 </script>
