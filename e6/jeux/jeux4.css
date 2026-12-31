@@ -1,0 +1,39 @@
+#mj-jeu,#mj-jeu *{box-sizing:border-box}#mj-jeu [hidden],#mj-jeu[hidden]{display:none!important}#mj-jeu{--ink:#19191B;--terra:#B43B2C;--corail:#E0876A;--menthe:#CFECE5;font:500 16px/1.4 Manrope,Arial,sans-serif;color:#19191B}#mj-jeu button{font:800 16px Manrope,Arial,sans-serif;color:#19191B;cursor:pointer;min-height:44px}#mj-jeu h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+#mj-jeu{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:440px;background:var(--ink)}
+.mj-barre{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#fff}.mj-barre button{background:var(--menthe);border:0;border-radius:12px;padding:6px 14px}.mj-barre #mj-nom{font:400 20px "DM Serif Display",Georgia,serif;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mj-pts{display:flex;gap:6px}#mj-pts i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}#mj-pts i.on{background:var(--corail)}
+#mj-q{background:var(--ink);color:#fff;text-align:center;padding:10px 14px 12px;min-height:112px;display:grid;align-content:center;gap:8px}#mj-qt{font-size:clamp(20px,3vw,30px)}
+#mj-rep{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#mj-rep button{border:0;border-radius:999px;padding:4px 18px;background:var(--corail);color:var(--ink)}#mj-rep .c1{background:#1D6A5F;color:#fff}#mj-rep .c2{background:var(--terra);color:#fff}
+#mj-scene{position:relative;flex:1;min-height:0;overflow:hidden}#mj-scene canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+#mj-points{position:absolute;right:14px;top:12px;background:#fff;border-radius:14px;padding:6px 16px;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums;pointer-events:none}#mj-points b{font-size:32px;line-height:1}
+#mj-points.bat{animation:bat .3s}@keyframes bat{50%{transform:scale(1.14)}}
+/* La route : question posée sur le paysage, comme dans Open City */
+.route #mj-q{position:absolute;z-index:2;left:50%;top:74px;transform:translateX(-50%);width:min(720px,calc(100% - 320px));min-height:0;border-radius:18px;padding:14px 18px 16px;pointer-events:none;transition:opacity .25s}.route #mj-q.vide{opacity:0}
+.route #mj-qt{font-size:clamp(22px,3vw,34px)}.route #mj-rep{flex-wrap:nowrap}.route #mj-rep button{flex:1;pointer-events:auto;border-radius:12px;font-size:26px;line-height:1.1;padding:10px 12px;background:#F6EFE3;color:var(--ink)}
+.route #mj-rep.choisis button{animation:bat .7s 2}
+
+#mj-aide{background:#fff;padding:6px 14px;font-weight:700;font-size:14px;text-align:center}
+#mj-msg{position:absolute;inset:0;display:grid;place-items:center;background:rgba(25,25,27,.5);padding:16px;z-index:3}#mj-msg div{background:#fff;border-radius:20px;padding:24px 28px;max-width:440px;text-align:center}#mj-msg h2{font-size:34px}#mj-msg p{margin:8px 0 18px;font-size:18px}#mj-msg button{background:var(--terra);color:#fff;border:0;border-radius:14px;padding:10px 30px;font-size:18px}
+.mj-pop{position:absolute;left:50%;top:30%;translate:-50% -50%;font:400 clamp(38px,7vw,72px)/1 "DM Serif Display",Georgia,serif;color:#fff;-webkit-text-stroke:8px var(--vert);paint-order:stroke fill;animation:mjpop 1.3s both;pointer-events:none;white-space:nowrap;z-index:2}.mj-pop.ko{-webkit-text-stroke-color:var(--terra)}
+.mj-plus{position:absolute;top:58%;translate:-50% 0;font:800 26px Manrope,sans-serif;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;animation:mjplus .7s both;pointer-events:none}
+@keyframes mjpop{0%{transform:scale(.3);opacity:0}18%{transform:scale(1.15);opacity:1}30%,75%{transform:scale(1);opacity:1}100%{transform:translateY(-30px);opacity:0}}@keyframes mjplus{to{transform:translateY(-60px);opacity:0}}
+.secoue canvas{animation:sec .35s}@keyframes sec{25%{transform:translate(-9px,4px)}50%{transform:translate(8px,-4px)}75%{transform:translate(-4px,2px)}}
+@media(max-width:760px){.route #mj-q{top:156px;width:calc(100% - 24px)}.route #mj-rep button{font-size:18px}}
+@media(max-width:600px){#mj-points b{font-size:26px}#mj-plein{display:none}#mj-q{min-height:120px}#mj-jeu:not(.route) #mj-rep button{padding:4px 12px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.mj-pop,.mj-plus,#mj-scene{animation-duration:.01s!important;transition:none!important}.mj-pop{animation:none!important}}
+
+#mj-jeu{position:fixed!important;inset:0;z-index:100;height:100dvh}#mj-jeu #mj-m2{background:none;color:#19191B;text-decoration:underline;display:block;margin:8px auto 0;font-size:16px}#mj-jeu #mj-msg button#mj-mb{color:#fff}#mj-jeu #mj-rep .c1,#mj-jeu #mj-rep .c2{color:#fff}#mj-jeu.route #mj-rep button{color:#19191B;font-size:26px;border-radius:12px;padding:10px 12px;border:0}@media(max-width:760px){#mj-jeu.route #mj-rep button{font-size:18px}}@media(max-width:600px){#mj-nom{font-size:17px!important}}
+
+/* ===== Plus de bandeau noir : la question est un panneau posé dans le décor ===== */
+#mj-jeu{background:#124942}
+#mj-jeu .mj-barre{background:#124942;color:#F6F1E8;padding:6px 14px}#mj-jeu .mj-barre button{background:rgba(246,241,232,.14);color:#F6F1E8}#mj-jeu .mj-barre button:hover{background:rgba(246,241,232,.26)}#mj-pts i{border-color:#F6F1E8!important}
+#mj-jeu #mj-aide{background:#124942;color:#F6F1E8;font-weight:600;padding:5px 14px}
+#mj-jeu #mj-q,#mj-jeu.route #mj-q{position:absolute;z-index:2;left:50%;top:70px;transform:translateX(-50%);width:max-content;max-width:min(720px,calc(100% - 330px));min-width:min(430px,calc(100% - 28px));min-height:0;padding:12px 26px 13px;border-radius:14px;background:#124942;box-shadow:inset 0 0 0 3px #124942,inset 0 0 0 5px #F6F1E8,0 10px 26px rgba(10,30,26,.35);display:grid;gap:9px;pointer-events:none;transition:opacity .25s;animation:mjq .35s}
+#mj-jeu #mj-q.vide{opacity:0}@keyframes mjq{from{opacity:0;translate:0 -16px}}
+#mj-jeu #mj-q #mj-rep button{pointer-events:auto;min-width:150px;min-height:50px;background:#F6F1E8;color:#19191B}#mj-jeu #mj-rep button:hover{background:#fff}
+#mj-jeu .mj-pop{display:grid;justify-items:center;gap:2px;-webkit-text-stroke:0}#mj-jeu .mj-pop img{width:clamp(96px,13vw,150px);background:rgba(246,241,232,.92);border-radius:50%}#mj-jeu .mj-pop b{font-weight:400;-webkit-text-stroke:8px #124942;paint-order:stroke fill}#mj-jeu .mj-pop.ko b{-webkit-text-stroke-color:#B43B2C}
+#mj-jeu #mj-points{background:#F6F1E8}
+@media(max-width:760px){#mj-jeu #mj-q,#mj-jeu.route #mj-q{top:118px;max-width:none;width:calc(100% - 24px);padding:12px 16px}#mj-jeu.route #mj-q{top:156px}#mj-jeu #mj-q #mj-rep button{min-width:0}}
+@media(prefers-reduced-motion:reduce){#mj-jeu #mj-q{animation:none}}
+/* en route, le retour reste sous la question */
+.route .mj-pop{top:auto!important;bottom:6%;zoom:.62}

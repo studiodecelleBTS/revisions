@@ -81,3 +81,5 @@ body[data-p=cov]{background:#0E3B35}.cov{min-height:0;padding:0 20px 20px}.cov:b
 .es .link{margin-top:12px}
 @media(max-width:700px){.es1{grid-template-columns:1fr;gap:14px}.es1 .cv{max-width:260px;margin:auto}.es .emo{grid-template-columns:1fr;gap:9px}}
 [data-es]{cursor:pointer}
+
+.side button{min-height:47px}.bdg span{grid-template-columns:repeat(5,1fr)}.rec4{grid-template-columns:repeat(5,1fr)}@media(max-width:1000px){.rec4{grid-template-columns:1fr 1fr}}@media(max-width:860px){.mis{grid-template-columns:repeat(6,1fr)}}.b4 img{width:54px}
