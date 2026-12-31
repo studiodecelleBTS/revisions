@@ -109,3 +109,7 @@ body[data-p=cov]{background:#0E3B35}.cov{min-height:0;padding:0 20px 20px}.cov:b
 @media(min-width:761px){.ra-t .ra-g,.ra-o .ra-g{display:grid;grid-template-columns:repeat(3,1fr)}.ra-t .wbe,.ra-o .wbe{font-size:16px;padding:9px 12px}}
 @media(max-width:760px){.ra-t .ra-z{grid-template-columns:repeat(3,minmax(0,1fr))}.ra-t .ra-z b{font-size:15px}.ra-t .wbe,.ra-o .wbe{overflow-wrap:anywhere}}
 @media(max-width:760px){.ra-t .ra-z b{font-size:13.5px;letter-spacing:-.02em}.ra-t .ra-z>div{padding:8px 3px}}
+
+/* photos du kit */
+.cv svg image,.ch2 svg image{clip-path:inset(0 round 8px)}
+@media(max-width:700px){.ch2 svg{max-height:46vh}}
