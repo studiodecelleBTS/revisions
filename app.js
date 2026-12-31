@@ -29,6 +29,9 @@ const XP_OK=10, XP_LESSON=20, XP_TRAIN=15, TARNISH_DAYS=14;
 // ---------- état ----------
 let S=load();
 function load(){try{return Object.assign({xp:0,lessons:{},ex:{},weeks:[],year:1},JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){return {xp:0,lessons:{},ex:{},weeks:[],year:1}}}
+// progrès enregistrés avant le passage de 9 à 6 étapes (chapitres 4 et 9)
+if(!S.v2){Object.keys(GROUPES).forEach(id=>{const o={};Object.keys(S.lessons).filter(k=>k.startsWith(id+"-")).forEach(k=>{o[k.split("-")[1]]=S.lessons[k];delete S.lessons[k]});
+  GROUPES[id].forEach(([t,...n],i)=>{if(n.every(k=>o[k]))S.lessons[id+"-"+i]=n.map(k=>o[k]).sort((a,b)=>b.t-a.t)[0]})});S.v2=1;save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function weekId(d=new Date()){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=t.getUTCFullYear();const w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return y*100+w}
 function prevWeek(w){const y=Math.floor(w/100),n=w%100;return n>1?w-1:(y-1)*100+52}
@@ -159,7 +162,7 @@ function dessineUnit(u,P){
         const ic=l.mix?`<svg viewBox="0 0 24 24">${TROPHY}</svg>`:st==="done"?`<svg viewBox="0 0 24 24">${CHECK}</svg>`:`<b>${i+1}</b>`;
         const tok=`<button class="md sobre ${st} ${l.mix?"mix":""}" style="left:${x}%" ${st==="lock"?"disabled":""} aria-label="${l.t}">${ic}</button>`;
         row.innerHTML=tok+`
-          <div class="lbl ${side} ${st}">${l.t}<small>${(l.mix?"":"Leçon "+(i+1)+" · ")+Math.min(LMAX,l.ex.length)+" exercices"+(st==="cur"&&anyDone?" + rappels":"")}</small></div>`;
+          <div class="lbl ${side} ${st}">${l.t}<small>${(l.mix?"":"Leçon "+(i+1)+" · ")+Math.min(LMAX,l.ex.length)+" exercices"+(st==="cur"&&anyDone?" + 1 rappel":"")}</small></div>`;
         if(st!=="lock"){row.querySelector(".md").onclick=()=>startLesson(u.id,i);row.querySelector(".lbl").onclick=()=>startLesson(u.id,i);row.querySelector(".lbl").style.cursor="pointer"}
         trail.appendChild(row);
       });
@@ -191,17 +194,24 @@ const nu=s=>norm(s).replace(/^(le|la|les|un|une|des|du) |^[ld]'/,"");
 function juge(e,txt){const b=[e.a,...(e.alt||[])];if(e.a[0]==="="){const f=s=>norm(s).replace(/ /g,"").replace(/[×x]/g,"*").replace(/÷/g,"/").replace(/^=/,"");return b.some(x=>f(x)===f(txt))?2:0}const v=nu(txt);if(b.some(x=>nu(x)===v))return 2;return v.length>4&&b.some(x=>nu(x).length>5&&proche(v,nu(x)))?1:0}
 function corrigeVoc(e,txt){const T=mots(txt);let from=0;const ok=e.m.map(t=>{const i=trouve(T,t,from);if(i<0)return false;if(e.ord)from=i+1;return true});const need=e.n||e.m.length;const oui=e.m.filter((t,i)=>ok[i]).map(t=>t[0]);return {need,oui,non:e.m.filter((t,i)=>!ok[i]).map(t=>t[0]),ok:oui.length>=need}}
 
-// une leçon = 8 exercices maximum. On retire d'abord des QCM et vrai/faux, jamais la question ouverte ni les images.
-const LMAX=8,NRAP=2,MIN=5;
-function choisir(ex){const a=ex.slice();while(a.length>LMAX){let best=-1,bs=-1;a.forEach((e,i)=>{const same=a.filter(x=>x.k===e.k).length;if(same<2||!["qcm","tf","sort","type"].includes(e.k))return;const sc=(NIV[e.k]===1?100:e.k==="sort"?50:10)+same*5+((S.ex[e.id]||{}).n||0)*20-((S.ex[e.id]||{}).w||0)*200+i/100;if(sc>bs){bs=sc;best=i}});if(best<0)break;a.splice(best,1)}return a}
+// une leçon = 6 exercices et 1 rappel : 20 minutes maximum par chapitre. Toujours une question ouverte et un mot à écrire. Les autres restent en réserve.
+const LMAX=6,NRAP=1,MIN=3;
+function choisir(ex){
+  if(ex.length<=LMAX)return ex.slice();
+  const pris=[],r=e=>S.ex[e.id]||{},moitie=e=>pris.filter(p=>p.src===e.src).length;
+  // d'abord les ratées, puis les jamais vues, en équilibrant les deux moitiés d'une étape réunie
+  const prend=types=>{const c=ex.map((e,i)=>[e,(r(e).w||0)*-1000+(r(e).n||0)*100+moitie(e)*20+i/100]).filter(([e])=>types.includes(e.k)&&!pris.includes(e)).sort((a,b)=>a[1]-b[1])[0];if(c)pris.push(c[0]);return !!c};
+  [["voc"],["type"],["spot","pick"],["sort","order","pairs"],["qcm"],["tf"]].forEach(t=>pris.length<LMAX&&prend(t));
+  while(pris.length<LMAX&&prend(["qcm","tf","sort","order","pairs","type"]));
+  return ex.filter(e=>pris.includes(e))}
 
 // ---------- leçon ----------
 let L=null; // {uid, li, queue, idx, total, firstTry:{}, correctFirst, mode, picked, timer}
 function startLesson(uid,li){
   const u=unit(uid),l=u.lessons[li];
-  const fresh=choisir(l.ex.map((e,i)=>({...e,id:`${uid}-${li}-${i}`})));
+  const fresh=choisir(l.ex.map(e=>({...e})));
   // rappel : 4 questions déjà vues (autres leçons faites), en priorité les ratées, comme le 5+5 du quiz d'ouverture
-  const pool=[];UNITS.filter(x=>x.open).forEach(x=>x.lessons.forEach((ll,j)=>{if(S.lessons[lid(x.id,j)]&&!(x.id===uid&&j===li))ll.ex.forEach((e,k)=>pool.push({...e,id:`${x.id}-${j}-${k}`,rappel:true,u:x.id}))}));
+  const pool=[];UNITS.filter(x=>x.open).forEach(x=>x.lessons.forEach((ll,j)=>{if(S.lessons[lid(x.id,j)]&&!(x.id===uid&&j===li))ll.ex.forEach(e=>pool.push({...e,rappel:true,u:x.id}))}));
   const w=poids;
   const rap=[];let cand=pool.filter(dispo);while(rap.length<NRAP&&cand.length){const tot=cand.reduce((s,e)=>s+w(e),0);let r=Math.random()*tot,k=0;for(;k<cand.length;k++){r-=w(cand[k]);if(r<=0)break}k=Math.min(k,cand.length-1);rap.push(cand[k]);cand.splice(k,1)}
   const vi=fresh.filter(e=>e.k==="spot"||e.k==="pick"),te=fresh.filter(e=>!vi.includes(e));vi.forEach((e,k)=>te.splice(Math.min(te.length,1+k*3),0,e));
@@ -211,7 +221,7 @@ function startLesson(uid,li){
 }
 function startTraining(onlyUnit,onlyLi){
   const pool=[];
-  UNITS.filter(u=>u.open&&(onlyUnit?u.id===onlyUnit:true)).forEach(u=>u.lessons.forEach((l,i)=>{if(S.lessons[lid(u.id,i)]&&(onlyLi===undefined||onlyLi===i))l.ex.forEach((e,j)=>pool.push({...e,id:`${u.id}-${i}-${j}`,u:u.id}))}));
+  UNITS.filter(u=>u.open&&(onlyUnit?u.id===onlyUnit:true)).forEach(u=>u.lessons.forEach((l,i)=>{if(S.lessons[lid(u.id,i)]&&(onlyLi===undefined||onlyLi===i))l.ex.forEach(e=>pool.push({...e,u:u.id}))}));
   if(pool.length<6){toast("Termine d'abord une leçon pour t'entraîner.");return}
   // pondération : erreurs récentes et anciens d'abord
   const w=poids;
@@ -246,9 +256,9 @@ function renderReviser(){
 // retour de « Face au jury » : on revient dans Réviser
 addEventListener("pageshow",e=>{try{if(!sessionStorage.getItem("versjury"))return;sessionStorage.removeItem("versjury");if(!e.persisted){renderReviser();show("train")}}catch(x){}});
 function lancer(queue,title,mode,duel){L={duel,defi:mode==="defi",jeu:mode==="defi"||mode==="duel",uid:0,li:-1,title,queue:parNiveau(queue),idx:0,total:queue.length,ok1:0,seen:{},again:{},mode:"train",exam:mode==="exam",per:{}};show("ex");renderEx()}
-const tous=u=>u.lessons.flatMap((l,i)=>l.ex.map((e,j)=>({...e,id:`${u.id}-${i}-${j}`,u:u.id})));
-const fragiles=()=>UNITS.filter(u=>u.open).flatMap(u=>u.lessons.map((l,i)=>({u:u.id,i,t:l.mix?"Bilan du chapitre":l.t,n:l.ex.reduce((s,e,j)=>s+((S.ex[`${u.id}-${i}-${j}`]||{}).w||0),0)}))).filter(x=>x.n).sort((a,b)=>b.n-a.n);
-function startErreurs(u0,i0){const p=UNITS.filter(u=>u.open).flatMap(tous).filter(e=>typeof u0!=="number"||e.id.startsWith(u0+"-"+i0+"-")).filter(e=>(S.ex[e.id]||{}).w>0).sort((a,b)=>S.ex[b.id].w-S.ex[a.id].w).slice(0,10);if(!p.length){toast("Aucune erreur à revoir.");return}lancer(p,"Mes erreurs","err")}
+const tous=u=>u.lessons.flatMap((l,i)=>l.ex.map(e=>({...e,u:u.id,li:i})));
+const fragiles=()=>UNITS.filter(u=>u.open).flatMap(u=>u.lessons.map((l,i)=>({u:u.id,i,t:l.mix?"Bilan du chapitre":l.t,n:l.ex.reduce((s,e,j)=>s+((S.ex[e.id]||{}).w||0),0)}))).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+function startErreurs(u0,i0){const p=UNITS.filter(u=>u.open).flatMap(tous).filter(e=>typeof u0!=="number"||(e.u===u0&&e.li===i0)).filter(e=>(S.ex[e.id]||{}).w>0).sort((a,b)=>S.ex[b.id].w-S.ex[a.id].w).slice(0,10);if(!p.length){toast("Aucune erreur à revoir.");return}lancer(p,"Mes erreurs","err")}
 // examen : d'abord les erreurs (la moitié au plus), puis des nouvelles, chapitres à parts égales et niveaux mélangés
 const reste=ids=>ids.flatMap(i=>tous(unit(i))).filter(dispo).length;
 function startExam(ids,n,refaire){
@@ -489,11 +499,11 @@ function restore(code,prenom){
 // ---------- profil ----------
 
 // ---------- code de progression (vérifiable par l'enseignante) ----------
-const B32="0123456789ABCDEFGHJKMNPQRSTVWXYZ",SALT="le-studio-2026-villefranche";
+const B32="0123456789ABCDEFGHJKMNPQRSTVWXYZ",SALT="le-studio-2026-v2",SALT1="le-studio-2026-villefranche";
 const normName=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z]/g,"");
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
 function weekIndex(d){const t0=Date.UTC(2026,7,31);return Math.max(0,Math.min(255,Math.floor(((d||Date.now())-t0)/6048e5)))}
-function mask(name){let m=0n;for(let i=0;i<3;i++)m=(m<<32n)|BigInt(fnv(name+"|"+SALT+"|"+i));return m&((1n<<75n)-1n)}
+function mask(name,sel=SALT){let m=0n;for(let i=0;i<3;i++)m=(m<<32n)|BigInt(fnv(name+"|"+sel+"|"+i));return m&((1n<<75n)-1n)}
 function enc32(big,len){let s="";for(let i=0;i<len;i++){s=B32[Number(big&31n)]+s;big>>=5n}return s}
 function dec32(s){let b=0n;for(const c of s){const v=B32.indexOf(c);if(v<0)return null;b=(b<<5n)|BigInt(v)}return b}
 function progCode(){
@@ -507,10 +517,11 @@ function readCode(code,prenom){
   const raw=(code||"").toUpperCase().replace(/O/g,"0").replace(/[IL]/g,"1").replace(/[^0-9A-Z]/g,"");
   if(raw.length!==18)return {ok:false,why:"Le code doit faire 18 caractères."};
   const body=raw.slice(0,15),chk=raw.slice(15);const name=normName(prenom);if(!name)return {ok:false,why:"Il faut le prénom exactement comme l'élève l'a écrit."};
-  if(enc32(BigInt(fnv(body+"|"+name+"|"+SALT)),3)!==chk)return {ok:false,why:"Code ou prénom incorrect."};
-  let b=dec32(body);if(b===null)return {ok:false,why:"Caractère inconnu."};b^=mask(name);
+  const sel=[SALT,SALT1].find(x=>enc32(BigInt(fnv(body+"|"+name+"|"+x)),3)===chk);if(!sel)return {ok:false,why:"Code ou prénom incorrect."};
+  let b=dec32(body);if(b===null)return {ok:false,why:"Caractère inconnu."};b^=mask(name,sel);
   const week=Number(b&255n);b>>=8n;const st=Number(b&15n);b>>=4n;const xp=Number(b&4095n)*10;b>>=12n;
   const units=[];for(let i=UNITS.length-1;i>=0;i--){units[i]=Number(b&15n);b>>=4n}
+  if(sel===SALT1)UNITS.forEach((u,i)=>{if(GROUPES[u.id])units[i]=NOUVELLES(u.id,k=>k<units[i]).filter(Boolean).length});
   return {ok:true,week,streak:st,xp,units};
 }
 function renderVerif(){
@@ -531,7 +542,7 @@ function renderVerif(){
 }
 
 function compHTML(){
-  const L1=[];UNITS.forEach(u=>u.lessons.forEach((l,i)=>{if(S.lessons[lid(u.id,i)]&&!l.mix)L1.push({u:u.id,i,t:l.t,n:l.ex.filter((e,j)=>(S.ex[`${u.id}-${i}-${j}`]||{}).w>0).length})}));
+  const L1=[];UNITS.forEach(u=>u.lessons.forEach((l,i)=>{if(S.lessons[lid(u.id,i)]&&!l.mix)L1.push({u:u.id,i,t:l.t,n:l.ex.filter((e,j)=>(S.ex[e.id]||{}).w>0).length})}));
   if(!L1.length)return `<p>Finis une leçon : elle s'affiche ici.</p>`;
   const f=L1.filter(x=>x.n),k=L1.filter(x=>!x.n);
   return (f.length?`<div class="cp-t frag">À revoir · ${f.length}</div><div class="cps">${f.map(x=>`<button class="cp frag" data-u="${x.u}" data-l="${x.i}">${x.t}</button>`).join("")}</div>`:"")+(k.length?`<div class="cp-t">Acquis · ${k.length}</div><div class="cps">${k.map(x=>`<span class="cp">${x.t}</span>`).join("")}</div>`:"");
@@ -562,7 +573,7 @@ function renderProfile(){
   $$("#prof .cp.frag").forEach(b=>b.onclick=()=>startTraining(+b.dataset.u,+b.dataset.l));
   $("#r-go").onclick=()=>{const r=restore($("#r-code").value,$("#r-name").value);if(!r.ok){$("#r-out").textContent=r.why;return}renderPath();show("path");toast("Progression retrouvée.")};
   $("#p-name").oninput=e=>{S.name=e.target.value.slice(0,30);save();$("#p-code").textContent=progCode()};
-  $("#p-reset").onclick=()=>{const b=$("#p-reset");if(b.dataset.arm){S={xp:0,lessons:{},ex:{},weeks:[],year:S.year,name:S.name};save();renderProfile();toast("C'est reparti.");return}b.dataset.arm="1";b.textContent="Sûr ? Appuie encore pour effacer";setTimeout(()=>{delete b.dataset.arm;b.textContent="Repartir de zéro"},3000)};
+  $("#p-reset").onclick=()=>{const b=$("#p-reset");if(b.dataset.arm){S={xp:0,lessons:{},ex:{},weeks:[],year:S.year,name:S.name,v2:1};save();renderProfile();toast("C'est reparti.");return}b.dataset.arm="1";b.textContent="Sûr ? Appuie encore pour effacer";setTimeout(()=>{delete b.dataset.arm;b.textContent="Repartir de zéro"},3000)};
 }
 
 // ---------- démarrage ----------

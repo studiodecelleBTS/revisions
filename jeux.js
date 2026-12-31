@@ -11,7 +11,7 @@ const ICO={
 // ---------- chapitres joués ----------
 const ouverts=()=>UNITS.filter(u=>u.open&&u.lessons.length);
 function chap(){const s=S();if(Array.isArray(s.jc)&&s.jc.length)return s.jc.filter(i=>unit(i));const b=ouverts().filter(u=>u.lessons.some((l,i)=>s.lessons[u.id+"-"+i])).map(u=>u.id);return b.length?b:[ouverts().find(u=>u.year===s.year).id]}
-const exos=ids=>ids.flatMap(id=>unit(id).lessons.flatMap((l,i)=>l.ex.map((e,j)=>({...e,id:`${id}-${i}-${j}`,u:id}))));
+const exos=ids=>ids.flatMap(id=>unit(id).lessons.flatMap((l,i)=>l.ex.map(e=>({...e,u:id}))));
 const repos=k=>Date.now()-((S().jv||{})[k]||0)<J;
 function juste(k){const s=S();s.jv=s.jv||{};const neuf=!repos(k);s.jv[k]=Date.now();for(const x in s.jv)if(Date.now()-s.jv[x]>J)delete s.jv[x];return neuf}
 function rate(e){if(!e.id)return;const s=S(),r=s.ex[e.id]||{w:0,n:0,last:0};r.n++;r.last=Date.now();r.w=Math.min(5,r.w+2);s.ex[e.id]=r}
