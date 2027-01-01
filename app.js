@@ -121,8 +121,8 @@ function renderPath(){
   const FL='<svg class="fl" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',PLAY='<span class="play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
   // le haut de l'accueil : la mascotte, debout sur la feuille ; puis son niveau ; puis la leçon du moment
   $("#cov").innerHTML=PS.couv();PS.peins($("#cov"));$$("#cov button").forEach(b=>b.onclick=()=>PS.ouvre());
-  const nv=add(PS.carte(),"today niv");nv.firstChild.onclick=()=>PS.ouvre();
-  const hero=(img,ov,h,b,a)=>{const u=unit(img),li=nextLesson(u);COUV=img;return add(`<button class="cta" data-a="${a}"><span class="ct"><span class="ov">${ov}</span><b>${h}</b></span>${PLAY}<span class="hseg" aria-hidden="true">${u.lessons.map((l,i)=>`<i class="${S.lessons[lid(u.id,i)]?"f":i===li?"c":""}"></i>`).join("")}</span><small>${b}</small></button>`).firstChild};
+  const nv=add(PS.carte(),"today niv");PS.peins(nv);nv.firstChild.onclick=()=>PS.ouvre();
+  const hero=(img,ov,h,b,a)=>{const u=unit(img),li=nextLesson(u);COUV=img;return add(`<button class="cta" data-a="${a}"><span class="ct"><span class="ov">${ov}</span><b>${h}</b></span>${PLAY}<span class="hseg" aria-hidden="true">${u.lessons.map((l,i)=>`<i class="${S.lessons[lid(u.id,i)]?"f":i===li?"c":""}"></i>`).join("")}</span></button>`).firstChild};
   if(inProg){const li=nextLesson(inProg);hero(inProg.id,`Chapitre ${inProg.id} · ${COURT[inProg.id]}`,inProg.lessons[li].t,`${anyDone?"Continuer":"Commencer"} · ${MIN} min`,"go").onclick=()=>startLesson(inProg.id,li)}
   else hero(units[0].id,"Tout est validé","On garde le rythme ?","S'entraîner","train").onclick=()=>startTraining();
   if(!anyDone)add(`<button class="cell"><span class="ci"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></span><div><b>J'ai déjà un code</b><small>Retrouver ma progression</small></div>${FL}</button>`).firstChild.onclick=()=>{renderProfile();show("prof");const c=$("#r-card");c.open=true;c.scrollIntoView({block:"center"})};

@@ -10,7 +10,7 @@ PIECES=[['tshirt','haut','Tee-shirt',1,0,0],
 ['tshirt_raye','haut','Rayé',1,0,0],
 ['sweat_capuche','haut','Capuche',1,0,5],
 ['debardeur','haut','Débardeur',1,0,11],
-['tshirt_oversize','haut','Oversize',1,1,10],
+['tshirt_oversize','haut','Tee-shirt large',1,1,10],
 ['polo','haut','Polo',1,5,9],
 ['sweat_col_rond','haut','Sweat',1,8,7],
 ['chemise','haut','Chemise',1,15,11],
@@ -152,7 +152,7 @@ NC=new Set(['ailes_metalliques','appareil_photo','baskets_lumineuses','cafe_empo
 /* saisons : nom, début, fin (mois-jour) */
 SAI={'v':['Saint-Valentin',207,221],'c':['Carnaval',210,310],'p':['Pâques',315,425],'e':['Été',601,831],'h':['Halloween',1020,1107],'n':['Noël',1201,1231],'a':['Nouvel An',1227,115],'x':['Examens',501,630]},
 CHE=[['Noir','#37302F'],['Brun','#5C3A28'],['Châtain','#8F6142'],['Blond','#E6C27E'],['Roux','#BB5B2E'],['Gris','#B9B5B3'],['Platine','#F1E9DA'],['Rose','#E58FA8'],['Bleu','#4E7FB5'],['Vert','#3F8F74'],['Lilas','#A58CC9'],['Rouge','#B43B2C']],PAL=c=>c==='chev'||c==='vis'?CHE:COUL,
-NIV=[['Le Galet',1,0],['Le Curieux',1,3],['Le Créatif',1,12],['Le Stratège',1,30],['La Légende',2,15]],TAILLE=[.74,.84,.94,1.02,1.06],
+NIV=[['Niveau 1',1,0],['Niveau 2',1,3],['Niveau 3',1,12],['Niveau 4',1,30],['Niveau 5',2,15]],TAILLE=[.8,.88,.95,1.02,1.06],
 LIBRE=['chev','tete','yeux','vis','tenue','sac','cein','cou','orei','main','dos','sol'],P=id=>PIECES.find(p=>p[0]===id),DE=c=>PIECES.filter(p=>p[1]===c);
 const neuve=y=>({m:1,c:0,k:0,w:{haut:['sweat_capuche',2],bas:['jean_droit',12],pied:['baskets',0]},y:y||1,lk:[]});
 const S=()=>A.S,av=()=>{const a=S().av;if(a&&!a.m){S().av=neuve(a.y);save()}return S().av},fait=(u,i)=>!!S().lessons[u.id+'-'+i],
@@ -176,18 +176,22 @@ function calques(v){const L=[],w=v.w,s=v.z<=320?360:720,t=w.tete&&w.tete[0],tota
  av1=k=>{const a=w[k];if(!a||DS.has(a[0]))return;if(!NC.has(a[0]))L.push(teinte(a[0]+'-c',PAL(k)[a[1]][1],s));L.push(charge(a[0]+'-f'))},
  der=k=>{const a=w[k];if(!a||!DO.has(a[0]))return;if(!NC.has(a[0]))L.push(teinte(a[0]+'-dc',PAL(k)[a[1]][1],s));L.push(charge(a[0]+'-df'))};
  der('dos');der('sac');if(!total)der('chev');der('cou');der('tete');
- L.push(teinte('corps-c',CORPS[v.c][1],s),charge('corps-f'),charge('visage-'+(v.e||v.n+1)));if(v.k&&v.n&&v.e!=='ok')L.push(charge('cils'));av1('vis');
+ L.push(teinte('corps-c',CORPS[v.c][1],s),charge('corps-f'),charge('v2-visage-'+(v.e||v.n+1)));if(v.k&&v.n&&v.e!=='ok')L.push(charge('cils'));av1('vis');
  if(w.tenue){av1('tenue');av1('pied')}else{const h=w.haut&&w.haut[0]==='trench';if(h){av1('bas');av1('haut');av1('pied')}else if(w.bas&&SUR.includes(w.bas[0])){av1('pied');av1('bas');av1('haut')}else{av1('bas');av1('pied');av1('haut')}av1('cein')}
- av1('sol');av1('dos');av1('sac');av1('cou');if(!total)av1('chev');av1('orei');if(!plein&&!v.np)L.push(charge('pousse-'+(v.n+1)));av1('yeux');av1('tete');av1('main');return Promise.all(L)}
+ av1('sol');av1('dos');av1('sac');av1('cou');if(!total)av1('chev');av1('orei');if(!plein&&!v.np)L.push(charge('v2-pousse-'+(v.n+1)));av1('yeux');av1('tete');av1('main');return Promise.all(L)}
 /* remplit tous les <canvas data-pp='…'> d'un bloc */
 function peins(R){R.querySelectorAll('canvas[data-pp]').forEach(async c=>{const t=c.dataset.pp;try{const v=JSON.parse(t),L=await calques(v);if(c.dataset.pp!==t)return;const[x,y,l,h]=v.r,z=v.z/l,T=v.r[3]>700?TAILLE[v.n]:1;c.width=v.z;c.height=Math.round(h*z);const k=c.getContext('2d');k.imageSmoothingQuality='high';k.scale(z,z);k.translate(-x,-y);k.translate(523,921);k.scale(T,T);k.translate(-523,-921);L.forEach(i=>k.drawImage(i,0,0,1024,1024));c.classList.add('la')}catch(e){}})}
 const PLEIN=[103,-44,840,1016],ETROIT=[233,-44,580,1016],TETE=[200,40,646,540],CADRE={chev:[190,90,666,690],tete:[200,20,646,480],yeux:[290,290,466,200],vis:[300,310,446,280],haut:[252,500,542,300],tenue:[252,500,542,440],bas:[310,690,426,250],cein:[330,640,386,170],pied:[310,728,426,216],cou:[250,490,546,320],orei:[230,400,592,240],sac:[260,500,570,380],main:[470,480,430,430],dos:[110,360,830,580],sol:[200,690,650,290]};
 const toile=(o={})=>{const a=av()||neuve(),v={c:a.c,k:a.k,np:a.np,w:a.w,n:niveau(),r:PLEIN,z:620,...o};return`<canvas data-pp='${JSON.stringify(v)}'></canvas>`},
 scene=(c='',o)=>`<div class="bul ${c} nv${(o&&o.n!=null?o.n:niveau())+1}"><i class="ray"></i><div class="pp">${toile(o)}</div></div>`;
 /* --- la prochaine récompense --- */
-function prochain(){const y=an(),e=etapes(y),c=[...NIV.map(n=>[n[1],n[2],n[0]]),...PIECES.filter(p=>p[3]===1||p[3]===2).map(p=>[p[3],p[4],p[2]])].filter(x=>x[0]===y),f=c.filter(x=>x[1]>e).sort((a,b)=>a[1]-b[1]);if(!f.length)return null;const de=Math.max(0,...c.map(x=>x[1]).filter(v=>v<=e));return{reste:f[0][1]-e,nom:f[0][2],pc:Math.round(100*(e-de)/(f[0][1]-de))}}
-const jauge=(pc,k,n)=>`<div class="pba"><i style="width:${Math.max(6,pc)}%"></i></div><small>Encore ${k} étape${k>1?'s':''} : ${n}</small>`,
-barre=()=>{const p=prochain();if(p)return jauge(p.pc,p.reste,p.nom);const v=u=>u.lessons.filter((l,i)=>fait(u,i)).length,R=UNITS.filter(u=>u.year===an()&&u.open&&u.lessons.length&&v(u)<u.lessons.length),u=R.find(v)||R[0];if(u){const n=u.lessons.length,f=v(u),o=NOMO[u.id-1];return jauge(100*f/n,n-f,o[0].toLowerCase()+o.slice(1))}return`<small>${an()===1?'La suite t’attend en 2e année.':'Tu as tout gagné. Bravo !'}</small>`};
+function prochain(){const y=an(),e=etapes(y),c=[...NIV.map((n,i)=>[n[1],n[2],'n',i]),...PIECES.filter(p=>p[3]===1||p[3]===2).map(p=>[p[3],p[4],'p',p])].filter(x=>x[0]===y),f=c.filter(x=>x[1]>e).sort((a,b)=>a[1]-b[1]);
+ if(f.length){const de=Math.max(0,...c.map(x=>x[1]).filter(v=>v<=e));return{k:f[0][1]-e,pc:100*(e-de)/(f[0][1]-de),t:f[0][2],o:f[0][3]}}
+ const v=u=>u.lessons.filter((l,i)=>fait(u,i)).length,R=UNITS.filter(u=>u.year===y&&u.open&&u.lessons.length&&v(u)<u.lessons.length),u=R.find(v)||R[0];if(u){const n=u.lessons.length,d=v(u);return{k:n-d,pc:100*d/n,t:'o',o:u.id}}return null}
+/* le prochain cadeau : une image, un nombre d'étapes, une barre */
+const barre=()=>{const p=prochain();if(!p)return`<span class="cad fin">${an()===1?'La suite en 2e année':'Tout est gagné. Bravo !'}</span>`;
+ const a=av(),im=p.t==='p'?toile({w:{...neuve().w,[p.o[1]]:[p.o[0],p.o[5]]},k:0,r:CADRE[p.o[1]],z:220}):p.t==='n'?toile({n:p.o,z:220,r:ETROIT}):`<img src="perso/o-${OBJ[p.o-1]}.webp" alt="">`;
+ return`<span class="cad"><i>${im}</i><span><strong>${p.t==='n'?'Il grandit':'Ton cadeau'}</strong><em>dans ${p.k} étape${p.k>1?'s':''}</em>${p.k>1?`<span class="pba"><i style="width:${Math.max(7,p.pc)}%"></i></span>`:""}</span></span>`};
 /* --- l'accueil : en grand --- */
 const FOND=['#FFE2D9','#FFE2D9','#CFECE5','#CFECE5','#FBE3B5'],fond=()=>FOND[niveau()];
 /* l'accueil : la mascotte en entier. Les chapitres : en gros plan, avec l'objet du chapitre. */
@@ -197,7 +201,7 @@ const TON=[['#FFE2D9','#FBCDBF'],['#CFECE5','#B2DDD3'],['#FBE3B5','#F5D08A'],['#
 const finis=()=>UNITS.filter(u=>u.lessons.length&&u.lessons.every((l,i)=>fait(u,i))).map(u=>u.id),NOMO=['La loupe','La cible','Le nuancier','L’affiche','L’ordinateur','Le téléphone','Les imprimés','L’ampoule','La tirelire','La caméra','Le mégaphone','La balance'];
 const couv=()=>`<div class="ach nv${niveau()+1}"><i class="ray"></i><i class="sol"></i><i class="omb"></i><button class="apo" aria-label="Habiller mon perso">${toile({z:820})}</button></div>`;
 function scn(ch){const u=UNITS.find(x=>x.id===ch),n=u.lessons.length,f=u.lessons.filter((l,i)=>fait(u,i)).length,r=n-f;return`<div class="scn" style="background:${TON[ch-1][0]}"><i class="rd" style="background:${TON[ch-1][1]}"></i><img class="sob" src="perso/o-${OBJ[ch-1]}.webp" alt=""><div class="sbu" style="--h:${[490,470,430,375,352][niveau()]}px;--b:${[-84,-90,-94,-88,-86][niveau()]}px">${toile({z:820,e:r?'':'ok'})}</div><p class="sdi">${!r?'Bravo !':!f?'On y va ?':r===1?'Plus qu’une !':`Encore ${r} !`}</p></div>`}
-const carte=()=>av()?`<button class="anv"><b>${NIV[niveau()][0]}</b><em class="ahab"><svg viewBox="0 0 24 24"><path d="M12 8.500V7.300c1.500-.3 2.300-1.300 2.300-2.500A2.300 2.300 0 0 0 9.700 4.600M12 8.500L3 15.200c-1.300 1-.7 2.800.9 2.800h16.200c1.600 0 2.200-1.800.9-2.800z"/></svg>L’habiller</em><span class="pn">Niveau ${niveau()+1}</span>${barre()}</button>`:'<button class="anv neuf"><b>Crée ton perso</b><em class="pill">C’est parti</em><small>Il grandit à chaque étape.</small></button>';
+const carte=()=>av()?`<button class="anv">${barre()}<em class="ahab"><svg viewBox="0 0 24 24"><path d="M12 8.500V7.300c1.500-.3 2.300-1.300 2.300-2.500A2.300 2.300 0 0 0 9.700 4.600M12 8.500L3 15.200c-1.300 1-.7 2.800.9 2.800h16.200c1.600 0 2.200-1.800.9-2.800z"/></svg>L’habiller</em></button>`:'<button class="anv neuf"><b>Crée ton perso</b><em class="pill">C’est parti</em><small>Il grandit à chaque étape.</small></button>';
 /* --- les autres pages : sa tête en haut, un mot dans le chapitre, sa réaction aux réponses --- */
 const tete=e=>toile({r:TETE,z:260,e});
 function tetes(){$$('[data-tetp]').forEach(b=>{b.hidden=!av();if(av()){b.innerHTML=tete();peins(b);b.onclick=()=>ouvre()}})}
@@ -223,11 +227,11 @@ const quitte=()=>{if(S().av&&S().av.tmp)delete S().av;neuf=false;const b={train:
 /* --- fin d'une étape --- */
 const photo=()=>av()?{g:gagnees(),n:niveau(),f:finis()}:null;
 function gains(v){if(!v||!av())return null;const n=niveau(),L=[...gagnees()].filter(i=>!v.g.has(i));av().lk=[...gagnees()];save();return{n0:v.n,n,L,C:finis().filter(i=>!v.f.includes(i))}}
-const bilan=()=>!av()?'':`<div class="prw">${scene('mini',{e:'ok'})}<div class="ptx"><small class="pn">Niveau ${niveau()+1}</small><b>${NIV[niveau()][0]}</b>${barre()}</div></div>`;
+const bilan=()=>!av()?'':`<div class="prw">${scene('mini',{e:'ok'})}<div class="ptx"><b>${NIV[niveau()][0]}</b>${barre()}</div></div>`;
 /* la transformation, en plein écran */
 function fete(g){if(!g)return;const F=[];if(g.n>g.n0)F.push(['n']);g.C.forEach(i=>F.push(['o',0,i]));if(g.L.length>1)F.push(['m',0,0,g.L.map(P)]);else g.L.forEach(i=>F.push(['p',P(i)]));if(!F.length)return;$$('.pfe').forEach(x=>x.remove());let i=0;const t=document.createElement('div');t.className='pfe';t.setAttribute('role','dialog');t.setAttribute('aria-modal','true');document.body.appendChild(t);
  const ecr=()=>{const[k,p,c,lot]=F[i],a=av(),der=i===F.length-1,w=p&&{...a.w,[p[1]]:[p[0],p[5]]};if(p&&(p[1]==='yeux'||p[1]==='vis'||p[1]==='orei'))delete w.tete;if(p&&/haut|bas|cein/.test(p[1]))delete w.tenue;
-  t.innerHTML=`<div class="pfi">${k==='m'?`<div class="pfm n${Math.min(4,lot.length)}">${lot.slice(0,4).map(q=>`<div>${toile({w:{...neuve().w,[q[1]]:[q[0],q[5]]},r:CADRE[q[1]],z:300})}<b>${q[2]}</b></div>`).join('')}</div>`:k==='o'?`<div class="pfo"><img src="perso/o-${OBJ[c-1]}.webp" alt=""></div>`:`<div class="bul fet nv${g.n+1}"><i class="ray"></i><div class="pp av">${toile(k==='n'?{n:g.n0}:{})}</div><div class="pp ap">${toile(k==='n'?{}:{w,e:'ok'})}</div><i class="ecl"></i></div>`}<div class="pfc" aria-hidden="true">${calme()?'':Array.from({length:26},(_,j)=>`<i style="left:${Math.random()*100}%;background:${['#B43B2C','#E0876A','#CFECE5','#D9A43B'][j%4]};animation-delay:${(.7+Math.random()*.7).toFixed(2)}s"></i>`).join('')}</div><small>${k==='n'?'Niveau '+(g.n+1):k==='o'?'Nouveau dans ton atelier':'Nouveau dans ton placard'}</small><h2>${k==='n'?NIV[g.n][0]:k==='o'?NOMO[c-1]:k==='m'?lot.length+' nouveautés':p[2]}</h2><button class="btn" id="pf-ok">${k!=='p'?'Super':'Le porter'}</button>${k!=='p'?'':'<button class="lien" id="pf-no">Plus tard</button>'}</div>`;peins(t);vibre([20,60,20]);
+  t.innerHTML=`<div class="pfi">${k==='m'?`<div class="pfm n${Math.min(4,lot.length)}">${lot.slice(0,4).map(q=>`<div>${toile({w:{...neuve().w,[q[1]]:[q[0],q[5]]},r:CADRE[q[1]],z:300})}<b>${q[2]}</b></div>`).join('')}</div>`:k==='o'?`<div class="pfo"><img src="perso/o-${OBJ[c-1]}.webp" alt=""></div>`:`<div class="bul fet nv${g.n+1}"><i class="ray"></i><div class="pp av">${toile(k==='n'?{n:g.n0}:{})}</div><div class="pp ap">${toile(k==='n'?{}:{w,e:'ok'})}</div><i class="ecl"></i></div>`}<div class="pfc" aria-hidden="true">${calme()?'':Array.from({length:26},(_,j)=>`<i style="left:${Math.random()*100}%;background:${['#B43B2C','#E0876A','#CFECE5','#D9A43B'][j%4]};animation-delay:${(.7+Math.random()*.7).toFixed(2)}s"></i>`).join('')}</div><small>${k==='n'?'Il a grandi':k==='o'?'Nouveau dans ton atelier':'Nouveau dans ton placard'}</small><h2>${k==='n'?NIV[g.n][0]:k==='o'?NOMO[c-1]:k==='m'?lot.length+' nouveautés':p[2]}</h2><button class="btn" id="pf-ok">${k!=='p'?'Super':'Le porter'}</button>${k!=='p'?'':'<button class="lien" id="pf-no">Plus tard</button>'}</div>`;peins(t);vibre([20,60,20]);
   const suite=()=>{if(der)t.remove();else{i++;ecr()}};
   $('#pf-ok').onclick=()=>{if(p){a.w=w;save();const m=$('#rw-grade .prw');if(m){m.outerHTML=bilan();peins($('#rw-grade'))}}suite()};if($('#pf-no'))$('#pf-no').onclick=suite;$('#pf-ok').focus({preventScroll:true})};
  t.onkeydown=e=>e.stopPropagation();ecr()}
