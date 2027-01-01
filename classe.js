@@ -1,6 +1,6 @@
 /* ---------- L'échauffement (anciens chapitres) et la classe ----------
    CLASSE_URL : adresse du script Google (fin en /exec). Vide = pas de classe, le quiz marche quand même. */
-const CLASSE_URL="";
+const CLASSE_URL="https://script.google.com/macros/s/AKfycbw8uNCVsOK_N4OWNTUoVgIMtmHVnwkja0PtGB4wGcO9fvkKCKcTyu3tFIXyvGGoyg9yiQ/exec";
 const CL_NV={qcm:1,tf:1,pick:1,spot:1,sort:2,pairs:2,order:2,type:3,voc:4},CL_JOUR=864e5;
 /* une notion = une leçon ; les questions du bilan vont à la leçon dont elles viennent */
 const clNotion=(u,li)=>{const l=u.lessons[li];return l&&l.mix?null:u.id+"-"+li},clNotionDe=(u,e,li)=>{if(!u.lessons[li].mix)return u.id+"-"+li;const k=u.lessons.findIndex(l=>!l.mix&&l.ex.some(x=>x.src===e.src));return u.id+"-"+(k<0?li:k)};
