@@ -12,25 +12,25 @@
  "theme_color": "#FFFAF5",
  "icons": [
   {
-   "src": "icones/bloc2-192.png",
+   "src": "icones/mascotte-192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icones/bloc2-m192.png",
+   "src": "icones/mascotte-m192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "maskable"
   },
   {
-   "src": "icones/bloc2-512.png",
+   "src": "icones/mascotte-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icones/bloc2-m512.png",
+   "src": "icones/mascotte-m512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"

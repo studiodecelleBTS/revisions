@@ -476,7 +476,7 @@ function renderInstall(steps){
   else if(ios)h=`<h1>Installe l'appli</h1><p>3 touches. Une seule fois.</p><ol class="steps">${STEP("share","Touche Partager","Pas visible ? Touche d'abord •••.")}${STEP("row","Sur l'écran d'accueil","Fais défiler la liste.")}${STEP("add","Touche Ajouter")}</ol>`;
   else h=`<h1>Installe l'appli</h1><p>Une icône. Même sans réseau.</p>${steps?ANDROID:`<button class="btn" id="i-go">Installer</button>`}`;
   const begun=ios&&!installed&&Object.keys(S.lessons).length;
-  box.innerHTML=`<img class="i-ico" src="icones/bloc2-192.png" alt="">${h}${begun?`<div class="i-code"><b>Déjà commencé ?</b> ${progCode()?`Note ton code : <span>${progCode()}</span>`:`Prends d'abord ton code dans le Carnet.`}</div>`:""}<button class="btn ghost" id="i-skip">${installed?"Rester ici":"Plus tard"}</button>`;
+  box.innerHTML=`<img class="i-ico" src="icones/mascotte-192.png" alt="">${h}${begun?`<div class="i-code"><b>Déjà commencé ?</b> ${progCode()?`Note ton code : <span>${progCode()}</span>`:`Prends d'abord ton code dans le Carnet.`}</div>`:""}<button class="btn ghost" id="i-skip">${installed?"Rester ici":"Plus tard"}</button>`;
   $("#i-skip").onclick=()=>{try{localStorage.setItem(IKEY,"1")}catch(e){}renderPath();show("path")};
   const g=$("#i-go");if(g)g.onclick=async()=>{const p=promptEv;if(!p){renderInstall(true);return}promptEv=null;p.prompt();let c;try{c=await p.userChoice}catch(e){}if(!installed&&!(c&&c.outcome==="accepted"))renderInstall(true)};
   const c=$("#i-copy");if(c)c.onclick=async()=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);toast("Lien copié.")}catch(e){const m=box.querySelector(".mini");m.textContent=u;m.style.userSelect="all"}};
@@ -485,7 +485,7 @@ function wantInstall(){return !standalone()&&!instOff()&&(isIOS()||isAndroid())}
 function installCard(){
   if(standalone()||installed||!(promptEv||isIOS()||isAndroid()))return null;
   const c=document.createElement("div");c.className="today";
-  c.innerHTML=`<div class="tcard i-card"><img src="icones/bloc2-192.png" alt=""><b>L'appli sur ton écran</b><button class="pill">Installer</button></div>`;
+  c.innerHTML=`<div class="tcard i-card"><img src="icones/mascotte-192.png" alt=""><b>L'appli sur ton écran</b><button class="pill">Installer</button></div>`;
   c.querySelector(".pill").onclick=()=>{renderInstall();show("inst")};
   return c;
 }
