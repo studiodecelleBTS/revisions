@@ -104,7 +104,7 @@ function bumpWeek(){const w=weekId(),n=weekCount();S.wk={w,n:n+1}}
 // accueil = les chapitres ; chaque chapitre a sa page (#u4), avec son parcours
 let CH=0,COUV=1,YH=0,RETOUR=false;const base=()=>location.pathname+location.search;
 function goHome(){RETOUR=ICI==="chap";const ch=CH;try{if(location.hash)history.replaceState(null,"",base())}catch(e){}renderPath();CH=ch;show("path");CH=0}
-function openUnit(id,sansHisto){const u=unit(id);if(!u||!u.lessons.length)return goHome();if(isOn("path"))YH=scrollY;CH=id;S.year=u.year;save();
+function openUnit(id,sansHisto){const u=unit(id);if(!u||!u.lessons.length)return goHome();const ech=(isOn("path")||sansHisto)&&CL.afaire(id);if(ech)setTimeout(()=>{if(isOn("chap")&&$("#voile").hidden)CL.propose(id)},650);if(isOn("path"))YH=scrollY;CH=id;S.year=u.year;save();
   try{if(!sansHisto&&location.hash!=="#u"+id)history.pushState({u:id},"","#u"+id)}catch(e){}
   renderChap();show("chap")}
 function renderChap(){const u=unit(CH),P=$("#chap");$("#chap-n").textContent="Chapitre "+u.id;P.innerHTML="";dessineUnit(u,P);PS.peins(P)}
@@ -123,10 +123,9 @@ function renderPath(){
   $("#cov").innerHTML=PS.couv();PS.peins($("#cov"));if($("#cov .ahab")){$("#cov .ahab").onclick=()=>PS.ouvre();PS.doigt($("#cov .apo"),$("#cov .apo .tl"))}else $("#cov .apo").onclick=()=>PS.ouvre();
   const nc=PS.carte();if(nc)add(nc,"today niv").firstChild.onclick=()=>PS.ouvre();
   const hero=(img,ov,h,b,a)=>{const u=unit(img),li=nextLesson(u);COUV=img;return add(`<button class="cta" data-a="${a}"><span class="ct"><span class="ov">${ov}</span><b>${h}</b></span>${PLAY}<span class="hseg" aria-hidden="true">${u.lessons.map((l,i)=>`<i class="${S.lessons[lid(u.id,i)]?"f":i===li?"c":""}"></i>`).join("")}</span></button>`).firstChild};
-  if(inProg){const li=nextLesson(inProg);hero(inProg.id,`Chapitre ${inProg.id} · ${COURT[inProg.id]}`,inProg.lessons[li].t,`${anyDone?"Continuer":"Commencer"} · ${MIN} min`,"go").onclick=()=>startLesson(inProg.id,li)}
+  if(inProg){const li=nextLesson(inProg);hero(inProg.id,`Chapitre ${inProg.id} · ${COURT[inProg.id]}`,inProg.lessons[li].t,`${anyDone?"Continuer":"Commencer"} · ${MIN} min`,"go").onclick=()=>CL.afaire(inProg.id)?openUnit(inProg.id):startLesson(inProg.id,li)}
   else hero(units[0].id,"Tout est validé","On garde le rythme ?","S'entraîner","train").onclick=()=>startTraining();
   if(!anyDone)add(`<button class="cell"><span class="ci"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></span><div><b>J'ai déjà un code</b><small>Retrouver ma progression</small></div>${FL}</button>`).firstChild.onclick=()=>{renderProfile();show("prof");const c=$("#r-card");c.open=true;c.scrollIntoView({block:"center"})};
-  {const q=CL.etat();if(CL.utile()&&(!q||!q.fait))add(`<button class="cell qdc ${CL.seance()?"vif":""}" data-a="ouv"><span class="ci o"><svg viewBox="0 0 24 24"><path d="M13 2.500L4.500 14H11l-1 7.500L19 10h-6.500z"/></svg></span><div><b>Je révise</b><small>${q?`Reprendre · ${q.i}/${q.n}`:"10 questions"}</small></div>${FL}</button>`).firstChild.onclick=()=>CL.jouer()}
   if(due)add(`<button class="cell" data-a="err"><span class="ci r"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></span><div><b>À revoir : ${fragiles()[0].t}</b><small>${due} erreur${due>1?"s":""} · 2 min</small></div>${FL}</button>`).firstChild.onclick=()=>startErreurs();
   if(CL.actif&&!CL.dedans)add(`<button class="cell"><span class="ci"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.500"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M16 6a3 3 0 0 1 0 6M18 14c2 .7 3 2.700 3 6"/></svg></span><div><b>Rejoins ta classe</b><small>Avec le code de ta prof</small></div>${FL}</button>`).firstChild.onclick=()=>{renderProfile();show("prof");$(".cla").scrollIntoView({block:"center"})};
   const ic=installCard();if(ic)P.appendChild(ic);
@@ -263,7 +262,7 @@ function renderReviser(){
 }
 // retour de « Face au jury » : on revient dans Réviser
 addEventListener("pageshow",e=>{try{if(!sessionStorage.getItem("versjury"))return;sessionStorage.removeItem("versjury");if(!e.persisted){renderReviser();show("train")}}catch(x){}});
-function lancer(queue,title,mode,duel){L={duel,defi:mode==="defi",jeu:mode==="defi"||mode==="duel",ouv:mode==="ouv",uid:0,li:-1,title,queue:parNiveau(queue),idx:0,total:queue.length,ok1:0,seen:{},again:{},mode:"train",exam:mode==="exam",per:{}};show("ex");renderEx()}
+function lancer(queue,title,mode,duel,ech){L={duel,ech,defi:mode==="defi",jeu:mode==="defi"||mode==="duel",ouv:mode==="ouv",uid:0,li:-1,title,queue:parNiveau(queue),idx:0,total:queue.length,ok1:0,seen:{},again:{},mode:"train",exam:mode==="exam",per:{}};show("ex");renderEx()}
 const tous=u=>u.lessons.flatMap((l,i)=>l.ex.map(e=>({...e,u:u.id,li:i})));
 const fragiles=()=>UNITS.filter(u=>u.open).flatMap(u=>u.lessons.map((l,i)=>({u:u.id,i,t:l.mix?"Bilan du chapitre":l.t,n:l.ex.reduce((s,e,j)=>s+((S.ex[e.id]||{}).w||0),0)}))).filter(x=>x.n).sort((a,b)=>b.n-a.n);
 function startErreurs(u0,i0){const p=UNITS.filter(u=>u.open).flatMap(tous).filter(e=>typeof u0!=="number"||(e.u===u0&&e.li===i0)).filter(e=>(S.ex[e.id]||{}).w>0).sort((a,b)=>S.ex[b.id].w-S.ex[a.id].w).slice(0,10);if(!p.length){toast("Aucune erreur à revoir.");return}lancer(p,"Mes erreurs","err")}
@@ -429,7 +428,7 @@ function finish(){
   $("#s-rw").classList.toggle("deblo",!!unitJustDone);$("#s-rw").classList.toggle("sansguide",!!L.exam);
   $("#rw-grade").innerHTML=(S.av?"":monte?`<div class="promo"><span>Promotion dans l'agence</span><s>${avant}</s><b>${gr.name}</b></div>`:unitJustDone?`<div class="grade"><b>${gr.name}</b><div><i style="--w:${gr.pc}%"></i></div><span>${gr.txt}</span></div>`:"")+(L.exam?`<div class="parch">${Object.entries(L.per).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([u,p])=>`<div><b>${u}. ${COURT[u]}</b><span><i style="width:${100*p[0]/p[1]}%"></i></span><em>${p[0]}/${p[1]}</em></div>`).join("")}</div>`:"");
   $("#rw-grade").insertAdjacentHTML("beforeend",PS.bilan());PS.peins($("#rw-grade"));
-  $("#rw-title").textContent=L.ouv?"Bien révisé !":L.exam?"Révision finie":unitJustDone?"Badge débloqué !":(L.mode==="train"?"Entraînement fini":"Leçon terminée");
+  $("#rw-title").textContent=L.ouv?"Bien échauffé !":L.exam?"Révision finie":unitJustDone?"Badge débloqué !":(L.mode==="train"?"Entraînement fini":"Leçon terminée");
   $("#rw-sub").textContent=L.ouv?(CL.arevoir().length?"À revoir : "+CL.arevoir().join(", ")+".":"Tout est juste !"):unitJustDone?u.title:(L.exam?(w=>w[1][0]<w[1][1]?"À revoir d'abord : chapitre "+w[0]+", "+COURT[w[0]]+".":"Tout est juste !")(Object.entries(L.per).sort((x,y)=>x[1][0]/x[1][1]-y[1][0]/y[1][1])[0]):L.mode==="train"?"Les notions ratées reviendront plus souvent.":(u?u.lessons[L.li].t:""));
   $("#rw-bt").textContent=unitJustDone?"Bravo":(L.ok1===L.total?"Sans faute":"Le conseil");
   $("#rw-tip").textContent=unitJustDone?"Tout le chapitre tient. Reviens le visiter dans une semaine avec un entraînement, c'est là que ça devient durable.":(L.ok1===L.total?"Rien à redire. La prochaine leçon t'attend sur le parcours.":TIPS[Math.random()*TIPS.length|0]);
@@ -439,13 +438,13 @@ function finish(){
   $("#rw-btn").textContent=unitJustDone?"Retour au parcours":"Continuer";
   const c=$("#confetti");c.innerHTML="";if(L.ok1>=L.total*0.7||unitJustDone||monte){const cols=["#B43B2C","#E0876A","#CFECE5","#D9A43B","#124942"];for(let i=0;i<36;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.background=cols[i%5];s.style.animationDelay=(Math.random()*.8+(chest?1.1:0))+"s";c.appendChild(s)}}
   show("rw");clearTimeout(finish.t);finish.t=setTimeout(()=>{if(!isOn("ex"))PS.fete(pg)},calme()?300:1900);
-  $("#rw-btn").onclick=()=>{if(L.jeu){JX.aller();return}if(L.exam){renderReviser();show("train");return}if(L.uid)openUnit(L.uid);else goHome()};
+  $("#rw-btn").onclick=()=>{if(L.jeu){JX.aller();return}if(L.exam){renderReviser();show("train");return}if(L.uid||L.ech)openUnit(L.uid||L.ech);else goHome()};
   $("#rw-again").onclick=()=>{const wrong=L.queue.filter((e,i)=>i<L.total&&(S.ex[e.id]||{}).w>0);const uniq=[...new Map(wrong.map(e=>[e.id,e])).values()];if(!uniq.length){toast("Tout est juste !");return}L={uid:L.uid,li:L.li,title:L.title,queue:uniq,idx:0,total:uniq.length,ok1:0,seen:{},again:{},mode:"train"};show("ex");renderEx()};
 }
 const closeQuit=()=>{$("#quit").hidden=true;$("#ex-quit").focus()};
 $("#ex-quit").onclick=()=>{$("#quit").hidden=false;$("#q-stay").focus()};
 $("#q-stay").onclick=closeQuit;$("#quit").onclick=ev=>{if(ev.target.id==="quit")closeQuit()};$("#quit").onkeydown=ev=>{ev.stopPropagation();if(ev.key==="Escape")closeQuit()};
-const sortir=()=>{$("#quit").hidden=true;document.onkeydown=null;if(L.jeu)JX.aller();else if(L.exam){renderReviser();show("train")}else if(L.uid)openUnit(L.uid);else goHome()};
+const sortir=()=>{$("#quit").hidden=true;document.onkeydown=null;if(L.jeu)JX.aller();else if(L.exam){renderReviser();show("train")}else if(L.uid||L.ech)openUnit(L.uid||L.ech);else goHome()};
 $("#q-go").onclick=sortir;$("#chap-back").onclick=goHome;
 // bouton retour du téléphone
 addEventListener("popstate",ev=>{SANS=!!ev.hasUAVisualTransition;const m=location.hash.match(/^#u(\d+)$/);
