@@ -38,12 +38,12 @@ function composer(){const s=S(),{u,li}=ou(),su=e=>{const r=s.ex[e.id];return!!(r
     L.filter(n=>n.w).sort((a,b)=>b.w-a.w).forEach(n=>{if(err<2&&va(n,1))err++});L.sort((a,b)=>b.ret-a.ret).forEach(n=>va(n));
     if(pris.length<10)mel(avant.flatMap(x=>x.lessons.flatMap((l,i)=>l.ex.map(e=>[e,x,i]))),Math.random).sort((a,b)=>nb(a[0])-nb(b[0])).forEach(([e,x,i])=>{if(pris.length<10)prend(e,x,i)})}
   return pris}
-const etat=()=>{const q=S().qd;return q&&q.j===auj()?{fait:q.i>=q.ids.length,i:q.i,n:q.ids.length,ok:q.ok}:null};
+const etat=()=>{const q=S().qd;if(q&&q.i>=q.ids.length&&!q.f)fini();return q&&q.j===auj()?{fait:q.i>=q.ids.length,i:q.i,n:q.ids.length,ok:q.ok}:null};
 async function jouer(){const s=S();let q=s.qd&&s.qd.j===auj()?s.qd:null;if(q&&q.i>=q.ids.length){A.toast("Déjà fait. À demain !");return}
   if(!q){if(s.cl&&CLASSE_URL)try{const r=await Promise.race([clAppel({a:"regl",c:s.cl.c}),new Promise((_,n)=>setTimeout(n,2500))]);s.cl.regl=r.regl}catch(e){}const P=A.ordre(composer());q=s.qd={j:auj(),ids:P.map(e=>e.id),i:0,ok:0};save()}
   const P=q.ids.slice(q.i).map(id=>{for(const u of UNITS)for(let i=0;i<u.lessons.length;i++){const e=u.lessons[i].ex.find(x=>x.id===id);if(e)return{...e,u:u.id,li:i}}}).filter(Boolean);
   if(!P.length){q.i=q.ids.length;save();return}envoyer(1);A.lancer(P,"Quiz du cours","ouv")}
-function fini(){const s=S(),y=s.av&&s.av.y||s.year||1;s.qz=s.qz||{};s.qz[y]=(s.qz[y]||0)+1;if(s.qd)s.qd.i=s.qd.ids.length;save();envoyer(1)}
+function fini(){const s=S();if(s.qd&&s.qd.f)return;if(s.qd)s.qd.f=1;const y=s.av&&s.av.y||s.year||1;s.qz=s.qz||{};s.qz[y]=(s.qz[y]||0)+1;if(s.qd)s.qd.i=s.qd.ids.length;save();envoyer(1)}
 // ---------- la carte du Carnet ----------
 const carte=()=>{if(!CLASSE_URL)return"";const c=S().cl;return c?`<div class="card cla"><h3>Ma classe</h3><p><b>${c.nom||c.c}</b> · ${c.p.replace(/[<>&"]/g,"")}</p><button class="lienc" id="cl-sort">Quitter la classe</button></div>`:`<div class="card cla"><h3>Ma classe</h3><input id="cl-p" maxlength="20" placeholder="Ton prénom" value="${(S().name||"").replace(/[<>&"]/g,"")}"><input id="cl-c" maxlength="12" placeholder="Code de la classe" autocapitalize="characters" autocomplete="off"><button class="btn vert" id="cl-ok">Rejoindre</button><p class="cle" id="cl-e"></p><p class="clp">Ta prof voit ton prénom, ton perso et tes réponses.</p></div>`};
 function brancher(re){const o=document.getElementById("cl-ok"),z=document.getElementById("cl-sort"),v=i=>document.getElementById(i);if(o)o.onclick=async()=>{o.disabled=true;v("cl-e").textContent="";try{await rejoindre(v("cl-p").value,v("cl-c").value);A.toast("Bienvenue !");re()}catch(e){v("cl-e").textContent=e.net===false||/prénom/.test(e.message)?e.message:"Pas de réseau. Réessaie.";o.disabled=false}};
