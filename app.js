@@ -174,6 +174,9 @@ function dessineUnit(u,P){
       br.innerHTML=`<div class="badge ${dn?"reveal":"lock"}">${badgeSVG(u,dn)}</div><div class="badge-cap">${dn?"Badge obtenu":"Badge à gagner"}<small>${dn?(unitGolden(u)?"Compétence fraîche":"À rafraîchir : un entraînement"):"Termine le bilan du chapitre"}</small></div>`;
       if(dn){br.style.cursor="pointer";br.onclick=()=>startTraining(u.id)}
       trail.appendChild(br);
+      // la mascotte est le pion : à côté de l'étape en cours, ou du badge quand tout est fini ; elle avance depuis sa dernière place
+      const pn=PS.pion();if(pn){const q=i=>i<n?[xs[i]+(xs[i]>W/2?62:-62),ys[i]+34]:[W/2-96,ys[n]+44],k=nxt<0?n:nxt,[px,py]=q(k),b=document.createElement("button");b.className="pion"+(k<n&&xs[k]>W/2?" dr":"");b.setAttribute("aria-label",k<n?"Commencer l'étape en cours":"S'entraîner");b.style.left=px/W*100+"%";b.style.top=py+"px";b.innerHTML=pn;b.onclick=()=>k<n?startLesson(u.id,k):startTraining(u.id);trail.appendChild(b);
+        S.pi=S.pi||{};const o=S.pi[u.id];if(o!==k){S.pi[u.id]=k;save();if(o>=0&&o<k&&!calme()){const[ox,oy]=q(o),dx=ox-px,dy=oy-py;b.animate([{transform:`translate(calc(-50% + ${dx}px),calc(-100% + ${dy}px))`},{transform:`translate(calc(-50% + ${dx/2}px),calc(-100% + ${dy/2-46}px)) rotate(${dx<0?8:-8}deg)`,offset:.5},{transform:"translate(-50%,-100%)"}],{duration:750,delay:650,easing:"cubic-bezier(.4,0,.3,1)",fill:"backwards"})}}}
       el.appendChild(trail);
     }
     P.appendChild(el);

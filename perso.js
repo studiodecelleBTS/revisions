@@ -201,6 +201,7 @@ const carte=()=>av()?`<button class="anv"><b>${NIV[niveau()][0]}</b><em class="a
 /* --- les autres pages : sa tête en haut, un mot dans le chapitre, sa réaction aux réponses --- */
 const tete=e=>toile({r:TETE,z:260,e});
 function tetes(){$$('[data-tetp]').forEach(b=>{b.hidden=!av();if(av()){b.innerHTML=tete();peins(b);b.onclick=()=>ouvre()}})}
+const pion=()=>av()?toile({r:[143,-44,760,1016],z:300}):'';
 const reagit=ok=>av()?`<div class="prea ${ok?'oui':'non'}">${tete(ok?'ok':'ko')}</div>`:'';
 /* --- la page --- */
 let ong='haut',neuf=false,retour='';
@@ -236,4 +237,4 @@ const lis=n=>{const met=(c,i)=>{const p=DE(c)[i];if(p)a.w[c]=[p[0],p[5]]};let a;
  if(n>>19&1){a=neuve(n>>18&1?2:1);a.c=n>>15&7;a.k=n>>14&1;met('haut',n>>10&15);met('bas',n>>7&7);met('pied',n>>4&7);return a}
  if(!(n>>18&1))return neuve(n>>16&1?2:1);
  a=neuve(n>>17&1?2:1);a.c=n>>14&7;a.k=n>>13&1;if(n>>9&15)met('chev',(n>>9&15)-1);met('haut',n>>4&31);met('bas',n&15);return a};
-return{carte,couv,fond,ouvre,quitte,peins,photo,gains,bilan,fete,code,lis,tetes,scn,teinte1,reagit}};
+return{carte,pion,couv,fond,ouvre,quitte,peins,photo,gains,bilan,fete,code,lis,tetes,scn,teinte1,reagit}};
