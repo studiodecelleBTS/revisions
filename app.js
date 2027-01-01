@@ -120,7 +120,7 @@ function renderPath(){
   const add=(h,c="today")=>{const d=document.createElement("div");d.className=c;d.innerHTML=h.trim();P.appendChild(d);return d};
   const FL='<svg class="fl" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',PLAY='<span class="play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
   // le haut de l'accueil : la mascotte, debout sur la feuille ; puis son niveau ; puis la leçon du moment
-  $("#cov").innerHTML=PS.couv();PS.peins($("#cov"));$$("#cov button").forEach(b=>b.onclick=()=>PS.ouvre());
+  $("#cov").innerHTML=PS.couv();PS.peins($("#cov"));if($("#cov .ahab")){$("#cov .ahab").onclick=()=>PS.ouvre();PS.doigt($("#cov .apo"),$("#cov .apo .tl"))}else $("#cov .apo").onclick=()=>PS.ouvre();
   const nc=PS.carte();if(nc)add(nc,"today niv").firstChild.onclick=()=>PS.ouvre();
   const hero=(img,ov,h,b,a)=>{const u=unit(img),li=nextLesson(u);COUV=img;return add(`<button class="cta" data-a="${a}"><span class="ct"><span class="ov">${ov}</span><b>${h}</b></span>${PLAY}<span class="hseg" aria-hidden="true">${u.lessons.map((l,i)=>`<i class="${S.lessons[lid(u.id,i)]?"f":i===li?"c":""}"></i>`).join("")}</span></button>`).firstChild};
   if(inProg){const li=nextLesson(inProg);hero(inProg.id,`Chapitre ${inProg.id} · ${COURT[inProg.id]}`,inProg.lessons[li].t,`${anyDone?"Continuer":"Commencer"} · ${MIN} min`,"go").onclick=()=>startLesson(inProg.id,li)}
@@ -401,7 +401,7 @@ function check(){
   if(L.duel&&ok){if(first)L.ok1++}else{const r=S.ex[e.id]||{w:0,n:0,last:0};r.n++;r.last=Date.now();if(ok){if(first)L.ok1++;r.w=Math.max(0,r.w-1)}else{r.w=Math.min(5,r.w+2);if(!L.duel&&(L.again[e.id]||0)<2){L.again[e.id]=(L.again[e.id]||0)+1;L.queue.push(e)}}S.ex[e.id]=r}
   if(first)L.serie=ok?(L.serie||0)+1:0;$("#s-ex").classList.toggle("feu",(L.serie||0)>=3);
   if(ok&&first){const f=document.createElement("div"),cb=[3,5,8,12,16,20].includes(L.serie);f.className=cb?"xpfloat combo":"xpfloat";f.innerHTML=cb?`<svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-3-2-5-3-7-1 2-2 3-3 3 0-3-1-6-4-8 0 4-4 6-4 11 0 4 3 8 7 8z"/></svg>${L.serie} d'affilée`:"+"+XP_OK+" XP";$("#ex-body").appendChild(f);setTimeout(()=>f.remove(),cb?1500:900);if(cb)vibre([15,40,15,40,30]);flyStars()}
-  const fb=$("#fb");fb.className="fb "+(ok?"ok":"ko");fb.innerHTML=PS.reagit(ok)+`<b>${ok?["Bien joué !","Exact.","Oui !","Parfait."][Math.random()*4|0]:titre||"Pas tout à fait."}</b><span>${shown}${e.k==="voc"&&mots(e.w).join()===mots(e.m.map(t=>t[0]).join(" ")).join()?"":e.w||""}</span>`;
+  const fb=$("#fb");fb.className="fb "+(ok?"ok":"ko");fb.innerHTML=PS.reagit(ok,L.serie)+`<b>${ok?["Bien joué !","Exact.","Oui !","Parfait."][Math.random()*4|0]:titre||"Pas tout à fait."}</b><span>${shown}${e.k==="voc"&&mots(e.w).join()===mots(e.m.map(t=>t[0]).join(" ")).join()?"":e.w||""}</span>`;
   const F=$(".ex-foot");F.className="ex-foot feuille "+(ok?"ok":"ko");F.prepend(fb);PS.peins(fb);vibre(ok?15:[30,50,30]);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   const btn=$("#ex-btn");btn.disabled=false;btn.textContent="Continuer";btn.className="btn "+(ok?"vert":"");btn.onclick=()=>next();
   document.onkeydown=ev=>{if(ev.key==="Enter"){document.onkeydown=null;next()}};
