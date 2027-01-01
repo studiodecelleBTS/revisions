@@ -22,17 +22,17 @@ const tirer=(a,n,k)=>{const f=shuffle(a.filter(x=>!repos(k(x)))),v=shuffle(a.fil
 let CHOIX=false;
 function rendre(){
   const s=S(),ids=chap(),fait=s.defi===cle();
-  $("#jeux").innerHTML=`<button class="dj ${fait?"fait":""}" id="j-defi" ${fait?"disabled":""}><span><small>Défi du jour</small><b>${fait?"Réussi. À demain !":"3 questions"}</b></span><i>${fait?'<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>':'<svg class="pl" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg>'}</i></button>
+  $("#jeux").innerHTML=`<button class="cell jch" id="j-ch" aria-expanded="${CHOIX}"><div><b>${ids.length===1?`Chapitre ${ids[0]} · ${COURT[ids[0]]}`:`${ids.length} chapitres`}</b></div><em>${CHOIX?"OK":"Changer"}</em></button>
+  ${CHOIX?`<div class="jl">${ouverts().map(u=>`<button data-c="${u.id}" class="${ids.includes(u.id)?"on":""}" aria-pressed="${ids.includes(u.id)}">${u.id} · ${COURT[u.id]}</button>`).join("")}</div>`:""}
+  <button class="dj ${fait?"fait":""}" id="j-defi" ${fait?"disabled":""}><span><small>Défi du jour</small><b>${fait?"Réussi. À demain !":"3 questions"}</b></span><i>${fait?'<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>':'<svg class="pl" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg>'}</i></button>
   <button class="jv" id="j-course"><img src="jeu/v_course.webp" alt=""><img class="sc1" src="jeu/scooter.webp" alt=""><span><b>La course</b><small>${s.po?"Record : "+s.po:"Prends la bonne rue"}</small></span></button>
   <div class="jg">
-   <button class="jv" id="j-laby"><img src="jeu/v_laby.webp" alt=""><img class="lb1" src="jeu/coffre_f.webp" alt=""><span><b>Labyrinthe</b><small>${s.pl?"Record : "+s.pl:"4 coffres à ouvrir"}</small></span></button>
-   <button class="jv" id="j-bulles"><img src="jeu/bureau.webp" alt=""><img class="mg1" src="jeu/megaphone.webp" alt=""><img class="mg2" src="jeu/bulle.webp" alt=""><span><b>Les bulles</b><small>${s.pm?"Record : "+s.pm:"Vise juste"}</small></span></button>
+   <button class="jv" id="j-laby"><img src="jeu/v_laby.webp" alt=""><img class="lb1" src="jeu/coffre_f.webp" alt=""><span><b>Labyrinthe</b><small>${s.pl?"Record : "+s.pl:"Ouvre les 4 coffres"}</small></span></button>
+   <button class="jv" id="j-bulles"><img src="jeu/bureau.webp" alt=""><img class="mg1" src="jeu/megaphone.webp" alt=""><img class="mg2" src="jeu/bulle.webp" alt=""><span><b>Les bulles</b><small>${s.pm?"Record : "+s.pm:"Vise la bonne bulle"}</small></span></button>
    <button class="jv" id="j-duel"><img src="jeu/v_duel.webp" alt=""><span><b>Duel</b><small>Défie ton voisin</small></span></button>
-   <button class="jv" id="j-chrono"><img src="jeu/v_chrono.webp" alt=""><span><b>Chrono</b><small>${s.rc?"Record : "+s.rc:"60 secondes"}</small></span></button>
+   <button class="jv" id="j-chrono"><img src="jeu/v_chrono.webp" alt=""><span><b>Chrono</b><small>${s.rc?"Record : "+s.rc:"Réponds en 60 s"}</small></span></button>
   </div>
-  <button class="jv bas" id="j-paires"><img src="jeu/v_paires.webp" alt=""><span><b>Paires</b><small>${s.rp?"Record : "+s.rp+" coups":"Retrouve les duos"}</small></span></button>
-  <button class="cell jch" id="j-ch" aria-expanded="${CHOIX}"><div><b>${ids.length===1?`Chapitre ${ids[0]} · ${COURT[ids[0]]}`:`${ids.length} chapitres en jeu`}</b><small>${CHOIX?"Touche pour choisir":"Changer de chapitres"}</small></div>${FL}</button>
-  ${CHOIX?`<div class="jl">${ouverts().map(u=>`<button data-c="${u.id}" class="${ids.includes(u.id)?"on":""}" aria-pressed="${ids.includes(u.id)}">${u.id} · ${COURT[u.id]}</button>`).join("")}</div>`:""}`;
+  <button class="jv bas" id="j-paires"><img src="jeu/v_paires.webp" alt=""><span><b>Paires</b><small>${s.rp?"Record : "+s.rp+" coups":"Retrouve les duos"}</small></span></button>`;
   if(!fait)$("#j-defi").onclick=defi;$("#j-course").onclick=AR.course;$("#j-laby").onclick=AR.labyrinthe;$("#j-bulles").onclick=AR.bulles;$("#j-duel").onclick=menuDuel;$("#j-chrono").onclick=chrono;$("#j-paires").onclick=paires;
   const re=()=>{const y=scrollY;rendre();scrollTo(0,y)};
   $("#j-ch").onclick=()=>{CHOIX=!CHOIX;re();if(CHOIX)$(".jl").scrollIntoView({block:"center",behavior:calme()?"auto":"smooth"})};
