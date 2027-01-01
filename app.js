@@ -135,7 +135,7 @@ function renderPath(){
   q.querySelectorAll("button").forEach(b=>b.onclick=()=>openUnit(+b.dataset.u));
 }
 function dessineUnit(u,P){
-  const anyDone=Object.keys(S.lessons).length>0;
+
     const open=u.open&&u.lessons.length;
     const done=u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length;
     const el=document.createElement("div");el.className="unit";el.id="chap-"+u.id;
@@ -167,12 +167,12 @@ function dessineUnit(u,P){
         const ic=l.mix?`<svg viewBox="0 0 24 24">${TROPHY}</svg>`:st==="done"?`<svg viewBox="0 0 24 24">${CHECK}</svg>`:`<b>${i+1}</b>`;
         const tok=`<button class="md sobre ${st} ${l.mix?"mix":""}" style="left:${x}%" ${st==="lock"?"disabled":""} aria-label="${l.t}">${ic}</button>`;
         row.innerHTML=tok+`
-          <div class="lbl ${side} ${st}">${l.t}<small>${(l.mix?"":"Leçon "+(i+1)+" · ")+Math.min(LMAX,l.ex.length)+" exercices"+(st==="cur"&&anyDone?" + 1 rappel":"")}</small></div>`;
+          <div class="lbl ${side} ${st}">${l.t}</div>`;
         if(st!=="lock"){row.querySelector(".md").onclick=()=>startLesson(u.id,i);row.querySelector(".lbl").onclick=()=>startLesson(u.id,i);row.querySelector(".lbl").style.cursor="pointer"}
         trail.appendChild(row);
       });
       const br=document.createElement("div");br.className="badge-row";
-      br.innerHTML=`<div class="badge ${dn?"reveal":"lock"}">${badgeSVG(u,dn)}</div><div class="badge-cap">${dn?"Badge obtenu":"Badge à gagner"}<small>${dn?(unitGolden(u)?"Compétence fraîche":"À rafraîchir : un entraînement"):"Termine le bilan du chapitre"}</small></div>`;
+      br.innerHTML=`<div class="badge ${dn?"reveal":"lock"}">${badgeSVG(u,dn)}</div><div class="badge-cap">${dn?"Badge obtenu":"Badge à gagner"}${dn&&!unitGolden(u)?"<small>À rafraîchir</small>":""}</div>`;
       if(dn){br.style.cursor="pointer";br.onclick=()=>startTraining(u.id)}
       trail.appendChild(br);
       // la mascotte est le pion : à côté de l'étape en cours, ou du badge quand tout est fini ; elle avance depuis sa dernière place
