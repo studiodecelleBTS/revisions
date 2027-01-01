@@ -24,7 +24,7 @@ function rendre(){
   const s=S(),ids=chap(),qe=A.CL.etat(),fait=!!(qe&&qe.fait);
   $("#jeux").innerHTML=`<button class="cell jch" id="j-ch" aria-expanded="${CHOIX}"><div><b>${ids.length===1?`Chapitre ${ids[0]} · ${COURT[ids[0]]}`:`${ids.length} chapitres`}</b></div><em>${CHOIX?"OK":"Changer"}</em></button>
   ${CHOIX?`<div class="jl">${ouverts().map(u=>`<button data-c="${u.id}" class="${ids.includes(u.id)?"on":""}" aria-pressed="${ids.includes(u.id)}">${u.id} · ${COURT[u.id]}</button>`).join("")}</div>`:""}
-  <button class="dj ${fait?"fait":""}" id="j-defi" ${fait?"disabled":""}><span><small>Quiz du cours</small><b>${fait?"Fait. À demain !":qe?`Reprendre ${qe.i}/${qe.n}`:"10 questions"}</b></span><i>${fait?'<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>':'<svg class="pl" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg>'}</i></button>
+  <button class="dj ${fait?"fait":""}" id="j-defi" ${fait?"disabled":""}><span><small>Échauffement</small><b>${fait?"C'est fait !":qe?`Reprendre ${qe.i}/${qe.n}`:"5 questions"}</b></span><i>${fait?'<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>':'<svg class="pl" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg>'}</i></button>
   <button class="jv" id="j-course"><img src="jeu/v_course.webp" alt=""><img class="sc1" src="jeu/scooter.webp" alt=""><span><b>La course</b><small>${s.po?"Record : "+s.po:"Prends la bonne rue"}</small></span></button>
   <div class="jg">
    <button class="jv" id="j-laby"><img src="jeu/v_laby.webp" alt=""><img class="lb1" src="jeu/coffre_f.webp" alt=""><span><b>Labyrinthe</b><small>${s.pl?"Record : "+s.pl:"Ouvre les 4 coffres"}</small></span></button>
