@@ -1,6 +1,6 @@
 /* Le Studio · Révisions · consignes claires.
    Une question peut tomber dans l'échauffement, Réviser ou un jeu, hors de son chapitre : elle doit se comprendre toute seule.
-   Ces textes remplacent ceux des chapitres, par numéro de question (voir regroupe.js). Écrire ici toute nouvelle consigne. */
+   Ces textes remplacent ceux des chapitres, par numéro de question (voir regroupe.js). Les corrections suivantes sont dans relecture.js. */
 (function(){const C={
 "1-0-1":"Pour une veille, on garde ou on rejette cette source ?",
 "1-0-5":"Un collègue te donne un chiffre « de mémoire ». Ce chiffre…",
