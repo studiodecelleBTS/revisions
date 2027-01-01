@@ -432,6 +432,7 @@ function finish(){
   $("#rw-sub").textContent=L.ouv?(CL.arevoir().length?"À revoir : "+CL.arevoir().join(", ")+".":"Tout est juste !"):unitJustDone?u.title:(L.exam?(w=>w[1][0]<w[1][1]?"À revoir d'abord : chapitre "+w[0]+", "+COURT[w[0]]+".":"Tout est juste !")(Object.entries(L.per).sort((x,y)=>x[1][0]/x[1][1]-y[1][0]/y[1][1])[0]):L.mode==="train"?"Les notions ratées reviendront plus souvent.":(u?u.lessons[L.li].t:""));
   $("#rw-bt").textContent=unitJustDone?"Bravo":(L.ok1===L.total?"Sans faute":"Le conseil");
   $("#rw-tip").textContent=unitJustDone?"Tout le chapitre tient. Reviens le visiter dans une semaine avec un entraînement, c'est là que ça devient durable.":(L.ok1===L.total?"Rien à redire. La prochaine leçon t'attend sur le parcours.":TIPS[Math.random()*TIPS.length|0]);
+  $("#s-rw .guide img").src=L.ouv?"mascotte/prof-fini.webp":"ill/guide.png";$("#s-rw .guide").classList.toggle("pf",!!L.ouv);if(L.ouv){$("#rw-bt").textContent=L.ok1>=L.total*.7?"Tu vois, tu savais !":"C'est fait pour ça.";$("#rw-tip").textContent=L.ok1===L.total?"Là, tu m'impressionnes.":L.ok1>=L.total*.7?"On reprend le reste en cours.":"Mieux vaut se tromper ici. On en reparle en cours."}
   compte($("#rw-xp"),gained,"+");$("#rw-xp-total").textContent=S.xp;$("#rw-score").textContent=L.ok1+"/"+L.total;$("#rw-left").textContent=left;
   $("#rw-again").style.display=left?"block":"none";
   $("#rw-pa").hidden=!unitJustDone;$("#rw-pa").onclick=()=>JX.partager(u.id);

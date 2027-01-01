@@ -161,8 +161,7 @@
 "12-3-4":{items:[["L'e-mail de Zoé Martin",0],["Le nombre de visiteurs",1],["Une photo de visage",0],["Le total des ventes",1],["Un badge avec le nom",0]]},
 "12-3-6":{q:"À un événement, tu collectes des e-mails pour envoyer tes offres. Cite 2 règles du RGPD."},
 "12-4-0":{w:"Ses effets sur la société et sur l'environnement."},
-"12-4-1":{w:"Environnement, social, gouvernance : on les appelle aussi les critères ESG."},
-"12-4-6":{q:"Quels sont les 3 piliers de la RSE vus en cours ?",w:"Environnement, social, gouvernance. On les appelle aussi les critères ESG."},
+"12-4-1":{w:"La planète, les gens, l'argent bien géré."},
 "12-4-7":{q:"Un festival a compté 3 000 gobelets évités. Pour ne pas faire de greenwashing, il écrit…",c:["« 3 000 gobelets évités »","« Festival 100 % vert et propre »","« Festival sans impact »"]},
 "12-4-8":{w:"Planter des arbres ne suffit pas à le prouver."},
 "12-4-9":{w:"La critique, on y répond. Une menace, on la signale aussi."}
