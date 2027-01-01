@@ -126,8 +126,9 @@ function renderPath(){
   if(inProg){const li=nextLesson(inProg);hero(inProg.id,`Chapitre ${inProg.id} · ${COURT[inProg.id]}`,inProg.lessons[li].t,`${anyDone?"Continuer":"Commencer"} · ${MIN} min`,"go").onclick=()=>startLesson(inProg.id,li)}
   else hero(units[0].id,"Tout est validé","On garde le rythme ?","S'entraîner","train").onclick=()=>startTraining();
   if(!anyDone)add(`<button class="cell"><span class="ci"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></span><div><b>J'ai déjà un code</b><small>Retrouver ma progression</small></div>${FL}</button>`).firstChild.onclick=()=>{renderProfile();show("prof");const c=$("#r-card");c.open=true;c.scrollIntoView({block:"center"})};
+  {const q=CL.etat();if(!q||!q.fait)add(`<button class="cell qdc" data-a="ouv"><span class="ci o"><svg viewBox="0 0 24 24"><path d="M13 2.500L4.500 14H11l-1 7.500L19 10h-6.500z"/></svg></span><div><b>Quiz du cours</b><small>${q?`Reprendre · ${q.i}/${q.n}`:"10 questions · 8 min"}</small></div>${FL}</button>`).firstChild.onclick=()=>CL.jouer()}
   if(due)add(`<button class="cell" data-a="err"><span class="ci r"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></span><div><b>À revoir : ${fragiles()[0].t}</b><small>${due} erreur${due>1?"s":""} · 2 min</small></div>${FL}</button>`).firstChild.onclick=()=>startErreurs();
-  if(anyDone&&S.defi!==JX.cle())add(`<button class="cell" data-a="defi"><span class="ci o"><svg viewBox="0 0 24 24"><path d="M13 2.500L4.500 14H11l-1 7.500L19 10h-6.500z"/></svg></span><div><b>Défi du jour</b><small>3 questions · 1 min</small></div>${FL}</button>`).firstChild.onclick=()=>JX.defi();
+  if(CL.actif&&!CL.dedans)add(`<button class="cell"><span class="ci"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.500"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M16 6a3 3 0 0 1 0 6M18 14c2 .7 3 2.700 3 6"/></svg></span><div><b>Rejoins ta classe</b><small>Avec le code de ta prof</small></div>${FL}</button>`).firstChild.onclick=()=>{renderProfile();show("prof");$(".cla").scrollIntoView({block:"center"})};
   const ic=installCard();if(ic)P.appendChild(ic);
   const qs=units.filter(u=>u.open&&u.lessons.length);
   const q=add(`<h2 class="qh">Mes chapitres</h2><div class="quick">${qs.map(u=>{const d=u.lessons.filter((l,i)=>S.lessons[lid(u.id,i)]).length,n=u.lessons.length;return `<button data-u="${u.id}" aria-label="Chapitre ${u.id}, ${u.title}, ${d} leçons sur ${n}"><span class="qi ${d===n?"fait":d?"encours":""}">${u.id}</span><span class="qt"><b>${COURT[u.id]}</b><span class="qb"><i style="width:${100*d/n}%"></i></span></span>${d===n?`<em class="fini"><svg viewBox="0 0 24 24">${CHECK}</svg></em>`:`<em class="qn">${d}/${n}</em>`}${FL}</button>`}).join("")}</div>`);
@@ -262,7 +263,7 @@ function renderReviser(){
 }
 // retour de « Face au jury » : on revient dans Réviser
 addEventListener("pageshow",e=>{try{if(!sessionStorage.getItem("versjury"))return;sessionStorage.removeItem("versjury");if(!e.persisted){renderReviser();show("train")}}catch(x){}});
-function lancer(queue,title,mode,duel){L={duel,defi:mode==="defi",jeu:mode==="defi"||mode==="duel",uid:0,li:-1,title,queue:parNiveau(queue),idx:0,total:queue.length,ok1:0,seen:{},again:{},mode:"train",exam:mode==="exam",per:{}};show("ex");renderEx()}
+function lancer(queue,title,mode,duel){L={duel,defi:mode==="defi",jeu:mode==="defi"||mode==="duel",ouv:mode==="ouv",uid:0,li:-1,title,queue:parNiveau(queue),idx:0,total:queue.length,ok1:0,seen:{},again:{},mode:"train",exam:mode==="exam",per:{}};show("ex");renderEx()}
 const tous=u=>u.lessons.flatMap((l,i)=>l.ex.map(e=>({...e,u:u.id,li:i})));
 const fragiles=()=>UNITS.filter(u=>u.open).flatMap(u=>u.lessons.map((l,i)=>({u:u.id,i,t:l.mix?"Bilan du chapitre":l.t,n:l.ex.reduce((s,e,j)=>s+((S.ex[e.id]||{}).w||0),0)}))).filter(x=>x.n).sort((a,b)=>b.n-a.n);
 function startErreurs(u0,i0){const p=UNITS.filter(u=>u.open).flatMap(tous).filter(e=>typeof u0!=="number"||(e.u===u0&&e.li===i0)).filter(e=>(S.ex[e.id]||{}).w>0).sort((a,b)=>S.ex[b.id].w-S.ex[a.id].w).slice(0,10);if(!p.length){toast("Aucune erreur à revoir.");return}lancer(p,"Mes erreurs","err")}
@@ -399,6 +400,7 @@ function check(){
   $("#ex-body").dataset.r=ok?"ok":"ko";
   const first=!L.seen[e.id];L.seen[e.id]=true;if(first&&L.exam){const p=L.per[e.u]=L.per[e.u]||[0,0];p[1]++;if(ok)p[0]++}
   if(L.duel&&ok){if(first)L.ok1++}else{const r=S.ex[e.id]||{w:0,n:0,last:0};r.n++;r.last=Date.now();if(ok){if(first)L.ok1++;r.w=Math.max(0,r.w-1)}else{r.w=Math.min(5,r.w+2);if(!L.duel&&(L.again[e.id]||0)<2){L.again[e.id]=(L.again[e.id]||0)+1;L.queue.push(e)}}S.ex[e.id]=r}
+  if(first&&!L.duel)CL.note(e,ok,L.ouv?"q":"r");
   if(first)L.serie=ok?(L.serie||0)+1:0;$("#s-ex").classList.toggle("feu",(L.serie||0)>=3);
   if(ok&&first){const f=document.createElement("div"),cb=[3,5,8,12,16,20].includes(L.serie);f.className=cb?"xpfloat combo":"xpfloat";f.innerHTML=cb?`<svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-3-2-5-3-7-1 2-2 3-3 3 0-3-1-6-4-8 0 4-4 6-4 11 0 4 3 8 7 8z"/></svg>${L.serie} d'affilée`:"+"+XP_OK+" XP";$("#ex-body").appendChild(f);setTimeout(()=>f.remove(),cb?1500:900);if(cb)vibre([15,40,15,40,30]);flyStars()}
   const fb=$("#fb");fb.className="fb "+(ok?"ok":"ko");fb.innerHTML=PS.reagit(ok,L.serie)+`<b>${ok?["Bien joué !","Exact.","Oui !","Parfait."][Math.random()*4|0]:titre||"Pas tout à fait."}</b><span>${shown}${e.k==="voc"&&mots(e.w).join()===mots(e.m.map(t=>t[0]).join(" ")).join()?"":e.w||""}</span>`;
@@ -411,11 +413,12 @@ function flyStars(){try{const tgt=$("#ex-cnt").getBoundingClientRect();const src
 function next(){document.onkeydown=null;L.idx++;if(L.idx>=L.queue.length)finish();else renderEx()}
 function finish(){
   if(L.duel){JX.finDuel(L);return}if(L.defi)S.defi=JX.cle();
-  const pav=PS.photo();touchWeek();const avant=level().name;
+  const pav=PS.photo();touchWeek();const avant=level().name;if(L.ouv)CL.fini();
   let gained=L.ok1*XP_OK,unitJustDone=false;S.xp+=gained;bumpWeek();
   if(L.mode==="lesson"){const k=lid(L.uid,L.li);const firstTime=!S.lessons[k];S.last=firstTime?k:S.last;S.lessons[k]={t:Date.now(),s:L.ok1,n:L.total};if(firstTime){S.xp+=XP_LESSON;gained+=XP_LESSON}else{S.xp+=5;gained+=5}
     unitJustDone=firstTime&&unitDone(unit(L.uid));if(unitJustDone){S.xp+=50;gained+=50}}
   else{S.xp+=XP_TRAIN;gained+=XP_TRAIN}
+  if(L.ouv&&S.qd){L.ok1=S.qd.ok;L.total=S.qd.ids.length}
   save();const pg=PS.gains(pav);
   const u=unit(L.uid);
   const left=L.queue.slice(0,L.total).filter(e=>(S.ex[e.id]||{}).w>0).length;
@@ -426,7 +429,7 @@ function finish(){
   $("#s-rw").classList.toggle("deblo",!!unitJustDone);$("#s-rw").classList.toggle("sansguide",!!L.exam);
   $("#rw-grade").innerHTML=(S.av?"":monte?`<div class="promo"><span>Promotion dans l'agence</span><s>${avant}</s><b>${gr.name}</b></div>`:unitJustDone?`<div class="grade"><b>${gr.name}</b><div><i style="--w:${gr.pc}%"></i></div><span>${gr.txt}</span></div>`:"")+(L.exam?`<div class="parch">${Object.entries(L.per).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([u,p])=>`<div><b>${u}. ${COURT[u]}</b><span><i style="width:${100*p[0]/p[1]}%"></i></span><em>${p[0]}/${p[1]}</em></div>`).join("")}</div>`:"");
   $("#rw-grade").insertAdjacentHTML("beforeend",PS.bilan());PS.peins($("#rw-grade"));
-  $("#rw-title").textContent=L.defi?"Défi réussi !":L.exam?"Révision finie":unitJustDone?"Badge débloqué !":(L.mode==="train"?"Entraînement fini":"Leçon terminée");
+  $("#rw-title").textContent=L.ouv?"Quiz terminé !":L.exam?"Révision finie":unitJustDone?"Badge débloqué !":(L.mode==="train"?"Entraînement fini":"Leçon terminée");
   $("#rw-sub").textContent=unitJustDone?u.title:(L.exam?(w=>w[1][0]<w[1][1]?"À revoir d'abord : chapitre "+w[0]+", "+COURT[w[0]]+".":"Tout est juste !")(Object.entries(L.per).sort((x,y)=>x[1][0]/x[1][1]-y[1][0]/y[1][1])[0]):L.mode==="train"?"Les notions ratées reviendront plus souvent.":(u?u.lessons[L.li].t:""));
   $("#rw-bt").textContent=unitJustDone?"Bravo":(L.ok1===L.total?"Sans faute":"Le conseil");
   $("#rw-tip").textContent=unitJustDone?"Tout le chapitre tient. Reviens le visiter dans une semaine avec un entraînement, c'est là que ça devient durable.":(L.ok1===L.total?"Rien à redire. La prochaine leçon t'attend sur le parcours.":TIPS[Math.random()*TIPS.length|0]);
@@ -569,6 +572,7 @@ function renderProfile(){
   <div class="moi g${gr.i===4?5:gr.i} ${S.av?"avecp":""}">${PS.surcarte()}<div class="mt"><b>Le Studio<i>.</i></b><span>BTS Communication</span></div><div class="ov">${S.name?S.name.replace(/[<>&"]/g,""):"Mon grade"}</div><h3>${gr.name}</h3><div class="mb"><i style="width:${gr.pc}%"></i></div><p>${gr.txt}</p></div>
   <div class="stats"><div class="stat"><b>${lessons}<em>/${total}</em></b><span>leçons</span></div><div class="stat"><b>${S.xp}</b><span>XP</span></div><div class="stat"><b>${streak()}</b><span>semaine${streak()>1?"s":""}</span></div></div>
   ${S.av?`<div class="card"><h3>Mon évolution</h3>${PS.evo()}</div>`:""}
+  ${CL.carte()}
   <div class="card"><h3>Mon code pour la prof</h3><p>Écris ton prénom, puis recopie le code sur ton livret ou montre-le en classe.</p><div style="height:8px"></div><input id="p-name" value="${(S.name||"").replace(/"/g,"&quot;")}" placeholder="Ton prénom" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit"><div id="p-code" style="margin-top:10px;font-family:'Fraunces',serif;font-size:clamp(14px,4.3vw,18px);letter-spacing:.01em;color:var(--terra);min-height:30px;white-space:nowrap">${progCode()}</div><p style="margin-top:4px;color:var(--gris);font-size:13px">${S.name?"Le code change à chaque leçon finie. Il n'est valable qu'avec ton prénom.":""}</p></div>
   <div class="card"><h3>Mes badges</h3><div class="badges">${UNITS.filter(u=>u.open&&u.lessons.length).map(u=>`<button class="bdg ${unitDone(u)?"":"lock"}" data-b="${u.id}" aria-label="Badge ${COURT[u.id]}${unitDone(u)?", obtenu":", à gagner"}">${badgeSVG(u,unitDone(u))}${COURT[u.id]}</button>`).join("")}</div></div>
   <div class="card" style="display:none"><h3>Mes chapitres validés</h3><p>${done.length?"":"Termine toutes les étapes d'un chapitre pour le tamponner « validé ». Le tampon pâlit après deux semaines sans entraînement."}</p><div class="crowns">${done.map(u=>`<div><svg viewBox="0 0 24 24" fill="none" stroke="${unitGolden(u)?'#B43B2C':'#A39C95'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Ch. ${u.id}</div>`).join("")}</div>${done.length&&gold.length<done.length?`<p style="margin-top:8px">Un tampon pâle redevient rouge avec un entraînement.</p>`:""}</div>
@@ -578,12 +582,12 @@ function renderProfile(){
   <details class="card pli"><summary>Tout effacer</summary><p>La progression est enregistrée sur cet appareil.</p><div style="height:10px"></div><button class="btn ghost" id="p-reset">Repartir de zéro</button></details>`;
   const m=$(".moi");if(!calme()){m.onpointermove=ev=>{const r=m.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;m.classList.add("tient");m.style.setProperty("--ry",x*16+"deg");m.style.setProperty("--rx",-y*12+"deg");m.style.setProperty("--rf",70+x*110)};m.onpointerleave=m.onpointercancel=m.onpointerup=()=>{m.classList.remove("tient");["--rx","--ry","--rf"].forEach(p=>m.style.removeProperty(p))}}
   $$("#prof [data-b]").forEach(b=>b.onclick=()=>grandBadge(+b.dataset.b,b));
-  PS.peins($("#prof"));if($("#prof .mper"))$("#prof .mper").onclick=()=>PS.ouvre();
+  CL.brancher(()=>{renderProfile();PS.peins($("#prof"))});PS.peins($("#prof"));if($("#prof .mper"))$("#prof .mper").onclick=()=>PS.ouvre();
   $("#p-train").onclick=()=>startTraining();
   $$("#prof .cp.frag").forEach(b=>b.onclick=()=>startTraining(+b.dataset.u,+b.dataset.l));
   $("#r-go").onclick=()=>{const r=restore($("#r-code").value,$("#r-name").value);if(!r.ok){$("#r-out").textContent=r.why;return}renderPath();show("path");toast("Progression retrouvée.")};
   $("#p-name").oninput=e=>{S.name=e.target.value.slice(0,30);save();$("#p-code").textContent=progCode()};
-  $("#p-reset").onclick=()=>{const b=$("#p-reset");if(b.dataset.arm){S={xp:0,lessons:{},ex:{},weeks:[],year:S.year,name:S.name,v2:1};save();renderProfile();toast("C'est reparti.");return}b.dataset.arm="1";b.textContent="Sûr ? Appuie encore pour effacer";setTimeout(()=>{delete b.dataset.arm;b.textContent="Repartir de zéro"},3000)};
+  $("#p-reset").onclick=()=>{const b=$("#p-reset");if(b.dataset.arm){S={xp:0,lessons:{},ex:{},weeks:[],year:S.year,name:S.name,cl:S.cl,v2:1};save();renderProfile();toast("C'est reparti.");return}b.dataset.arm="1";b.textContent="Sûr ? Appuie encore pour effacer";setTimeout(()=>{delete b.dataset.arm;b.textContent="Repartir de zéro"},3000)};
 }
 
 // ---------- démarrage ----------
@@ -598,7 +602,8 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 if(window.visualViewport)visualViewport.addEventListener("resize",()=>{const v=visualViewport,k=innerHeight-v.height>120;$("#s-ex").style.height=k?v.height+"px":"";if(k&&isOn("ex"))scrollTo(0,0)});
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(isOn("path"))renderPath();else if(isOn("chap"))renderChap()},200)});
 const PS=PERSO({streak,$,$$,UNITS,save,toast,calme,vibre,show,accueil:goHome,get S(){return S}});$("#av-back").onclick=()=>PS.quitte();
-const JX=JEUX({$,$$,UNITS,unit,COURT,NIV,shuffle,save,toast,compte,calme,vibre,show,level,dispo,lancer,touchWeek,get S(){return S},titre:t=>{TITRE=t}});
+const CL=CLASSE({UNITS,save,toast,lancer,PS,ordre:parNiveau,get S(){return S}});
+const JX=JEUX({$,$$,UNITS,unit,COURT,NIV,shuffle,save,toast,compte,calme,vibre,show,level,dispo,lancer,CL,touchWeek,get S(){return S},titre:t=>{TITRE=t}});
 const venuDuel=()=>{const d=/^#duel=/.test(location.hash)&&JX.lire(location.hash.slice(6));if(/^#duel=/.test(location.hash)){try{history.replaceState(null,"",base())}catch(e){}JX.rendre();show("jeux");if(d)JX.defie(d);else toast("Ce duel n'existe pas.");return true}return false};
 (function init(){
   if(/verif/.test(location.hash)){renderVerif();return}

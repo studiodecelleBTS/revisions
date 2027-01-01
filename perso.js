@@ -170,7 +170,7 @@ const neuve=y=>({m:1,c:0,k:0,w:{haut:['sweat_capuche',2],bas:['jean_droit',12],p
 /* ?tout=1 : aperçu prof, tout est ouvert */
 const TOUT=/[?&]tout=1/.test(location.search);
 const S=()=>A.S,av=()=>{const a=S().av;if(a&&!a.m){S().av=neuve(a.y);save()}return S().av},fait=(u,i)=>!!S().lessons[u.id+'-'+i],
-etapes=y=>UNITS.filter(u=>u.year===y).reduce((n,u)=>n+u.lessons.filter((l,i)=>fait(u,i)).length,0),
+etapes=y=>((S().qz||{})[y]||0)+UNITS.filter(u=>u.year===y).reduce((n,u)=>n+u.lessons.filter((l,i)=>fait(u,i)).length,0),
 an=()=>(av()&&av().y)||S().year||1,
 ouvert=(y,n)=>an()===2&&y===1||etapes(y)>=n&&(y===1||an()===2),
 niveau=()=>{let k=0;NIV.forEach(([,y,n],i)=>{if(ouvert(y,n))k=i});return k},
@@ -337,4 +337,4 @@ const lis=n=>{const met=(c,i)=>{const p=DE(c)[i];if(p)a.w[c]=[p[0],p[5]]};let a;
  if(n>>19&1){a=neuve(n>>18&1?2:1);a.c=n>>15&7;a.k=n>>14&1;met('haut',n>>10&15);met('bas',n>>7&7);met('pied',n>>4&7);return a}
  if(!(n>>18&1))return neuve(n>>16&1?2:1);
  a=neuve(n>>17&1?2:1);a.c=n>>14&7;a.k=n>>13&1;if(n>>9&15)met('chev',(n>>9&15)-1);met('haut',n>>4&31);met('bas',n&15);return a};
-return{rang,evo,surcarte,doigt,carte,pion,couv,fond,ouvre,quitte,peins,photo,gains,bilan,fete,code,lis,tetes,scn,teinte1,reagit}};
+return{toile,NIV,PIECES,COUL,CHE,CORPS,MAT,etapesDe:()=>etapes(1)+etapes(2),rang,evo,surcarte,doigt,carte,pion,couv,fond,ouvre,quitte,peins,photo,gains,bilan,fete,code,lis,tetes,scn,teinte1,reagit}};
