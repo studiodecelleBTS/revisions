@@ -27,10 +27,10 @@ function rendre(){
   <div class="jg">
    <button class="jv" id="j-laby"><img src="jeu/v_laby.webp" alt=""><img class="lb1" src="jeu/coffre_f.webp" alt=""><span><b>Labyrinthe</b><small>${s.pl?"Record : "+s.pl:"4 coffres à ouvrir"}</small></span></button>
    <button class="jv" id="j-bulles"><img src="jeu/bureau.webp" alt=""><img class="mg1" src="jeu/megaphone.webp" alt=""><img class="mg2" src="jeu/bulle.webp" alt=""><span><b>Les bulles</b><small>${s.pm?"Record : "+s.pm:"Vise juste"}</small></span></button>
-   <button class="jc b" id="j-duel">${ICO.duel}<b>Duel</b><small>Défie ton voisin</small></button>
-   <button class="jc c" id="j-chrono">${ICO.chrono}<b>Chrono</b><small>${s.rc?"Record : "+s.rc:"60 secondes"}</small></button>
+   <button class="jv" id="j-duel"><img src="jeu/v_duel.webp" alt=""><span><b>Duel</b><small>Défie ton voisin</small></span></button>
+   <button class="jv" id="j-chrono"><img src="jeu/v_chrono.webp" alt=""><span><b>Chrono</b><small>${s.rc?"Record : "+s.rc:"60 secondes"}</small></span></button>
   </div>
-  <button class="jv bas" id="j-paires"><img src="jeu/liege.webp" alt=""><span><b>Paires</b><small>${s.rp?"Record : "+s.rp+" coups":"Retrouve les duos"}</small></span></button>
+  <button class="jv bas" id="j-paires"><img src="jeu/v_paires.webp" alt=""><span><b>Paires</b><small>${s.rp?"Record : "+s.rp+" coups":"Retrouve les duos"}</small></span></button>
   <button class="cell jch" id="j-ch" aria-expanded="${CHOIX}"><div><b>${ids.length===1?`Chapitre ${ids[0]} · ${COURT[ids[0]]}`:`${ids.length} chapitres en jeu`}</b><small>${CHOIX?"Touche pour choisir":"Changer de chapitres"}</small></div>${FL}</button>
   ${CHOIX?`<div class="jl">${ouverts().map(u=>`<button data-c="${u.id}" class="${ids.includes(u.id)?"on":""}" aria-pressed="${ids.includes(u.id)}">${u.id} · ${COURT[u.id]}</button>`).join("")}</div>`:""}`;
   if(!fait)$("#j-defi").onclick=defi;$("#j-course").onclick=AR.course;$("#j-laby").onclick=AR.labyrinthe;$("#j-bulles").onclick=AR.bulles;$("#j-duel").onclick=menuDuel;$("#j-chrono").onclick=chrono;$("#j-paires").onclick=paires;
