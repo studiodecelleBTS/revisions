@@ -41,20 +41,18 @@ function prochain(){const y=an(),e=etapes(y),c=[...NIV.map(n=>[n[1],n[2],n[0]]),
 const jauge=(pc,k,n)=>`<div class="pba"><i style="width:${Math.max(6,pc)}%"></i></div><small>Encore ${k} étape${k>1?'s':''} : ${n}</small>`,
 barre=()=>{const p=prochain();if(p)return jauge(p.pc,p.reste,p.nom);const v=u=>u.lessons.filter((l,i)=>fait(u,i)).length,R=UNITS.filter(u=>u.year===an()&&u.open&&u.lessons.length&&v(u)<u.lessons.length),u=R.find(v)||R[0];if(u){const n=u.lessons.length,f=v(u),o=NOMO[u.id-1];return jauge(100*f/n,n-f,o[0].toLowerCase()+o.slice(1))}return`<small>${an()===1?'La suite t’attend en 2e année.':'Tu as tout gagné. Bravo !'}</small>`};
 /* --- l'accueil : en grand --- */
-const FOND=['#FEDDD3','#FEDDD3','#CFECE5','#CFECE5','#FCE2AA'],fond=()=>FOND[niveau()];
-/* décor de l'accueil : l'atelier, 2 détails de l'illustration du chapitre dans les cadres, son objet sur le tabouret */
+const FOND=['#FFE2D9','#FFE2D9','#CFECE5','#CFECE5','#FBE3B5'],fond=()=>FOND[niveau()];
+/* l'accueil : la mascotte en entier. Les chapitres : en gros plan, avec l'objet du chapitre. */
 const OBJ=['loupe','cible','nuancier','affiche','ordi','tel','papiers','idee','budget','camera','megaphone','balance'];
-const MUR=['blush','blush','menthe','menthe','or'];
-/* chaque chapitre fini laisse son objet dans l'atelier et accroche une étoile à la guirlande */
-const finis=()=>UNITS.filter(u=>u.lessons.length&&u.lessons.every((l,i)=>fait(u,i))).map(u=>u.id),ETO=[[8.0,21.3],[15.6,21.8],[23.3,22.3],[30.9,22.7],[38.5,22.9],[46.2,23.0],[53.8,23.0],[61.5,22.9],[69.1,22.7],[76.7,22.3],[84.4,21.8],[92.0,21.3]],
-NOMO=['La loupe','La cible','Le nuancier','L’affiche','L’ordinateur','Le téléphone','Les imprimés','L’ampoule','La tirelire','La caméra','Le mégaphone','La balance'],etoile='<svg viewBox="0 0 24 24"><path d="M12 2.500l2.900 6.200 6.700.8-5 4.600 1.400 6.700-6-3.400-6 3.400 1.400-6.700-5-4.600 6.700-.8z"/></svg>';
-function couv(ch){const n=niveau(),F=finis(),y=UNITS.find(u=>u.id===ch).year,D=UNITS.filter(u=>u.year===y).map(u=>u.id),tout=D.every(i=>F.includes(i)),sel=tout?D[D.length-1]:ch,A=D.filter(i=>F.includes(i)&&i!==sel).slice(-1),o=(k,c)=>`<img class="obj ${c}" src="perso/o-${k}.webp" alt="">`;
- return`<div class="ach m-${MUR[n]} nv${n+1}"><div class="pce" style="background-image:url(mascotte/atelier2-${MUR[n]}.webp)">${n===4?'<i class="ecla"></i>':''}<img class="mur a" src="mascotte/mur${ch}a.webp" alt=""><img class="mur b" src="mascotte/mur${ch}b.webp" alt="">${F.length?'<svg class="fil" viewBox="0 0 100 8" preserveAspectRatio="none"><path d="M0 0Q50 12 100 0"/></svg>':''}${F.map((_,i)=>`<i class="eto" style="left:${ETO[i][0]}%;top:${ETO[i][1]}%">${etoile}</i>`).join('')}<img class="oba" src="perso/o-${OBJ[sel-1]}.webp" alt="">${A.map((i,k)=>o(OBJ[i-1],'p'+k)).join('')}${n===4?o('trophee','p5'):''}<i class="omb"></i><button class="apo" aria-label="Habiller mon perso">${toile({z:780})}</button></div></div>`}
+/* une couleur par chapitre : clair, foncé */
+const TON=[['#FFE2D9','#FBCDBF'],['#CFECE5','#B2DDD3'],['#FBE3B5','#F5D08A'],['#F8D3C5','#EFB5A1'],['#DCE6D3','#C2D3B5'],['#FFE2D9','#F9C6BC'],['#E6DCEC','#D0C0DB'],['#CFECE5','#B2DDD3'],['#FBE3B5','#F5D08A'],['#F8D3C5','#EFB5A1'],['#D5E5EE','#B6D1DF'],['#DCE6D3','#C2D3B5']],teinte1=ch=>TON[ch-1][0];
+const finis=()=>UNITS.filter(u=>u.lessons.length&&u.lessons.every((l,i)=>fait(u,i))).map(u=>u.id),NOMO=['La loupe','La cible','Le nuancier','L’affiche','L’ordinateur','Le téléphone','Les imprimés','L’ampoule','La tirelire','La caméra','Le mégaphone','La balance'];
+const couv=()=>`<div class="ach nv${niveau()+1}"><i class="ray"></i><i class="sol"></i><i class="omb"></i><button class="apo" aria-label="Habiller mon perso">${toile({z:820})}</button></div>`;
+function scn(ch){const u=UNITS.find(x=>x.id===ch),n=u.lessons.length,f=u.lessons.filter((l,i)=>fait(u,i)).length,r=n-f;return`<div class="scn" style="background:${TON[ch-1][0]}"><i class="rd" style="background:${TON[ch-1][1]}"></i><img class="sob" src="perso/o-${OBJ[ch-1]}.webp" alt=""><div class="sbu" style="--h:${[490,470,430,375,352][niveau()]}px;--b:${[-84,-90,-94,-88,-86][niveau()]}px">${toile({z:820,e:r?'':'ok'})}</div><p class="sdi">${!r?'Bravo !':!f?'On y va ?':r===1?'Plus qu’une !':`Encore ${r} !`}</p></div>`}
 const carte=()=>av()?`<button class="anv"><b>${NIV[niveau()][0]}</b><em class="ahab"><svg viewBox="0 0 24 24"><path d="M12 8.500V7.300c1.500-.3 2.300-1.300 2.300-2.500A2.300 2.300 0 0 0 9.700 4.600M12 8.500L3 15.200c-1.300 1-.7 2.800.9 2.800h16.200c1.600 0 2.200-1.800.9-2.800z"/></svg>L’habiller</em><span class="pn">Niveau ${niveau()+1}</span>${barre()}</button>`:'<button class="anv neuf"><b>Crée ton perso</b><em class="pill">C’est parti</em><small>Il grandit à chaque étape.</small></button>';
 /* --- les autres pages : sa tête en haut, un mot dans le chapitre, sa réaction aux réponses --- */
 const tete=e=>toile({r:TETE,z:260,e});
 function tetes(){$$('[data-tetp]').forEach(b=>{b.hidden=!av();if(av()){b.innerHTML=tete();peins(b);b.onclick=()=>ouvre()}})}
-function mot(u){if(!av())return'';const n=u.lessons.length,f=u.lessons.filter((l,i)=>fait(u,i)).length,r=n-f;return`<div class="pmot"><span>${tete(r?'':'ok')}</span><p>${!r?'Chapitre fini. Bravo !':!f?'On commence ?':r===1?'Plus qu’une étape !':`Encore ${r} étapes.`}</p></div>`}
 const reagit=ok=>av()?`<div class="prea ${ok?'oui':'non'}">${tete(ok?'ok':'ko')}</div>`:'';
 /* --- la page --- */
 let ong='haut',neuf=false,retour='';
@@ -87,4 +85,4 @@ function fete(g){if(!g)return;const F=[];if(g.n>g.n0)F.push(['n']);g.C.forEach(i
 /* --- sauvegarde dans le code : 20 bits (le 1er vaut 1 : mascotte). Les couleurs des vêtements n'y tiennent pas. --- */
 const code=()=>{const a=av();if(!a||a.tmp)return null;const ix=c=>a.w[c]?DE(c).findIndex(p=>p[0]===a.w[c][0]):0,op=c=>a.w[c]?ix(c)+1:0;return 1<<19|(a.y===2?1:0)<<18|a.c<<15|a.k<<14|ix('haut')<<10|ix('bas')<<7|ix('pied')<<4|op('tete')<<2|op('yeux')};
 const lis=n=>{if(!(n>>19&1))return neuve(n>>16&1?2:1);const a=neuve(n>>18&1?2:1),met=(c,i)=>{const p=DE(c)[i];if(p)a.w[c]=[p[0],p[5]]};a.c=n>>15&7;a.k=n>>14&1;met('haut',n>>10&15);met('bas',n>>7&7);met('pied',n>>4&7);if(n>>2&3)met('tete',(n>>2&3)-1);if(n&3)met('yeux',(n&3)-1);return a};
-return{carte,couv,fond,ouvre,quitte,peins,photo,gains,bilan,fete,code,lis,tetes,mot,reagit}};
+return{carte,couv,fond,ouvre,quitte,peins,photo,gains,bilan,fete,code,lis,tetes,scn,teinte1,reagit}};
