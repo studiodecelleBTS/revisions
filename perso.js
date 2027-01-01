@@ -40,7 +40,9 @@ scene=(c='',o)=>`<div class="bul ${c} nv${(o&&o.n!=null?o.n:niveau())+1}"><i cla
 function prochain(){const y=an(),e=etapes(y),c=[...NIV.map(n=>[n[1],n[2],n[0]]),...PIECES.map(p=>[p[3],p[4],p[2]])].filter(x=>x[0]===y),f=c.filter(x=>x[1]>e).sort((a,b)=>a[1]-b[1]);if(!f.length)return null;const de=Math.max(0,...c.map(x=>x[1]).filter(v=>v<=e));return{reste:f[0][1]-e,nom:f[0][2],pc:Math.round(100*(e-de)/(f[0][1]-de))}}
 const barre=()=>{const p=prochain();return p?`<div class="pba"><i style="width:${Math.max(6,p.pc)}%"></i></div><small>Encore ${p.reste} étape${p.reste>1?'s':''} : ${p.nom}</small>`:`<small>${an()===1?'La suite t’attend en 2e année.':'Tu as tout gagné. Bravo !'}</small>`};
 /* --- l'accueil : en grand --- */
-function carte(){const a=av();return`<button class="pgd" data-a="perso">${scene('vit')}<span class="ptx">${a?`<small class="pn">Niveau ${niveau()+1}</small><b>${NIV[niveau()][0]}</b>${barre()}`:'<b>Crée ton perso</b><small>Il grandit à chaque étape.</small>'}</span><em class="pill">${a?'L’habiller':'C’est parti'}</em></button>`}
+const FOND=['#FFE2D9','#FFE2D9','#CFECE5','#CFECE5','#FBDD9B'],fond=()=>FOND[niveau()];
+const couv=()=>`<div class="ach nv${niveau()+1}" style="background:${fond()}"><i class="ro"></i><i class="ray"></i><button class="apo" aria-label="Habiller mon perso">${toile({z:760})}</button>${av()?'<button class="ahab"><svg viewBox="0 0 24 24"><path d="M12 8.500V7.300c1.500-.3 2.300-1.300 2.300-2.500A2.300 2.300 0 0 0 9.700 4.600M12 8.500L3 15.200c-1.300 1-.7 2.800.9 2.800h16.200c1.600 0 2.200-1.800.9-2.800z"/></svg>L’habiller</button>':''}</div>`;
+const carte=()=>av()?`<button class="anv"><b>${NIV[niveau()][0]}</b><span class="pn">Niveau ${niveau()+1}</span>${barre()}</button>`:'<button class="anv neuf"><b>Crée ton perso</b><em class="pill">C’est parti</em><small>Il grandit à chaque étape.</small></button>';
 /* --- les autres pages : sa tête en haut, un mot dans le chapitre, sa réaction aux réponses --- */
 const tete=e=>toile({r:TETE,z:260,e});
 function tetes(){$$('[data-tetp]').forEach(b=>{b.hidden=!av();if(av()){b.innerHTML=tete();peins(b);b.onclick=()=>ouvre()}})}
@@ -77,4 +79,4 @@ function fete(g){if(!g)return;const F=[];if(g.n>g.n0)F.push(['n']);g.L.forEach(i
 /* --- sauvegarde dans le code : 20 bits (le 1er vaut 1 : mascotte). Les couleurs des vêtements n'y tiennent pas. --- */
 const code=()=>{const a=av();if(!a||a.tmp)return null;const ix=c=>a.w[c]?DE(c).findIndex(p=>p[0]===a.w[c][0]):0,op=c=>a.w[c]?ix(c)+1:0;return 1<<19|(a.y===2?1:0)<<18|a.c<<15|a.k<<14|ix('haut')<<10|ix('bas')<<7|ix('pied')<<4|op('tete')<<2|op('yeux')};
 const lis=n=>{if(!(n>>19&1))return neuve(n>>16&1?2:1);const a=neuve(n>>18&1?2:1),met=(c,i)=>{const p=DE(c)[i];if(p)a.w[c]=[p[0],p[5]]};a.c=n>>15&7;a.k=n>>14&1;met('haut',n>>10&15);met('bas',n>>7&7);met('pied',n>>4&7);if(n>>2&3)met('tete',(n>>2&3)-1);if(n&3)met('yeux',(n&3)-1);return a};
-return{carte,ouvre,quitte,peins,photo,gains,bilan,fete,code,lis,tetes,mot,reagit}};
+return{carte,couv,fond,ouvre,quitte,peins,photo,gains,bilan,fete,code,lis,tetes,mot,reagit}};
