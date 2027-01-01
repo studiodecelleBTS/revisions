@@ -121,7 +121,7 @@ function renderPath(){
   const FL='<svg class="fl" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',PLAY='<span class="play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
   // le haut de l'accueil : la mascotte, debout sur la feuille ; puis son niveau ; puis la leçon du moment
   $("#cov").innerHTML=PS.couv();PS.peins($("#cov"));$$("#cov button").forEach(b=>b.onclick=()=>PS.ouvre());
-  const nv=add(PS.carte(),"today niv");PS.peins(nv);nv.firstChild.onclick=()=>PS.ouvre();
+  const nc=PS.carte();if(nc)add(nc,"today niv").firstChild.onclick=()=>PS.ouvre();
   const hero=(img,ov,h,b,a)=>{const u=unit(img),li=nextLesson(u);COUV=img;return add(`<button class="cta" data-a="${a}"><span class="ct"><span class="ov">${ov}</span><b>${h}</b></span>${PLAY}<span class="hseg" aria-hidden="true">${u.lessons.map((l,i)=>`<i class="${S.lessons[lid(u.id,i)]?"f":i===li?"c":""}"></i>`).join("")}</span></button>`).firstChild};
   if(inProg){const li=nextLesson(inProg);hero(inProg.id,`Chapitre ${inProg.id} · ${COURT[inProg.id]}`,inProg.lessons[li].t,`${anyDone?"Continuer":"Commencer"} · ${MIN} min`,"go").onclick=()=>startLesson(inProg.id,li)}
   else hero(units[0].id,"Tout est validé","On garde le rythme ?","S'entraîner","train").onclick=()=>startTraining();
@@ -585,7 +585,12 @@ function renderProfile(){
 }
 
 // ---------- démarrage ----------
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+  // nouvelle version installée : on recharge, seulement si l'élève est sur l'accueil
+  const sw=navigator.serviceWorker;let maj=!!sw.controller;
+  sw.addEventListener("controllerchange",()=>{if(maj&&$("#s-path").classList.contains("on")&&$("#voile").hidden){maj=false;location.reload()}});
+  sw.register("sw.js").catch(()=>{});
+}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 // clavier ouvert : la leçon reste dans la partie visible de l'écran
 if(window.visualViewport)visualViewport.addEventListener("resize",()=>{const v=visualViewport,k=innerHeight-v.height>120;$("#s-ex").style.height=k?v.height+"px":"";if(k&&isOn("ex"))scrollTo(0,0)});
