@@ -119,7 +119,7 @@ function renderPath(){
   const add=(h,c="today")=>{const d=document.createElement("div");d.className=c;d.innerHTML=h.trim();P.appendChild(d);return d};
   const FL='<svg class="fl" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',PLAY='<span class="play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
   // le haut de l'accueil : la mascotte, debout sur la feuille ; puis son niveau ; puis la leçon du moment
-  $("#cov").innerHTML=PS.couv();PS.peins($("#cov"));$$("#cov button").forEach(b=>b.onclick=()=>PS.ouvre());
+  $("#cov").innerHTML=PS.couv((inProg||units[0]).id);PS.peins($("#cov"));$$("#cov button").forEach(b=>b.onclick=()=>PS.ouvre());
   const nv=add(PS.carte(),"today niv");nv.firstChild.onclick=()=>PS.ouvre();
   const hero=(img,ov,h,b,a)=>{const u=unit(img),li=nextLesson(u);COUV=img;return add(`<button class="cta" data-a="${a}"><span class="ct"><span class="ov">${ov}</span><b>${h}</b></span>${PLAY}<span class="hseg" aria-hidden="true">${u.lessons.map((l,i)=>`<i class="${S.lessons[lid(u.id,i)]?"f":i===li?"c":""}"></i>`).join("")}</span><small>${b}</small></button>`).firstChild};
   if(inProg){const li=nextLesson(inProg);hero(inProg.id,`Chapitre ${inProg.id} · ${COURT[inProg.id]}`,inProg.lessons[li].t,`${anyDone?"Continuer":"Commencer"} · ${MIN} min`,"go").onclick=()=>startLesson(inProg.id,li)}
