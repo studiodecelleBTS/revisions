@@ -595,7 +595,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 // clavier ouvert : la leçon reste dans la partie visible de l'écran
 if(window.visualViewport)visualViewport.addEventListener("resize",()=>{const v=visualViewport,k=innerHeight-v.height>120;$("#s-ex").style.height=k?v.height+"px":"";if(k&&isOn("ex"))scrollTo(0,0)});
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(isOn("path"))renderPath();else if(isOn("chap"))renderChap()},200)});
-const PS=PERSO({$,$$,UNITS,save,toast,calme,vibre,show,accueil:goHome,get S(){return S}});$("#av-back").onclick=()=>PS.quitte();
+const PS=PERSO({streak,$,$$,UNITS,save,toast,calme,vibre,show,accueil:goHome,get S(){return S}});$("#av-back").onclick=()=>PS.quitte();
 const JX=JEUX({$,$$,UNITS,unit,COURT,NIV,shuffle,save,toast,compte,calme,vibre,show,level,dispo,lancer,touchWeek,get S(){return S},titre:t=>{TITRE=t}});
 const venuDuel=()=>{const d=/^#duel=/.test(location.hash)&&JX.lire(location.hash.slice(6));if(/^#duel=/.test(location.hash)){try{history.replaceState(null,"",base())}catch(e){}JX.rendre();show("jeux");if(d)JX.defie(d);else toast("Ce duel n'existe pas.");return true}return false};
 (function init(){
