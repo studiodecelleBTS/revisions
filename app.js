@@ -20,8 +20,8 @@ const OBJ=[
 const TROPHY='<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>';
 const CHECK='<path d="M5 13l4 4L19 7"/>';
 const LOCK='<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
-const LEVELS=[[0,"Stagiaire"],[150,"Assistant·e de création"],[400,"Chargé·e de com"],[800,"Chef·fe de projet"],[2000,"Directeur·rice artistique"],[3500,"Directeur·rice de création"]];
-function level(xp){let L=LEVELS[0],N=null;for(let i=0;i<LEVELS.length;i++){if(xp>=LEVELS[i][0])L=LEVELS[i];else{N=LEVELS[i];break}}return {name:L[1],from:L[0],next:N}}
+// le grade = le niveau du perso (perso.js) : il dépend des étapes finies, pas des XP
+const level=()=>PS.rang();
 const TIPS=["Relis la règle avant de passer à la suite : c'est là que ça s'imprime.","Une notion ratée revient plus tôt. C'est normal, c'est fait pour.","Plusieurs petites leçons valent mieux qu'une longue révision la veille.","Ce que tu sais expliquer à voix haute, tu le sais pour le jury.","Les mots à taper sont les plus durs : ce sont aussi ceux qui tiennent le mieux.","Quand un chapitre est validé, reviens le visiter avec un entraînement.","Pour l'oral, pense « demande, rôle, choix, bilan ». Les notions d'ici servent à justifier tes choix."];
 function stampSVG(txt,color){const id="s"+Math.random().toString(36).slice(2,7);return `<svg viewBox="0 0 120 120" style="width:100%;height:100%"><defs><path id="${id}" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs><circle cx="60" cy="60" r="56" fill="none" stroke="${color}" stroke-width="2.5"/><circle cx="60" cy="60" r="34" fill="none" stroke="${color}" stroke-width="1.5" stroke-dasharray="3 3"/><text font-family="DM Sans,Arial" font-size="12" font-weight="700" letter-spacing="2.2" fill="${color}"><textPath href="#${id}">${txt}</textPath></text><g transform="translate(60 60)" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-10 0l7 7L12 -9"/></g></svg>`}
 const XP_OK=10, XP_LESSON=20, XP_TRAIN=15, TARNISH_DAYS=14;
@@ -411,7 +411,7 @@ function flyStars(){try{const tgt=$("#ex-cnt").getBoundingClientRect();const src
 function next(){document.onkeydown=null;L.idx++;if(L.idx>=L.queue.length)finish();else renderEx()}
 function finish(){
   if(L.duel){JX.finDuel(L);return}if(L.defi)S.defi=JX.cle();
-  const pav=PS.photo();touchWeek();const avant=level(S.xp).name;
+  const pav=PS.photo();touchWeek();const avant=level().name;
   let gained=L.ok1*XP_OK,unitJustDone=false;S.xp+=gained;bumpWeek();
   if(L.mode==="lesson"){const k=lid(L.uid,L.li);const firstTime=!S.lessons[k];S.last=firstTime?k:S.last;S.lessons[k]={t:Date.now(),s:L.ok1,n:L.total};if(firstTime){S.xp+=XP_LESSON;gained+=XP_LESSON}else{S.xp+=5;gained+=5}
     unitJustDone=firstTime&&unitDone(unit(L.uid));if(unitJustDone){S.xp+=50;gained+=50}}
@@ -422,9 +422,9 @@ function finish(){
   const chest=L.mode==="lesson"&&u&&u.lessons[L.li].mix;
   $("#s-rw").classList.toggle("coffre",!!chest);
   const pj=L.ok1/L.total;$("#s-rw").classList.toggle("avecrond",!chest&&!unitJustDone);$("#rw-stamp").innerHTML=(!chest&&!unitJustDone?`<div class="rond"><svg viewBox="0 0 120 120"><defs><linearGradient id="gr"><stop stop-color="#E0876A"/><stop offset="1" stop-color="#FFCB8A"/></linearGradient></defs><circle cx="60" cy="60" r="54"/>${pj?`<circle class="v" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="${100*pj} 100"/>`:""}</svg><div><b>${L.ok1}/${L.total}</b><small>${L.ok1>1?"justes":"juste"}</small></div></div>`:"")+(chest?`<div class="cof"><img class="a" src="ill/coffre_ferme.png" alt=""><img class="b" src="ill/coffre_ouvert.png" alt=""></div>`:"")+(unitJustDone?`<div class="stampbig">${badgeSVG(u,true)}</div>`:"");
-  const gr=level(S.xp),monte=gr.name!==avant;
+  const gr=level(),monte=gr.name!==avant;
   $("#s-rw").classList.toggle("deblo",!!unitJustDone);$("#s-rw").classList.toggle("sansguide",!!L.exam);
-  $("#rw-grade").innerHTML=(monte?`<div class="promo"><span>Promotion dans l'agence</span><s>${avant}</s><b>${gr.name}</b></div>`:"")+(unitJustDone&&!monte?`<div class="grade"><b>${gr.name}</b><div><i style="--w:${gr.next?Math.round(100*(S.xp-gr.from)/(gr.next[0]-gr.from)):100}%"></i></div>${gr.next?`<span>Encore ${gr.next[0]-S.xp} XP : ${gr.next[1]}</span>`:""}</div>`:"")+(L.exam?`<div class="parch">${Object.entries(L.per).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([u,p])=>`<div><b>${u}. ${COURT[u]}</b><span><i style="width:${100*p[0]/p[1]}%"></i></span><em>${p[0]}/${p[1]}</em></div>`).join("")}</div>`:"");
+  $("#rw-grade").innerHTML=(S.av?"":monte?`<div class="promo"><span>Promotion dans l'agence</span><s>${avant}</s><b>${gr.name}</b></div>`:unitJustDone?`<div class="grade"><b>${gr.name}</b><div><i style="--w:${gr.pc}%"></i></div><span>${gr.txt}</span></div>`:"")+(L.exam?`<div class="parch">${Object.entries(L.per).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([u,p])=>`<div><b>${u}. ${COURT[u]}</b><span><i style="width:${100*p[0]/p[1]}%"></i></span><em>${p[0]}/${p[1]}</em></div>`).join("")}</div>`:"");
   $("#rw-grade").insertAdjacentHTML("beforeend",PS.bilan());PS.peins($("#rw-grade"));
   $("#rw-title").textContent=L.defi?"Défi réussi !":L.exam?"Révision finie":unitJustDone?"Badge débloqué !":(L.mode==="train"?"Entraînement fini":"Leçon terminée");
   $("#rw-sub").textContent=unitJustDone?u.title:(L.exam?(w=>w[1][0]<w[1][1]?"À revoir d'abord : chapitre "+w[0]+", "+COURT[w[0]]+".":"Tout est juste !")(Object.entries(L.per).sort((x,y)=>x[1][0]/x[1][1]-y[1][0]/y[1][1])[0]):L.mode==="train"?"Les notions ratées reviendront plus souvent.":(u?u.lessons[L.li].t:""));
@@ -542,7 +542,7 @@ function renderVerif(){
     if(!r.ok){o.innerHTML=`<p style="color:var(--terra);font-weight:700">${r.why}</p>`;return}
     const d=new Date(Date.UTC(2026,7,31)+r.week*6048e5),age=weekIndex()-r.week;
     o.innerHTML=`<p style="font-weight:700;color:var(--vert)">Code valide · généré la semaine du ${d.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}${age>0?` (il y a ${age} semaine${age>1?"s":""})`:" (cette semaine)"}</p>
-    <p>${r.xp} XP · ${level(r.xp).name} · ${r.streak} semaine${r.streak>1?"s":""} d'affilée</p>
+    <p>${r.xp} XP · ${r.streak} semaine${r.streak>1?"s":""} d'affilée</p>
     <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:14px">${UNITS.filter(u=>u.open&&u.lessons.length).map(u=>{const n=r.units[UNITS.indexOf(u)],t=u.lessons.length,full=n>=t;return `<tr style="border-top:1px solid var(--filet)"><td style="padding:7px 0">Ch. ${u.id} · ${u.title}</td><td style="text-align:right;white-space:nowrap;font-weight:700;color:${full?"var(--vert)":n?"var(--encre)":"var(--gris)"}">${full?"Badge ✓":n+" / "+t}</td></tr>`}).join("")}</table>`};
   $("#v-go").onclick=go;$("#v-code").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
   $("#v-back").onclick=()=>{location.hash="";renderProfile()};
@@ -564,11 +564,12 @@ function renderProfile(){
   const done=UNITS.filter(unitDone),gold=done.filter(unitGolden);
   const lessons=Object.keys(S.lessons).length,total=UNITS.reduce((s,u)=>s+u.lessons.length,0);
   const ex=Object.values(S.ex);const acc=ex.length?Math.round(100*ex.filter(r=>!r.w).length/ex.length):0;
-  const gr=level(S.xp),pc=gr.next?Math.round(100*(S.xp-gr.from)/(gr.next[0]-gr.from)):100;
+  const gr=level();
   $("#prof").innerHTML=`
-  <div class="moi g${LEVELS.findIndex(l=>l[1]===gr.name)}"><div class="mt"><b>Le Studio<i>.</i></b><span>BTS Communication</span></div><div class="ov">${S.name?S.name.replace(/[<>&"]/g,""):"Mon grade"}</div><h3>${gr.name}</h3><div class="mb"><i style="width:${pc}%"></i></div><p>${gr.next?`Encore ${gr.next[0]-S.xp} XP : ${gr.next[1]}`:"Dernier grade atteint"}</p></div>
+  <div class="moi g${gr.i===4?5:gr.i} ${S.av?"avecp":""}">${PS.surcarte()}<div class="mt"><b>Le Studio<i>.</i></b><span>BTS Communication</span></div><div class="ov">${S.name?S.name.replace(/[<>&"]/g,""):"Mon grade"}</div><h3>${gr.name}</h3><div class="mb"><i style="width:${gr.pc}%"></i></div><p>${gr.txt}</p></div>
   <div class="stats"><div class="stat"><b>${lessons}<em>/${total}</em></b><span>leçons</span></div><div class="stat"><b>${S.xp}</b><span>XP</span></div><div class="stat"><b>${streak()}</b><span>semaine${streak()>1?"s":""}</span></div></div>
-  <div class="card"><h3>Mon code pour la prof</h3><p>Écris ton prénom, puis recopie le code sur ton livret ou montre-le en classe.</p><div style="height:8px"></div><input id="p-name" value="${(S.name||"").replace(/"/g,"&quot;")}" placeholder="Ton prénom" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit"><div id="p-code" style="margin-top:10px;font-family:'Fraunces',serif;font-size:19px;letter-spacing:.04em;color:var(--terra);min-height:30px;white-space:nowrap">${progCode()}</div><p style="margin-top:4px;color:var(--gris);font-size:13px">${S.name?"Le code change à chaque leçon finie. Il n'est valable qu'avec ton prénom.":""}</p></div>
+  ${S.av?`<div class="card"><h3>Mon évolution</h3>${PS.evo()}</div>`:""}
+  <div class="card"><h3>Mon code pour la prof</h3><p>Écris ton prénom, puis recopie le code sur ton livret ou montre-le en classe.</p><div style="height:8px"></div><input id="p-name" value="${(S.name||"").replace(/"/g,"&quot;")}" placeholder="Ton prénom" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit"><div id="p-code" style="margin-top:10px;font-family:'Fraunces',serif;font-size:clamp(14px,4.3vw,18px);letter-spacing:.01em;color:var(--terra);min-height:30px;white-space:nowrap">${progCode()}</div><p style="margin-top:4px;color:var(--gris);font-size:13px">${S.name?"Le code change à chaque leçon finie. Il n'est valable qu'avec ton prénom.":""}</p></div>
   <div class="card"><h3>Mes badges</h3><div class="badges">${UNITS.filter(u=>u.open&&u.lessons.length).map(u=>`<button class="bdg ${unitDone(u)?"":"lock"}" data-b="${u.id}" aria-label="Badge ${COURT[u.id]}${unitDone(u)?", obtenu":", à gagner"}">${badgeSVG(u,unitDone(u))}${COURT[u.id]}</button>`).join("")}</div></div>
   <div class="card" style="display:none"><h3>Mes chapitres validés</h3><p>${done.length?"":"Termine toutes les étapes d'un chapitre pour le tamponner « validé ». Le tampon pâlit après deux semaines sans entraînement."}</p><div class="crowns">${done.map(u=>`<div><svg viewBox="0 0 24 24" fill="none" stroke="${unitGolden(u)?'#B43B2C':'#A39C95'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Ch. ${u.id}</div>`).join("")}</div>${done.length&&gold.length<done.length?`<p style="margin-top:8px">Un tampon pâle redevient rouge avec un entraînement.</p>`:""}</div>
   <div class="card"><h3>Mes compétences</h3>${compHTML()}<div style="height:12px"></div><button class="btn vert" id="p-train">Lancer un entraînement</button></div>
@@ -577,6 +578,7 @@ function renderProfile(){
   <details class="card pli"><summary>Tout effacer</summary><p>La progression est enregistrée sur cet appareil.</p><div style="height:10px"></div><button class="btn ghost" id="p-reset">Repartir de zéro</button></details>`;
   const m=$(".moi");if(!calme()){m.onpointermove=ev=>{const r=m.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;m.classList.add("tient");m.style.setProperty("--ry",x*16+"deg");m.style.setProperty("--rx",-y*12+"deg");m.style.setProperty("--rf",70+x*110)};m.onpointerleave=m.onpointercancel=m.onpointerup=()=>{m.classList.remove("tient");["--rx","--ry","--rf"].forEach(p=>m.style.removeProperty(p))}}
   $$("#prof [data-b]").forEach(b=>b.onclick=()=>grandBadge(+b.dataset.b,b));
+  PS.peins($("#prof"));if($("#prof .mper"))$("#prof .mper").onclick=()=>PS.ouvre();
   $("#p-train").onclick=()=>startTraining();
   $$("#prof .cp.frag").forEach(b=>b.onclick=()=>startTraining(+b.dataset.u,+b.dataset.l));
   $("#r-go").onclick=()=>{const r=restore($("#r-code").value,$("#r-name").value);if(!r.ok){$("#r-out").textContent=r.why;return}renderPath();show("path");toast("Progression retrouvée.")};
