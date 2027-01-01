@@ -42,7 +42,7 @@ body.plein header .hp{display:none}
 </style></head><body>
 <header><h1 id="ti">Ma classe<i>.</i></h1><span id="dm"></span><div class="sp"></div><div class="seg hp" id="cl"></div><div class="seg hp" id="on"><button data-v="classe">La classe</button><button data-v="rang">Classement</button><button data-v="prof">Espace prof</button></div><button class="bt c" id="pl">Plein écran</button></header>
 <main id="m"></main>
-<script src="data.js"></script><script src="chapitres.js"></script><script src="visuels.js"></script><script src="vocabulaire.js"></script><script src="comparer.js"></script><script src="complements.js"></script><script src="regroupe.js"></script><script src="qr.js"></script><script src="matieres.js"></script><script src="perso.js"></script><script src="classe.js"></script>
+<script src="data.js"></script><script src="chapitres.js"></script><script src="visuels.js"></script><script src="vocabulaire.js"></script><script src="comparer.js"></script><script src="complements.js"></script><script src="regroupe.js"></script><script src="consignes.js"></script><script src="qr.js"></script><script src="matieres.js"></script><script src="perso.js"></script><script src="classe.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),M=$("#m"),DEMO=/[?&]demo/.test(location.search);
 const calme=()=>matchMedia("(prefers-reduced-motion:reduce)").matches,ST={av:null,lessons:{},year:1},PS=PERSO({$,$$,UNITS,save(){},toast(){},calme,vibre(){},show(){},accueil(){},get S(){return ST}});
