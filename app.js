@@ -79,7 +79,7 @@ function show(id){$("#voile").hidden=true;const n=$("#s-"+id),old=ICI&&ICI!==id?
   $$("#app>.screen").forEach(x=>x.classList.remove("on","entre","n-pousse","n-tire","n-monte","n-descend","n-zoom","n-onglet"));n.classList.add("on");
   if(old&&!SANS&&!cv)n.classList.add("n-"+(fx==="envol"?"envol":fx?"rien":mvt));
   if(!old||!SANS&&mvt!=="descend"&&mvt!=="tire"){n.classList.add("entre");clearTimeout(n._e);n._e=setTimeout(()=>n.classList.remove("entre"),1100)}
-  if(ICI!==id)ICI=id;SANS=false;
+  if(ICI!==id)ICI=id;SANS=false;PS.tetes();
   const N=$("#nav");N.classList.toggle("cache",id==="ex"||id==="jeu"||id==="rw"||id==="inst"||id==="av");$$("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.s===id||(id==="chap"&&x.dataset.s==="path")));if(id in ONGLET||id==="chap")N.style.setProperty("--o",ONGLET[id]||0);window.scrollTo(0,id==="path"&&RETOUR?YH:0);RETOUR=false;colle();if(fx==="cercle")cercle();if(fx==="rideau"){rideau();n.classList.remove("entre");clearTimeout(n._e);setTimeout(()=>{if(isOn("rw")){n.classList.add("entre");n._e=setTimeout(()=>n.classList.remove("entre"),1500)}},570)}if(fx==="envol")envol($("#chap .uban"),v0);if(cv&&hv){const v=vignette();if(v)envol(cv,v,true,hv)}const tc=id==="ex"||id==="rw"||id==="train"||id==="jeu"?"#124942":id==="path"?TEINTE[COUV]:id==="chap"?TEINTE[CH]:"#FFFAF5";document.querySelector("meta[name=theme-color]").content=tc}
 const TEINTE={"1":"#d88b58","2":"#95684b","3":"#ca8c6d","4":"#f9f8f7","5":"#e39d75","6":"#f4ad80","7":"#af927f","8":"#b28b6b","9":"#b97956","10":"#b87a60","11":"#9f8270","12":"#be8f69"};
 // chiffres qui montent
@@ -106,7 +106,7 @@ function goHome(){RETOUR=ICI==="chap";const ch=CH;try{if(location.hash)history.r
 function openUnit(id,sansHisto){const u=unit(id);if(!u||!u.lessons.length)return goHome();if(isOn("path"))YH=scrollY;CH=id;S.year=u.year;save();
   try{if(!sansHisto&&location.hash!=="#u"+id)history.pushState({u:id},"","#u"+id)}catch(e){}
   renderChap();show("chap")}
-function renderChap(){const u=unit(CH),P=$("#chap");$("#chap-n").textContent="Chapitre "+u.id;P.innerHTML="";dessineUnit(u,P)}
+function renderChap(){const u=unit(CH),P=$("#chap");$("#chap-n").textContent="Chapitre "+u.id;P.innerHTML="";dessineUnit(u,P);const ub=P.querySelector(".uban");if(ub){ub.insertAdjacentHTML("afterend",PS.mot(u));PS.peins(P)}}
 function renderPath(){
   $$(".years button").forEach(b=>b.classList.toggle("on",+b.dataset.y===S.year));$(".years").classList.toggle("deux",S.year===2);
   $("#xp").textContent=S.xp;$("#streak").textContent=streak();
@@ -395,8 +395,8 @@ function check(){
   if(L.duel&&ok){if(first)L.ok1++}else{const r=S.ex[e.id]||{w:0,n:0,last:0};r.n++;r.last=Date.now();if(ok){if(first)L.ok1++;r.w=Math.max(0,r.w-1)}else{r.w=Math.min(5,r.w+2);if(!L.duel&&(L.again[e.id]||0)<2){L.again[e.id]=(L.again[e.id]||0)+1;L.queue.push(e)}}S.ex[e.id]=r}
   if(first)L.serie=ok?(L.serie||0)+1:0;$("#s-ex").classList.toggle("feu",(L.serie||0)>=3);
   if(ok&&first){const f=document.createElement("div"),cb=[3,5,8,12,16,20].includes(L.serie);f.className=cb?"xpfloat combo":"xpfloat";f.innerHTML=cb?`<svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-3-2-5-3-7-1 2-2 3-3 3 0-3-1-6-4-8 0 4-4 6-4 11 0 4 3 8 7 8z"/></svg>${L.serie} d'affilée`:"+"+XP_OK+" XP";$("#ex-body").appendChild(f);setTimeout(()=>f.remove(),cb?1500:900);if(cb)vibre([15,40,15,40,30]);flyStars()}
-  const fb=$("#fb");fb.className="fb "+(ok?"ok":"ko");fb.innerHTML=`<b>${ok?["Bien joué !","Exact.","Oui !","Parfait."][Math.random()*4|0]:titre||"Pas tout à fait."}</b><span>${shown}${e.k==="voc"&&mots(e.w).join()===mots(e.m.map(t=>t[0]).join(" ")).join()?"":e.w||""}</span>`;
-  const F=$(".ex-foot");F.className="ex-foot feuille "+(ok?"ok":"ko");F.prepend(fb);vibre(ok?15:[30,50,30]);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  const fb=$("#fb");fb.className="fb "+(ok?"ok":"ko");fb.innerHTML=PS.reagit(ok)+`<b>${ok?["Bien joué !","Exact.","Oui !","Parfait."][Math.random()*4|0]:titre||"Pas tout à fait."}</b><span>${shown}${e.k==="voc"&&mots(e.w).join()===mots(e.m.map(t=>t[0]).join(" ")).join()?"":e.w||""}</span>`;
+  const F=$(".ex-foot");F.className="ex-foot feuille "+(ok?"ok":"ko");F.prepend(fb);PS.peins(fb);vibre(ok?15:[30,50,30]);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   const btn=$("#ex-btn");btn.disabled=false;btn.textContent="Continuer";btn.className="btn "+(ok?"vert":"");btn.onclick=()=>next();
   document.onkeydown=ev=>{if(ev.key==="Enter"){document.onkeydown=null;next()}};
   save();

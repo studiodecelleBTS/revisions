@@ -603,6 +603,23 @@ html,body{overscroll-behavior-y:none}#app{overflow:clip;-webkit-user-select:none
 @keyframes pfo{from{opacity:0}}@keyframes pap{from{transform:scale(.6);opacity:0}}@keyframes pavant{30%{transform:scale(1.04)}to{transform:scale(.92);opacity:0;filter:brightness(3)}}@keyframes papres{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}@keyframes pecl{45%{opacity:.95}}@keyframes pch{0%{opacity:1}100%{opacity:0;transform:translateY(96vh) rotate(520deg)}}
 @media(prefers-reduced-motion:reduce){.pfe,.pfe *{animation:none!important}.pp.av{display:none}.pp.ap{opacity:1}}
 @media(max-width:374px){.plo{grid-template-columns:repeat(2,1fr)}.sce.mini{width:104px;height:142px}}
+/* ===== la mascotte ===== */
+.bul{position:relative;display:block;isolation:isolate}.bul::before{content:"";position:absolute;left:50%;bottom:0;height:94%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:var(--blush);z-index:-2}.bul.nv4::before{background:var(--menthe);box-shadow:inset 0 0 0 4px var(--vert)}.bul.nv5::before{background:#FFE9B8;box-shadow:inset 0 0 0 6px var(--or)}
+.bul .ray{display:none}.bul.nv5 .ray{display:block;position:absolute;left:50%;bottom:6px;height:calc(94% - 12px);aspect-ratio:1;margin-left:0;transform:translateX(-50%);border-radius:50%;z-index:-1;background:repeating-conic-gradient(rgba(217,164,59,.3) 0 12deg,transparent 12deg 24deg)}
+.bul .pp{position:absolute;left:0;right:0;bottom:5%;height:93%;display:flex;justify-content:center;align-items:flex-end}.bul canvas{height:100%;opacity:0;transition:opacity .25s}
+.bul.vit canvas{transform-origin:50% 100%;animation:respire 3.2s ease-in-out infinite}@keyframes respire{50%{transform:scale(1.012,.978)}}
+.pgd{display:block;position:relative;width:100%;text-align:center;color:var(--encre);background:#fff;border-radius:28px;padding:12px 18px 20px;box-shadow:0 1px 6px rgba(60,30,20,.06)}.pgd .bul{height:min(268px,36vh)}.pgd .ptx{display:block;max-width:290px;margin:12px auto 14px}.pgd .ptx b{font-size:29px;margin-bottom:8px}.pgd .pill{display:inline-block;font-style:normal;font-size:16px;padding:13px 26px}.pgd:active canvas{animation:saut .4s}@keyframes saut{40%{transform:translateY(-5%) scale(.98,1.04)}}
+.bul.mini{width:132px;height:136px;flex:none}.prw .ptx b{font-size:21px}
+.tetp{width:48px;height:48px;border-radius:50%;background:var(--blush);overflow:hidden;padding:3px 0 0;flex:none;margin:-4px 0}.tetp[hidden]{display:none}.tetp canvas{width:44px;display:block;margin:0 auto}
+.pmot{display:flex;align-items:flex-end;gap:12px;padding:18px 20px 0;position:relative;z-index:2}.pmot span{width:82px;flex:none}.pmot canvas{width:82px;display:block}.pmot p{background:#fff;border-radius:18px 18px 18px 5px;padding:12px 16px;font-weight:700;font-size:16px;margin:0 0 18px;box-shadow:0 1px 6px rgba(60,30,20,.1)}
+.feuille .fb{position:relative}.prea{position:absolute;right:4px;top:-102px;width:90px;height:86px;pointer-events:none;z-index:-1}.prea canvas{width:90px;animation:pointe .45s .12s var(--ressort) both}@keyframes pointe{from{transform:translateY(70%)}}.prea.non canvas{animation:pointe .45s .12s var(--ios) both}
+#av .phaut{position:sticky;top:0;z-index:3;background:linear-gradient(var(--fond) 90%,transparent);padding:calc(10px + env(safe-area-inset-top)) 0 8px;margin:0 -16px}#av{padding-top:0}#av .phaut .bul{height:min(300px,35vh)}
+.psur{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:13px;color:var(--terra);background:#fff;border-radius:16px;padding:8px 10px;min-width:48px;min-height:48px;box-shadow:0 1px 6px rgba(60,30,20,.1)}.psur svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pon.p5{grid-template-columns:repeat(5,1fr)}.pra{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.pra button{display:flex;flex-direction:column;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 2px var(--filet);padding:10px 5px 11px;text-align:center;color:var(--encre)}.pra span{display:flex;height:72px;align-items:center;justify-content:center}.pra.r-tete span,.pra.rien span{height:84px}.pra canvas{max-width:100%;max-height:100%;opacity:0;border-radius:12px}.pra b{display:block;width:100%;font-size:14px;line-height:1.15;margin-top:7px}.pra small{display:block;font-size:13px;color:#5F5751;margin-top:2px;line-height:1.2}.pra .on{box-shadow:inset 0 0 0 3px var(--terra);background:var(--blush)}.pra button:disabled canvas{filter:grayscale(1) brightness(1.25) contrast(.55)}.pra .rien svg{width:34px;fill:none;stroke:#A39C95;stroke-width:2}
+.pco{display:grid;grid-template-columns:repeat(8,1fr);gap:10px 6px;justify-items:center;margin:6px 0 18px}.pco button{width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16);position:relative}.pco button::after{content:"";position:absolute;inset:-5px -3px}.pco .on{box-shadow:0 0 0 2px var(--fond),0 0 0 5px var(--terra)}
+.pev{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center}.pev span{display:flex;height:104px;align-items:flex-end;justify-content:center}.pev canvas{max-width:100%;max-height:100%;opacity:0}.pev b{display:block;font-size:13px;line-height:1.15;margin-top:6px}.pev .non canvas{filter:brightness(0) opacity(.16)}.pev .on b{color:var(--terra)}
+.pfi .bul.fet{height:min(340px,46vh);overflow:visible}.fet .ecl{border-radius:50%;inset:6% 0 0;left:50%;right:auto;height:94%;aspect-ratio:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){.bul.vit canvas,.prea canvas{animation:none}}
 </style>
 </head>
 <body>
@@ -657,15 +674,15 @@ html,body{overscroll-behavior-y:none}#app{overflow:clip;-webkit-user-select:none
   <section id="s-av" class="screen"><div class="hdr"><button class="retour" id="av-back" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div id="av"></div></section>
 
   <!-- JOUER -->
-  <section id="s-jeux" class="screen"><div class="hdr"><div class="brand">Jouer<i>.</i></div></div><div id="jeux"></div></section>
+  <section id="s-jeux" class="screen"><div class="hdr"><div class="brand">Jouer<i>.</i></div><button class="tetp" data-tetp aria-label="Mon perso" hidden></button></div><div id="jeux"></div></section>
   <section id="s-jeu" class="screen"><div id="jeu"></div></section>
 
   <!-- RÉVISER -->
-  <section id="s-train" class="screen"><div class="hdr"><div class="brand">Réviser<i>.</i></div></div><div id="reviser"></div></section>
+  <section id="s-train" class="screen"><div class="hdr"><div class="brand">Réviser<i>.</i></div><button class="tetp" data-tetp aria-label="Mon perso" hidden></button></div><div id="reviser"></div></section>
 
   <!-- PROFIL -->
   <section id="s-prof" class="screen">
-    <div class="hdr"><div class="brand">Carnet<i>.</i></div></div>
+    <div class="hdr"><div class="brand">Carnet<i>.</i></div><button class="tetp" data-tetp aria-label="Mon perso" hidden></button></div>
     <div class="prof" id="prof"></div>
   </section>
 
