@@ -182,7 +182,7 @@ manque=p=>typeof p[3]==='string'?SAI[p[3]][0]:p[3]===0?'Chapitre '+p[4]:p[3]===2
 /* --- dessin : on colore chaque zone grise, puis on empile --- */
 const mat=a=>a[2]!=null?a[2]:DM[a[0]]||0,mats=()=>MAT.map((_,i)=>i).filter(i=>TOUT||ouvert(1,MAT[i][1]));
 const IM=new Map(),OUT=new Map();
-const charge=n=>{if(!IM.has(n))IM.set(n,new Promise((ok,ko)=>{const i=new Image();i.onload=()=>{const b=n.replace(/-d?f$/,'');if(b!==n&&AN[b])i.fx=AN[b];ok(i)};i.onerror=()=>{IM.delete(n);ko()};i.src='mascotte/'+n+'.webp'}));return IM.get(n)};
+const charge=n=>{if(!IM.has(n))IM.set(n,new Promise((ok,ko)=>{const i=new Image();i.onload=()=>{const b=n.replace(/-d?f$/,'');if(b!==n&&AN[b])i.fx=AN[b];ok(i)};i.onerror=()=>{IM.delete(n);ko()};i.src=(window.PERSO_RACINE||'')+'mascotte/'+n+'.webp'}));return IM.get(n)};
 function teinte(n,h,s=720,m=0){const k=n+h+s+'m'+m;if(!OUT.has(k)){if(OUT.size>90)OUT.delete(OUT.keys().next().value);OUT.set(k,charge(n).then(i=>{const c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(i,0,0,s,s);const D=x.getImageData(0,0,s,s),d=D.data,C=[1,3,5].map(j=>parseInt(h.slice(j,j+2),16)/237);
  if(m){MATIERE.peint(d,C.map(c=>c*237/255),s,m);c.fx=FX[m];if(m===5)c.halo=h}else for(let j=0;j<d.length;j+=4){if(!d[j+3])continue;d[j]=Math.min(237,d[j])*C[0];d[j+1]=Math.min(237,d[j+1])*C[1];d[j+2]=Math.min(237,d[j+2])*C[2]}x.putImageData(D,0,0);return c}).catch(e=>{OUT.delete(k);throw e}))}return OUT.get(k)}
 /* v = {c,k,w,n (niveau),e (expression),r (cadrage x,y,l,h sur 1024),z (largeur)} */
