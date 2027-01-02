@@ -105,46 +105,12 @@ const SUIVI="https://script.google.com/macros/s/AKfycby5s1sa-6Bo8wFmb_K3KzZ2js8H
 const an=()=>/2/.test(D.c)?2:1,nch=c=>c===14?"Welcome back":"Chapitre "+c,num=v=>Math.max(0,+v||0);
 const quand=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return!isFinite(m)?"":m<2?"à l'instant":m<60?`il y a ${m} min`:m<1440&&new Date(t).getDate()===new Date().getDate()?`il y a ${Math.round(m/60)} h`:new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})};
 async function suivi(){if(DEMO){const P=D.el.map(e=>e.p);return APC[an()].slice(0,2).flatMap((ch,k)=>P.slice(0,k?6:P.length).map((p,i)=>({ch,pid:"d"+i,name:p,reqDone:Math.min(15,(i*7+Date.now()/9e3|0)%17),req:15,pap:i%7,papTot:6,first:55+i*13%45,maj:new Date(Date.now()-i*i*9e4).toISOString()})))}
- /* script protégé : on lit avec la clé. Ancien script : lecture ouverte. */
- const k=await(await fetch(SUIVI,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({a:"lire",cle:CLE})})).json();if(k.rows){OUV2=false;return k.rows}if(k.erreur)throw Error(k.erreur);
- const r=await fetch(SUIVI+"?t="+Date.now());if(!r.ok)throw Error("réseau");OUV2=true;return(await r.json()).rows||[]}
-let OUV2=false;const SCRIPT=()=>`const CLE = ${JSON.stringify(CLE)};
-const SHEET = 'Suivi';
-const HEAD = ['key','ch','pid','name','obj','reqDone','req','pap','papTot','first','code','maj'];
-function doPost(e) {
-  const d = JSON.parse(e.postData.contents);
-  if (d.a === 'lire') return out(d.cle === CLE ? {rows: lignes(), t: Date.now()} : {erreur: 'Clé'});
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
-    if (!d.pid || !d.ch) return out({ok:0});
-    const sh = getSheet(), key = d.ch + '|' + d.pid;
-    const keys = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 1).getValues().map(r => String(r[0]));
-    const line = [key, d.ch, d.pid, String(d.name || '').slice(0, 60), d.obj || 0, d.reqDone || 0, d.req || 0, d.pap || 0, d.papTot || 0, d.first === null || d.first === undefined ? '' : d.first, d.code || '', new Date()];
-    const i = keys.indexOf(key);
-    if (i < 0) sh.appendRow(line); else sh.getRange(i + 1, 1, 1, line.length).setValues([line]);
-    return out({ok:1});
-  } finally { lock.releaseLock(); }
-}
-function doGet() { return out({erreur: 'Clé'}); }
-function lignes() {
-  return getSheet().getDataRange().getValues().slice(1).map(r => { const o = {}; HEAD.forEach((k, i) => o[k] = r[i] instanceof Date ? r[i].getTime() : r[i]); return o; });
-}
-function getSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(SHEET);
-  if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(HEAD); }
-  if (sh.getLastRow() === 0) sh.appendRow(HEAD);
-  return sh;
-}
-function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-`;
+ const k=await(await fetch(SUIVI,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({a:"lire",cle:CLE})})).json();if(!k.rows)throw Error(k.erreur||"réseau");return k.rows}
 function cours(R){const L=APC[an()],N=c=>R.filter(x=>+x.ch===c).length;if(!L.includes(CH))CH=L.find(N)||L[0];const fr=x=>num(x.req)?Math.min(1,num(x.reqDone)/num(x.req)):0,E=R.filter(x=>+x.ch===CH).sort((a,b)=>fr(b)-fr(a)||String(a.name).localeCompare(String(b.name),"fr")),f=E.filter(x=>fr(x)>=1).length;
  M.innerHTML=`<div class="cs">${L.map(c=>`<button data-ch="${c}" class="${c===CH?"on":""}">${nch(c)}${N(c)?`<em>${N(c)}</em>`:""}</button>`).join("")}</div>${E.length?`<div class="jauge"><b>${f}/${E.length} ${f>1?"ont":"a"} fini</b><div><i style="width:${Math.round(100*E.reduce((s,x)=>s+fr(x),0)/E.length)}%"></i></div></div><div class="pan"><div class="co te"><span>Élève</span><span>Activités faites</span><span>Réussite</span><span>Projet</span><span></span></div>${E.map(x=>`<div class="co ${fr(x)>=1?"fini":""}"><b>${esc(x.name)}</b><div class="av"><div class="ba"><i style="width:${Math.round(100*fr(x))}%"></i></div><span>${num(x.reqDone)}/${num(x.req)}</span></div><strong title="Bonnes réponses du premier coup">${x.first===null||x.first===""||x.first===undefined?"":Math.min(100,Math.round(num(x.first)))+" %"}</strong><span>${x.pap===undefined?"":num(x.pap)+"/"+num(x.papTot)}</span><small>${esc(quand(x.maj))}</small></div>`).join("")}</div>`:`<div class="vide"><h2>Personne pour le moment</h2><p>Les élèves cochent « J’envoie mes résultats à ma prof » au début de l’appli.</p></div>`}`;
- if(OUV2&&CLE&&!DEMO){M.insertAdjacentHTML("beforeend",'<p class="mut" style="margin-bottom:20px">Ce tableau n’est pas encore protégé par ta clé. <button class="bt c" id="cp">Copier le script protégé</button></p>');$("#cp").onclick=async e=>{try{await navigator.clipboard.writeText(SCRIPT());e.target.textContent="Copié"}catch(x){e.target.textContent="Copie impossible"}}}
  $$(".cs button").forEach(b=>b.onclick=()=>{CH=+b.dataset.ch;LS("studio_prof_ch",CH);cours(R)})}
 // ---------- le rythme ----------
-let N0=0;async function tour(){clearTimeout(TM);const n=++N0;try{const d=await lire(VUE==="prof"?"notions":"classe",VUE==="prof"?{de:PER?Date.now()-PER*864e5:new Date().setHours(0,0,0,0)}:{});if(n!==N0)return;D=d;if(d.regl&&d.regl.se)DT=d.regl.se.t-Date.now();tetes();if(VUE==="cours"){let R;try{R=await suivi()}catch(e){if(n===N0&&!$(".cs"))M.innerHTML='<div class="vide"><h2>Le tableau ne répond pas</h2><p>Nouvel essai dans un instant.</p></div>'}if(n!==N0)return;if(R)cours(R)}else VUE==="prof"?prof():VUE==="rang"?rang():classe()}catch(e){if(n!==N0)return;if(/Clé/.test(e.message)||!D){entree(/Clé/.test(e.message)?"Ce n'est pas la bonne clé.":"Le script ne répond pas.");if(/Clé/.test(e.message))return}}
+let N0=0;async function tour(){clearTimeout(TM);const n=++N0;try{const d=await lire(VUE==="prof"?"notions":"classe",VUE==="prof"?{de:PER?Date.now()-PER*864e5:new Date().setHours(0,0,0,0)}:{});if(n!==N0)return;D=d;if(d.regl&&d.regl.se)DT=d.regl.se.t-Date.now();tetes();if(VUE==="cours"){let R;try{R=await suivi()}catch(e){if(n===N0&&!$(".cs"))M.innerHTML='<div class="vide"><h2>'+(e.message==="Clé"?"Ce tableau attend une autre clé":"Le tableau ne répond pas")+'</h2><p>Nouvel essai dans un instant.</p></div>'}if(n!==N0)return;if(R)cours(R)}else VUE==="prof"?prof():VUE==="rang"?rang():classe()}catch(e){if(n!==N0)return;if(/Clé/.test(e.message)||!D){entree(/Clé/.test(e.message)?"Ce n'est pas la bonne clé.":"Le script ne répond pas.");if(/Clé/.test(e.message))return}}
  if(VUE!=="prof")TM=setTimeout(function f(){document.hidden?TM=setTimeout(f,2000):tour()},VUE==="cours"&&!DEMO?15000:VUE==="rang"?10000:DEMO?1600:7000)}
 function entree(er){tetes();M.innerHTML=`<div class="vide"><h2>Espace prof</h2><p>Ta clé, une seule fois sur cet ordinateur.</p><p style="margin:16px 0"><input id="k" type="text" autocomplete="off" aria-label="Clé prof" style="min-height:48px;border:2px solid var(--filet);border-radius:13px;padding:0 14px;width:100%"></p><button class="bt" id="ko">Ouvrir</button><p class="er" style="margin-top:12px">${CLE||er!=="Ce n'est pas la bonne clé."?er||"":""}</p></div>`;$("#ko").onclick=()=>{CLE=$("#k").value.trim();LS("studio_prof_cle",CLE);tour()};$("#k").onkeydown=e=>{if(e.key==="Enter")$("#ko").click()}}
 $("#pl").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()};addEventListener("fullscreenchange",()=>document.body.classList.toggle("plein",!!document.fullscreenElement));
