@@ -172,8 +172,11 @@ const nrm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLow
 function bonhomme(x,E){const n=nrm(x.name),[f,i=""]=n.split(" "),ok=D.el.filter(e=>nrm(e.p)===n),pr=ok.length?ok:D.el.filter(e=>{const[a,b=""]=nrm(e.p).split(" ");return a===f&&(!b||!i||b[0]===i[0])});
  if(pr.length===1&&pr[0].av&&pr[0].av.w&&(ok.length||E.filter(y=>nrm(y.name).split(" ")[0]===f).length===1))return perso(pr[0]);
  let s=7;for(const c of String(x.pid)+n)s=(s*31+c.charCodeAt(0))%2147483647;s=s||1;const al=()=>(s=(s*16807)%2147483647)/2147483647,pi=c=>{const T=PS.PIECES.filter(p=>p[1]===c&&typeof p[3]==="number"),p=T[al()*T.length|0];return[p[0],al()*(c==="chev"?12:16)|0]};al();return perso({av:{c:al()*8|0,k:al()<.4?1:0,w:{haut:pi("haut"),bas:pi("bas"),pied:pi("pied"),chev:pi("chev")}},n:1})}
-/* le score : les activités faites, pondérées par la réussite du premier coup (100 = tout fait, tout juste) */
-const points=(x,fr)=>Math.round(fr(x)*Math.min(100,num(x.first)));
+/* le score : 100 points par mission passée sur le chemin, plus jusqu'à 100 points de réussite (activités faites x juste du premier coup). Le chemin et le podium suivent ce même ordre. */
+const mis=(x,fr)=>{const N=ETA[CH]||[1],tot=N.reduce((p,q)=>p+q,0),K=N.length;if(fr(x)>=1)return K;const d=Math.min(tot-.01,fr(x)*tot);let k=0,c=N[0];while(k<K-1&&d+1e-6>=c)c+=N[++k];return k},
+ points=(x,fr)=>{const k=mis(x,fr),f=fr(x)>=1;return 100*k+Math.min(f?100:99,Math.round(fr(x)*Math.min(100,num(x.first))))},
+ /* le meilleur d'abord ; à égalité : le plus avancé, puis le premier arrivé */
+ mieux=fr=>(a,b)=>points(b,fr)-points(a,fr)||fr(b)-fr(a)||new Date(a.maj)-new Date(b.maj)||String(a.pid).localeCompare(String(b.pid));
 /* les coups de chapeau : d'autres élèves que le podium, toujours pour une réussite. Ils tournent pour montrer du monde. */
 const DEB=new Map();const HVU=new Map();let HT=0,HI=0,HR=null;
 function hommages(E,fr,pod){const L=[],P=new Set(pod.map(x=>x.pid)),pl=n=>n>1?"s":"";E.forEach(x=>{const k=CH+"|"+x.pid;if(!DEB.has(k))DEB.set(k,[num(x.reqDone),num(x.obj)])});
@@ -189,12 +192,13 @@ function hommages(E,fr,pod){const L=[],P=new Set(pod.map(x=>x.pid)),pl=n=>n>1?"s
  const nb=innerHeight>900?4:innerHeight>680?3:2;if(HR&&HR.i===HI&&HR.c===CH&&HR.r.length&&HR.r.every(h=>L.some(l=>l[0]===h[0]&&l[2].pid===h[2].pid)))return HR.r.map(h=>L.find(l=>l[0]===h[0]&&l[2].pid===h[2].pid));
  const ti=[...new Set(L.map(l=>l[0]))],R=[],pris=new Set(),vu=l=>HVU.get(CH+"|"+l[2].pid)||0;for(let k=0;k<ti.length*nb&&R.length<nb;k++){const t=ti[(HI+k)%ti.length],l=L.filter(x=>x[0]===t&&!pris.has(x[2].pid)).sort((a,b)=>vu(a)-vu(b))[0];if(l){pris.add(l[2].pid);R.push(l)}}
  R.forEach(l=>HVU.set(CH+"|"+l[2].pid,HI));HR={i:HI,c:CH,r:R};return R}
-function podium(E,fr){const o=$(".pod"),T=E.map(x=>({x,s:points(x,fr)})).filter(y=>y.s).sort((p,q)=>q.s-p.s||fr(q.x)-fr(p.x)||new Date(p.x.maj)-new Date(q.x.maj)).slice(0,3),H=hommages(E,fr,T.map(y=>y.x)),k=JSON.stringify([T.map(y=>[y.x.pid,y.s]),H.map(h=>[h[0],h[2].pid])]);o.hidden=!T.length;if(o.dataset.k===k)return;const av=o.dataset.k;o.dataset.k=k;
+function podium(E,fr){const o=$(".pod"),T=E.map(x=>({x,s:points(x,fr)})).filter(y=>y.s).sort((p,q)=>mieux(fr)(p.x,q.x)).slice(0,3),H=hommages(E,fr,T.map(y=>y.x)),k=JSON.stringify([T.map(y=>[y.x.pid,y.s]),H.map(h=>[h[0],h[2].pid])]);o.hidden=!T.length;if(o.dataset.k===k)return;const av=o.dataset.k;o.dataset.k=k;
  o.innerHTML=`${H.length?`<div class="hom"><h2>Coups de chapeau</h2>${H.map(([t,d,x])=>`<div class="ho"><span>${PS.toile({...bonhomme(x,E),z:180,r:[200,40,646,540],e:"ok"})}</span><p><i>${t}</i><b>${esc(x.name)}</b><small>${d}</small></p><img src="perso/o-${{"Œil de lynx":"loupe","Persévérance":"trophee","Belle échappée":"skate","Mission réussie":"cible","Projet en marche":"affiche"}[t]||"megaphone"}.webp" alt=""></div>`).join("")}</div>`:""}<div class="pos"><h2>Le podium</h2><div class="pr">${(T.length===3?[T[1],T[0],T[2]]:T).map(y=>{const n=T.indexOf(y)+1;return`<div class="pl p${n}"${av?' style="animation:none"':""}><div class="f"><div class="b">${PS.toile({...bonhomme(y.x,E),z:420,r:[133,-30,780,1000],e:n===1?"joie":""})}</div></div><div class="mar"><i>${n}</i><b>${esc(y.x.name)}</b><small>${y.s} point${y.s>1?"s":""}</small></div></div>`}).join("")}</div></div>`;PS.peins(o)}
 function place(g,E,fr){/* on ne s'arrête pas dans un virage : deux bonshommes s'y cacheraient. v = distance sans les virages, P(v) = vraie position */
  const{w}=RT,vx=RT.r*.35,T=4*RT.L+6*vx,P=v=>{const a=RT.L+vx,b=RT.L+2*vx,i=v<=a?0:Math.min(3,1+Math.floor((v-a)/b));return i?i*(RT.L+Math.PI*RT.r)-vx+(v-a-(i-1)*b):v},S=new Map(),N=ETA[CH]||[1],tot=N.reduce((p,q)=>p+q,0),K=N.length,deb=N.map((_,i)=>N.slice(0,i).reduce((p,q)=>p+q,0)),Z=Array.from({length:K+1},()=>[]);
- E.forEach(x=>{const d=fr(x)>=1?tot:Math.min(tot-.01,fr(x)*tot);let k=K;if(d<tot){k=0;while(k<K-1&&d+1e-6>=deb[k+1])k++}Z[k].push({x,q:k===K?0:(d-deb[k])/N[k]})});
- Z.forEach((A,k)=>A.sort((p,q)=>p.q-q.q||(k===K?new Date(q.x.maj)-new Date(p.x.maj):0)||String(p.x.pid).localeCompare(q.x.pid)));
+ E.forEach(x=>{const d=fr(x)>=1?tot:Math.min(tot-.01,fr(x)*tot);const k=mis(x,fr);Z[k].push({x,q:k===K?0:(d-deb[k])/N[k]})});
+ /* dans chaque mission, rangés par points : plus on est près de l'arrivée, plus on en a */
+ Z.forEach(A=>{const q=A.map(o=>o.q).sort((p,r)=>p-r);A.sort((p,r)=>mieux(fr)(r.x,p.x)).forEach((o,i)=>o.q=q[i])});
  /* la route s'étire là où il y a du monde : chaque tronçon a la place de tous ses bonshommes, le reste est partagé */
  const sl=w*.98,pt=w*.5,libre=T-w*.3-(K+1)*(sl+pt),e=Math.min(w*1.06,libre/Math.max(1,E.length)),bes=Z.map(A=>sl+Math.max(pt,A.length*e)),po=Z.map((_,k)=>k===K?1.5:N[k]),sp=po.reduce((p,q)=>p+q,0),re=Math.max(0,T-w*.3-bes.reduce((p,q)=>p+q,0));let d0=w*.15;const et=[];
  Z.forEach((A,k)=>{const l=bes[k]+re*po[k]/sp;et.push([k,d0+sl*.42]);const a=d0+sl+e*.5,b=Math.max(a,d0+l-e*.5),B=[];
