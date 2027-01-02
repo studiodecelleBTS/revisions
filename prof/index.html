@@ -150,18 +150,20 @@ function bonhomme(x,E){const n=nrm(x.name),[f,i=""]=n.split(" "),ok=D.el.filter(
 /* le score : les activités faites, pondérées par la réussite du premier coup (100 = tout fait, tout juste) */
 const points=(x,fr)=>Math.round(fr(x)*Math.min(100,num(x.first)));
 /* les coups de chapeau : d'autres élèves que le podium, toujours pour une réussite. Ils tournent pour montrer du monde. */
-const DEB=new Map();let HT=0,HI=0;
+const DEB=new Map();const HVU=new Map();let HT=0,HI=0,HR=null;
 function hommages(E,fr,pod){const L=[],P=new Set(pod.map(x=>x.pid)),pl=n=>n>1?"s":"";E.forEach(x=>{const k=CH+"|"+x.pid;if(!DEB.has(k))DEB.set(k,[num(x.reqDone),num(x.obj)])});
  const B=E.filter(x=>!P.has(x.pid)&&num(x.reqDone)>0),d=x=>num(x.reqDone)-DEB.get(CH+"|"+x.pid)[0],av=[...B].sort((a,b)=>fr(b)-fr(a));
  B.filter(x=>num(x.first)>=90&&num(x.reqDone)>=3).forEach(x=>L.push(["Œil de lynx","Presque tout juste du premier coup",x]));
- [...B].filter(x=>d(x)>1).sort((a,b)=>d(b)-d(a)).slice(0,3).forEach(x=>L.push(["Belle échappée",`${d(x)} activités depuis le début`,x]));
- B.filter(x=>num(x.first)<75&&num(x.reqDone)>=4).sort((a,b)=>num(b.reqDone)-num(a.reqDone)).slice(0,4).forEach(x=>L.push(["Persévérance",`${num(x.reqDone)} activités, sans lâcher`,x]));
+ [...B].filter(x=>d(x)>1).sort((a,b)=>d(b)-d(a)).slice(0,8).forEach(x=>L.push(["Belle échappée",`${d(x)} activités depuis le début`,x]));
+ B.filter(x=>num(x.first)<75&&num(x.reqDone)>=4).sort((a,b)=>num(b.reqDone)-num(a.reqDone)).forEach(x=>L.push(["Persévérance",`${num(x.reqDone)} activités, sans lâcher`,x]));
  B.filter(x=>num(x.obj)>0).forEach(x=>L.push(["Mission réussie",`${num(x.obj)} mission${pl(num(x.obj))} au compteur`,x]));
  B.filter(x=>num(x.pap)>0).sort((a,b)=>num(b.pap)-num(a.pap)).slice(0,3).forEach(x=>L.push(["Projet en marche",`${num(x.pap)} étape${pl(num(x.pap))} du projet faite${pl(num(x.pap))}`,x]));
  av.filter(x=>num(x.reqDone)<4).forEach(x=>L.push(["C’est parti",`Déjà ${num(x.reqDone)} activité${pl(num(x.reqDone))}`,x]));
  if(Date.now()-HT>11000){HT=Date.now();HI++}
- /* un élève par carte, un titre différent à chaque fois, et on décale à chaque tour */
- const el=[...new Set(L.map(l=>l[2].pid))],nb=innerHeight>900?4:innerHeight>680?3:2,R=[],T=new Set();for(let i=0;i<el.length&&R.length<nb;i++){const id=el[(HI*nb+i)%el.length],c=L.filter(l=>l[2].pid===id),h=c.find(l=>!T.has(l[0]))||c[0];T.add(h[0]);R.push(h)}return R}
+ /* un titre différent par carte quand c'est possible, et d'abord les élèves qu'on n'a pas encore montrés */
+ const nb=innerHeight>900?4:innerHeight>680?3:2;if(HR&&HR.i===HI&&HR.c===CH&&HR.r.length&&HR.r.every(h=>L.some(l=>l[0]===h[0]&&l[2].pid===h[2].pid)))return HR.r.map(h=>L.find(l=>l[0]===h[0]&&l[2].pid===h[2].pid));
+ const ti=[...new Set(L.map(l=>l[0]))],R=[],pris=new Set(),vu=l=>HVU.get(CH+"|"+l[2].pid)||0;for(let k=0;k<ti.length*nb&&R.length<nb;k++){const t=ti[(HI+k)%ti.length],l=L.filter(x=>x[0]===t&&!pris.has(x[2].pid)).sort((a,b)=>vu(a)-vu(b))[0];if(l){pris.add(l[2].pid);R.push(l)}}
+ R.forEach(l=>HVU.set(CH+"|"+l[2].pid,HI));HR={i:HI,c:CH,r:R};return R}
 function podium(E,fr){const o=$(".pod"),T=E.map(x=>({x,s:points(x,fr)})).filter(y=>y.s).sort((p,q)=>q.s-p.s||fr(q.x)-fr(p.x)||new Date(p.x.maj)-new Date(q.x.maj)).slice(0,3),H=hommages(E,fr,T.map(y=>y.x)),k=JSON.stringify([T.map(y=>[y.x.pid,y.s]),H.map(h=>[h[0],h[2].pid])]);o.hidden=!T.length;if(o.dataset.k===k)return;const av=o.dataset.k;o.dataset.k=k;
  o.innerHTML=`${H.length?`<div class="hom"><h2>Coups de chapeau</h2>${H.map(([t,d,x])=>`<div class="ho"><span>${PS.toile({...bonhomme(x,E),z:180,r:[200,40,646,540],e:"ok"})}</span><p><i>${t}</i><b>${esc(x.name)}</b><small>${d}</small></p></div>`).join("")}</div>`:""}<div class="pos"><h2>Le podium</h2><div class="pr">${(T.length===3?[T[1],T[0],T[2]]:T).map(y=>{const n=T.indexOf(y)+1;return`<div class="pl p${n}"${av?' style="animation:none"':""}><div class="f"><div class="b">${PS.toile({...bonhomme(y.x,E),z:420,r:[133,-30,780,1000],e:n===1?"joie":""})}</div></div><div class="mar"><i>${n}</i><b>${esc(y.x.name)}</b><small>${y.s} point${y.s>1?"s":""}</small></div></div>`}).join("")}</div></div>`;PS.peins(o)}
 function place(g,E,fr){/* on ne s'arrête pas dans un virage : deux bonshommes s'y cacheraient. v = distance sans les virages, P(v) = vraie position */
