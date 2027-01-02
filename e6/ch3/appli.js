@@ -9,7 +9,11 @@ let S=vide();try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(vide(),J
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36).toUpperCase().padStart(6,'0').slice(-6)};
 function save(){S.t1=Date.now();if(S.started){S.t0=S.t0||S.t1;if(!S.pid){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';S.pid=Array.from({length:4},()=>a[Math.floor(Math.random()*a.length)]).join('')}}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}envoi();pied()}
 /* Suivi de la prof : seulement si l'élève a coché la case */
-let lv=0,lvT=null;function envoi(){if(!LIVE_URL||S.live!==true||!S.pid)return;const go=()=>{lv=Date.now();lvT=null;const c=stats();try{fetch(LIVE_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ch:NCH,pid:S.pid,name:S.name,obj:nbFin(),reqDone:c.fait,req:c.tot,pap:c.pap,papTot:PAP.length,first:c.pct,code:c.code}),keepalive:true}).catch(()=>{})}catch(e){}},d=Date.now()-lv;if(d>15000)go();else if(!lvT)lvT=setTimeout(go,15000-d)}
+let lv=0,lvT=null,lvN=0;
+/* envoi confirmé par le script : s'il échoue, on réessaie (6 fois au plus) ; si l'élève quitte la page, ce qui attend part tout de suite */
+const lvGo=()=>{clearTimeout(lvT);lvT=null;if(S.live!==true||!S.pid)return;lv=Date.now();const c=stats(),re=()=>{if(lvN<6&&!lvT){lvN++;lvT=setTimeout(lvGo,15000+Math.random()*20000)}};try{fetch(LIVE_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ch:NCH,pid:S.pid,name:S.name,obj:nbFin(),reqDone:c.fait,req:c.tot,pap:c.pap,papTot:PAP.length,first:c.pct,code:c.code}),keepalive:true}).then(r=>r.json()).then(j=>{if(j&&j.ok)lvN=0;else re()}).catch(re)}catch(e){re()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&lvT)lvGo()});
+function envoi(){if(!LIVE_URL||S.live!==true||!S.pid)return;const d=Date.now()-lv;if(d>15000)lvGo();else if(!lvT)lvT=setTimeout(lvGo,15000-d+Math.random()*4000)}
 const prof=()=>PROF||/^prof\b/i.test(S.name||'');
 /* ---------- Notions : ce qui est compris, ce qui est à revoir ---------- */
 const rep=(id,n,ok)=>{const x=S.it[id]=S.it[id]||{n,m:MI,e:0,ok:0};if(ok)x.ok=1;else{x.e++;x.ok=0}save()};

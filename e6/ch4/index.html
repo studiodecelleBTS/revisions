@@ -931,7 +931,10 @@ function livePayload(){const c=ctrlStats();return {ch:4,pid:S.pid||'',name:S.nam
 /* Accord de l'élève : case décochée au départ. Sans accord, rien n'est envoyé et le jeu est le même. */
 function liveBox(){return LIVE_URL?'<label class="okl"><input type="checkbox" class="okl-c"'+(S.live===true?' checked':'')+'><span>J\'envoie mon prénom et mes résultats à ma prof, pour ma note du semestre (tableau Google, effacé en fin d\'année). Sinon, je lui montre mon bilan.</span></label>':''}
 document.addEventListener('change',e=>{const c=e.target;if(!c.classList||!c.classList.contains('okl-c'))return;S.live=c.checked;if(!c.checked&&_lvT){clearTimeout(_lvT);_lvT=null}save()});
-function liveSend(){if(!LIVE_URL||S.live!==true||!S.started||!S.pid)return;const now=Date.now();const go=()=>{_lv=Date.now();_lvT=null;try{fetch(LIVE_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(livePayload()),keepalive:true}).catch(()=>{})}catch(e){}};if(now-_lv>15000)go();else if(!_lvT)_lvT=setTimeout(go,15000-(now-_lv))}
+let _lvN=0;
+const lvGo=()=>{clearTimeout(_lvT);_lvT=null;if(S.live!==true||!S.started||!S.pid)return;_lv=Date.now();const re=()=>{if(_lvN<6&&!_lvT){_lvN++;_lvT=setTimeout(lvGo,15000+Math.random()*20000)}};try{fetch(LIVE_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(livePayload()),keepalive:true}).then(r=>r.json()).then(j=>{if(j&&j.ok)_lvN=0;else re()}).catch(re)}catch(e){re()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&_lvT)lvGo()});
+function liveSend(){if(!LIVE_URL||S.live!==true||!S.started||!S.pid)return;const d=Date.now()-_lv;if(d>15000)lvGo();else if(!_lvT)_lvT=setTimeout(lvGo,15000-d+Math.random()*4000)}
 function pidNew(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let p='';for(let i=0;i<4;i++)p+=a[Math.floor(Math.random()*a.length)];return p}
 function pidShow(){const f=document.querySelector('.sig-foot');if(f&&S.pid){f.textContent=f.textContent.replace(/ · N° de partie \w+$/,'')+' · N° de partie '+S.pid}}
 function save(){S.t1=Date.now();if(!S.t0&&S.started)S.t0=S.t1;if(S.started&&!S.pid)S.pid=pidNew();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}liveSend();}
