@@ -503,7 +503,7 @@ const same=(a,b)=>{const x=mots(a),y=mots(b);if(x.size<4||y.size<4)return false;
 /* Vocabulaire du métier : sans aucun de ces mots, la réponse n'a pas de lien visible avec le projet */
 const PRO=/\b(projets?|client\w*|commanditaire|entreprise|marques?|agence|tuteur|tutrice|stage|equipe|binome|cibles?|public|objectifs?|brief|message|campagne|communi\w+|support\w*|maquett\w*|creat\w+|creation|graphi\w+|design\w*|visuel\w*|lettres?|fond|format\w*|mise en page|lisib\w+|lire|contraste|hierarchie|impri\w+|publi\w+|contenus?|calendrier|planning|delais?|abonne\w*|vues|clics?|taux|ventes?|vendu\w*|vendre|inscri\w+|reserv\w+|rendez-vous|frequentation|notoriete|visib\w+|offres?|produits?|services?|prix|promo\w*|budget|cout\w*|valid\w+|retouch\w+|corrig\w+|modif\w+|propos\w+|pistes?|idees?|croquis|zoning|wireframe|logiciel|droits?|licence|resultats?|bilan|test\w*|chiffres?|mesur\w+|strateg\w+|univers|ambiance|valeurs?|positionnement|sponsor\w*|partenaire\w*|newsletter|mail\w*|presse|qr code|attir\w+|jolie?s?|modernes?|dynamiques?|original\w*|regard|logiciels?|filme\w*|dessin\w*|recherches?)\b/;
 const VIDE=new Set('avec dans pour plus tout tous toute toutes votre notre cette quoi comment pourquoi votre vous nous leur elle elles sont etait avez avait fait faire faites etre quel quelle quels quelles sans sous entre apres avant donc mais comme aussi bien tres'.split(' '));
-const lien=a=>{const t=nm(a),q=S.tr.cur&&S.tr.cur.b||'';if(PRO.test(t)||SUJ.some(s=>s[0].test(t)))return true;const c=mots(a);return [...mots([S.p.projet,S.p.cible,S.p.role].join(' '))].some(w=>!VIDE.has(w)&&[...c].some(x=>x.slice(0,5)==w.slice(0,5)))};
+const lien=a=>{const t=nm(a),q=S.tr.cur&&S.tr.cur.b||'';if(PRO.test(t)||SUJ.some((s,i)=>s[0].test(t)&&(i||/\b(couleurs?|fond|je|j'|j |mon|ma|mes|nous|on)\b|\bj'/.test(t))))return true;const c=mots(a);return [...mots([S.p.projet,S.p.cible,S.p.role].join(' '))].some(w=>!VIDE.has(w)&&[...c].some(x=>x.slice(0,5)==w.slice(0,5)))};
 /* Ce que chaque question attend : [étiquette, couleur, relance si ça manque, réaction si c'est là, conseil, « ici, tu… »] */
 const ATT={
 F:["Ce que j'ai fait",'f',"Concrètement, qu'avez-vous fait ?","Je vois ce que vous avez fait.","Dis d'abord ce que tu as fait.",'tu dis ce que tu as fait'],
@@ -511,7 +511,7 @@ E:["Un exemple précis",'f',"Vous avez un exemple précis ?","L'exemple est conc
 J:["Ma part",'f',"Et vous, personnellement ?","Votre part est claire.","Dis « je » : montre ta part du travail.",'tu dis « je »'],
 X:["Le contexte",'f',"C'était où ? En stage, en cours, en entreprise ?","On situe bien le projet.","Commence par le contexte : où, quand, pour qui.",'tu donnes le contexte'],
 O:["Le besoin du client",'f',"Que voulait le client, au fond ?","On comprend la demande.","Commence par ce que voulait le client.",'tu expliques la demande'],
-P:["Pourquoi",'r',"Pourquoi ce choix ?","La raison est claire.","Après chaque choix, dis pourquoi.",'tu donnes une raison'],
+P:["Pourquoi",'r',"Pourquoi ce choix ?","Vous donnez une raison.","Après chaque choix, dis pourquoi.",'tu donnes une raison'],
 C:["Pour qui",'c',"Et pour votre cible, ça change quoi ?","Vous pensez à votre cible.","Relie tes choix à ta cible.",'tu penses à ta cible'],
 T:["Une preuve",'c',"Un test, un chiffre ? Comment le savez-vous ?","Voilà une preuve concrète.","Prépare un test ou un chiffre pour prouver ce que tu dis.",'tu apportes une preuve'],
 L:["Le lieu",'c',"Et où exactement ?","On situe bien le support.","Sache dire où on voit ton support.",'tu situes ton support'],
@@ -566,7 +566,7 @@ cur.e=o.e;cur.r=o.r;cur.pts=o.r*10+o.plus;t.cov=t.cov||{};t.cov[s]=1;if(o.object
 const d=defaut(a,o,s,L.slice(0,-1).map(l=>l.a)),mou=d&&d.d<0;
 if(d){cur.mot=d.mot||'';if(!cur.rel&&!used.includes(d.t)&&(d.k=='sujet'||'LMDANR'.includes(d.k)||(t.nrel||0)<(S.lv?3:2))){used.push(d.t);if(d.k!='sujet'&&!'LMDANR'.includes(d.k))t.nrel=(t.nrel||0)+1;return{w:d.w,q:d.t,d:d.d,manque:d.k,rel:1,b:d.t,e:d.e,s:s=='debut'?'demande':s}}}
 /* réaction courte, sur ce que la réponse contient vraiment */
-const der=o.ok[o.ok.length-1],R=mou&&d.k=='sujet'?["Toujours pas de lien avec le projet.","Revenons à votre projet."]:mou?["Je note.","Hmm, à creuser.","On y reviendra."]:o.tout&&!d?[o.e=='FPC'?"Fait, raison, cible : c'est complet.":ATT[der][3],"Réponse précise, merci.","Très bien."]:["D'accord.","Je note."];
+const der=o.ok[o.ok.length-1],R=mou&&d.k=='sujet'?["Toujours pas de lien avec le projet.","Revenons à votre projet."]:mou?["Je note.","Hmm, à creuser.","On y reviendra."]:o.tout&&!d?[o.e=='FPC'?"Fait, raison, cible : c'est complet.":ATT[der][3],"Réponse construite, merci.","Merci, on continue."]:["D'accord.","Je note."];
 const re=R.find(x=>!used.includes(x))||(mou?"Autre question.":"Entendu.");used.push(re);
 /* suite : ce qui n'a pas été vu, ses points faibles d'abord, le bilan à la fin */
 const B=BANK(),w=weak(),ord=k=>k=='bilan'?9:k=='succes'?8.5:k=='defense'?8:w.includes(k)?0:['demande','role','choix','cible'].indexOf(k)+1;
@@ -591,7 +591,7 @@ if(r!=run)return;if(!n)n=local(a);if(der&&!n.rel){t.log[t.log.length-1].manque=n
 t.log[t.log.length-1].manque=n.manque;t.cur={w:n.w,q:n.q,rel:n.rel,s:n.s,b:n.b,e:n.e};bump(n.d);t.conf=conf;busy=false;save();turn()}
 const ADV={sujet:()=>"Réponds à la question posée, sur ton projet.",fait:()=>ATT.E[4],large:l=>`« ${l.mot||'Tout le monde'} » : choisis une cible prioritaire.`,vague:l=>`« ${l.mot||'Joli'} » ne prouve rien. Dis à quoi on le voit.`,preuve:l=>`« ${l.mot||'Ça a marché'} » : trouve un chiffre ou un test.`,conseil:()=>"Ne te cache pas derrière le client. Donne ton avis de pro."};
 for(const k in ATT)ADV[k]=()=>ATT[k][4];
-const NIV=['','Acquis dès la première réponse','Acquis après relance','À travailler'];
+const NIV=['','Bien construite du premier coup','Bien construite après relance','À retravailler'];
 function localBilan(){const L=S.tr.log,E=[];
 L.forEach((l,i)=>{const s=l.s||(i?'choix':'debut'),o=lire(l.a,l.e||(i?'E':'F')),d=defaut(l.a,o,s,L.slice(0,i).map(x=>x.a));l.e=o.e;l.r=o.r;l.pts=o.r*10+o.plus;l.manque=d?d.k:'rien';l.mot=d&&d.mot||'';l.net=o.tout&&(!d||d.d>=0);
 if(l.rel&&E.length)E[E.length-1].r=l;else E.push({m:l})});
@@ -608,7 +608,7 @@ if(S.tr.ai&&sample)try{const j=await sample.json(`${RULE}\n\nL'oral est fini. Fa
 if(j&&typeof j.fort=='string'&&Array.isArray(j.travail)&&j.travail.length)b={fort:j.fort,travail:j.travail.slice(0,2).map(String)}}catch(e){}
 if(r!=run)return;S.bilan=b||localBilan();if(plein){S.tr.end=1;S.done.train=1;$('n2').classList.add('ok')}busy=false;save();if(!plein)say('Vous partez déjà ? La porte reste ouverte.',0);else if(!S.tr.ai)say(conf>=60?'Vos réponses sont bien construites.':conf<35?'Il faut développer. On recommence ?':'La structure vient. Continuez.',conf>=60?1:0);else say(conf>=60?"Vous nous avez convaincus.":conf<35?"Il faut développer. On recommence ?":"C'est un bon début. On en veut plus.",conf>=60?1:0);if(plein&&conf>=60)party();
 M(`<h2>${plein?'Ton bilan':'Oral interrompu'}</h2>${plein?'':`<p class="sp">${FAITES()} question${FAITES()>1?'s':''} sur ${TURNS()}. Va au bout pour valider l'étape.</p>`}${tips(1)}<div class="row"><button class="btn" id="a">${plein?'Préparer mon passage':'Reprendre l\'oral'}</button><button class="btn alt" id="b">${plein?'Refaire':'Recommencer'} un oral</button></div>`);on('a',()=>plein?go('pass'):turn());on('b',()=>{S.tr=null;save();repond()})}
-const tips=(tout)=>{const N=S.bilan.niv,t=S.bilan.travail;return`${N?`<div class="niv">${(tout?[1,2,3]:[3]).map(k=>{const l=N.filter(x=>x[1]==k);return l.length?`<details class="n${k}"${k==3||tout&&!N.some(x=>x[1]==3)&&k==2?' open':''}><summary>${NIV[k]}<em>${l.length}</em></summary>${l.map(x=>`<p>${esc(x[0].replace(/ ([?!:;])/g,"\u00a0$1"))}</p>`).join('')}</details>`:''}).join('')}</div>`:''}<div class="tips"><p class="f"><b>Point fort</b>${esc(S.bilan.fort)}</p>${t.length?t.map(x=>`<p class="r"><b>${N?'Conseil':'À travailler'}</b>${esc(x)}</p>`).join(''):'<p class="c"><b>Bravo</b>La structure est solide. Fais valider le fond par ta prof.</p>'}</div>`};
+const tips=(tout)=>{const N=S.bilan.niv,t=S.bilan.travail;return`${N?`<p class="note">Ici, on regarde comment tu construis ta réponse. Si elle est juste, c'est ta prof qui le dit.</p><div class="niv">${(tout?[1,2,3]:[3]).map(k=>{const l=N.filter(x=>x[1]==k);return l.length?`<details class="n${k}"${k==3||tout&&!N.some(x=>x[1]==3)&&k==2?' open':''}><summary>${NIV[k]}<em>${l.length}</em></summary>${l.map(x=>`<p>${esc(x[0].replace(/ ([?!:;])/g,"\u00a0$1"))}</p>`).join('')}</details>`:''}).join('')}</div>`:''}<div class="tips"><p class="f"><b>Point fort</b>${esc(S.bilan.fort)}</p>${t.length?t.map(x=>`<p class="r"><b>${N?'Conseil':'À travailler'}</b>${esc(x)}</p>`).join(''):'<p class="c"><b>Bravo</b>La structure est solide. Fais valider le fond par ta prof.</p>'}</div>`};
 
 /* Passage */
 function pass(){const w=weak().slice(0,2).map(k=>SK[k]);

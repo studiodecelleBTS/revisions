@@ -27,14 +27,27 @@ function stampSVG(txt,color){const id="s"+Math.random().toString(36).slice(2,7);
 const XP_OK=10, XP_LESSON=20, XP_TRAIN=15, TARNISH_DAYS=14;
 
 // ---------- état ----------
-let S=load();
-function load(){try{return Object.assign({xp:0,lessons:{},ex:{},weeks:[],year:1},JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){return {xp:0,lessons:{},ex:{},weeks:[],year:1}}}
+let VU=null,S=load(); // VU : la dernière sauvegarde que cet onglet connaît
+function load(){try{VU=localStorage.getItem(KEY);return lireS(VU)}catch(e){return {xp:0,lessons:{},ex:{},weeks:[],year:1}}}
 // progrès enregistrés avant le passage de 9 à 6 étapes (chapitres 4 et 9)
 if(!S.v2){Object.keys(GROUPES).forEach(id=>{const o={};Object.keys(S.lessons).filter(k=>k.startsWith(id+"-")).forEach(k=>{o[k.split("-")[1]]=S.lessons[k];delete S.lessons[k]});
   GROUPES[id].forEach(([t,...n],i)=>{if(n.every(k=>o[k]))S.lessons[id+"-"+i]=n.map(k=>o[k]).sort((a,b)=>b.t-a.t)[0]})});S.v2=1;save()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function lireS(t){return Object.assign({xp:0,lessons:{},ex:{},weeks:[],year:1},JSON.parse(t||"{}"))}
+/* Plusieurs onglets ouverts : avant d'écrire, on reprend ce qu'un autre onglet a enregistré entre-temps.
+   Pour chaque donnée : si cet onglet ne l'a pas changée, on garde celle de l'autre. Leçons, réponses et points s'additionnent. */
+const obj=x=>!!x&&typeof x==="object"&&!Array.isArray(x),pareil=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function fusion(m,b,a){const o={};new Set([...Object.keys(a),...Object.keys(m)]).forEach(k=>{const x=m[k],y=b[k],z=a[k];let v;
+  if(pareil(x,y))v=z;else if(pareil(z,y)||pareil(z,x))v=x;
+  else if((k==="lessons"||k==="ex"||k==="nt"||k==="qz")&&obj(x)&&obj(z))v=fusion(x,obj(y)?y:{},z);
+  else if((k==="weeks"||k==="jr"||k==="qe")&&Array.isArray(x)&&Array.isArray(z)){const t=new Set((y||[]).map(q=>JSON.stringify(q))),d=new Set(z.map(q=>JSON.stringify(q)));v=z.concat(x.filter(q=>!t.has(JSON.stringify(q))&&!d.has(JSON.stringify(q))))}
+  else if(k==="av")v=x&&!x.tmp?x:z; // un perso par défaut ne remplace jamais un perso choisi
+  else if(k==="xp")v=(z||0)+Math.max(0,(x||0)-(y||0));else v=x;
+  if(v!==undefined)o[k]=v});return o}
+function sync(){try{const t=localStorage.getItem(KEY);if(!t||t===VU)return false;const a=lireS(t),n=(a.z||0)>(S.z||0)?a:(a.z||0)<(S.z||0)?S:fusion(S,lireS(VU),a);VU=t;if(n!==S){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,n)}return true}catch(e){return false}}
+function save(){sync();try{const t=JSON.stringify(S);localStorage.setItem(KEY,t);VU=t}catch(e){}}
+addEventListener("storage",e=>{if(e.key===KEY&&sync()&&isOn("path")&&$("#voile").hidden)renderPath()});
 function weekId(d=new Date()){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=t.getUTCFullYear();const w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return y*100+w}
-function prevWeek(w){const y=Math.floor(w/100),n=w%100;return n>1?w-1:(y-1)*100+52}
+function prevWeek(w){const y=Math.floor(w/100),n=w%100;return n>1?w-1:weekId(new Date(y-1,11,28))} // le 28 décembre est toujours dans la dernière semaine : 52 ou 53
 function streak(){const ws=new Set(S.weeks);let w=weekId(),n=0;if(!ws.has(w)){w=prevWeek(w);if(!ws.has(w))return 0}while(ws.has(w)){n++;w=prevWeek(w)}return n}
 function touchWeek(){const w=weekId();if(!S.weeks.includes(w))S.weeks.push(w)}
 const unit=id=>UNITS.find(u=>u.id===id);
@@ -577,7 +590,7 @@ function renderProfile(){
   <div class="card" style="display:none"><h3>Mes chapitres validés</h3><p>${done.length?"":"Termine toutes les étapes d'un chapitre pour le tamponner « validé ». Le tampon pâlit après deux semaines sans entraînement."}</p><div class="crowns">${done.map(u=>`<div><svg viewBox="0 0 24 24" fill="none" stroke="${unitGolden(u)?'#B43B2C':'#A39C95'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Ch. ${u.id}</div>`).join("")}</div>${done.length&&gold.length<done.length?`<p style="margin-top:8px">Un tampon pâle redevient rouge avec un entraînement.</p>`:""}</div>
   <div class="card"><h3>Mes compétences</h3>${compHTML()}<div style="height:12px"></div><button class="btn vert" id="p-train">Lancer un entraînement</button></div>
   <details class="card pli"><summary>Comment ça marche</summary><p>Des leçons de ${MIN} minutes. Du plus facile au plus dur : tu reconnais, tu comprends, tu écris, puis tu retrouves les mots sans aide. Une réponse ratée revient à la fin, puis dans les entraînements.</p></details>
-  <details class="card pli" id="r-card"><summary>Retrouver ma progression</summary><p>Tu changes de téléphone ? Note ton code avant.</p><div style="height:8px"></div><input id="p-name" value="${(S.name||"").replace(/"/g,"&quot;")}" placeholder="Ton prénom" aria-label="Ton prénom" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit"><div id="p-code" style="margin:10px 16px 16px;font-family:'Fraunces',serif;font-size:clamp(14px,4.3vw,18px);color:var(--terra);white-space:nowrap">${progCode()}</div><p>Sur le nouveau, tape ton prénom et ce code.</p><div style="height:8px"></div><input id="r-name" placeholder="Ton prénom" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;margin-bottom:8px"><input id="r-code" placeholder="Ton code" autocapitalize="characters" autocomplete="off" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;margin-bottom:10px"><button class="btn ghost" id="r-go">Retrouver</button><p id="r-out" style="margin-top:8px;color:var(--terra);font-weight:700"></p></details>
+  <details class="card pli" id="r-card"><summary>Retrouver ma progression</summary><p>Tu changes de téléphone ? Note ton code avant.</p><div style="height:8px"></div><input id="p-name" value="${(S.name||"").replace(/"/g,"&quot;")}" placeholder="Ton prénom" aria-label="Ton prénom" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit"><div id="p-code" style="margin:10px 16px 16px;font-family:'Fraunces',serif;font-size:clamp(14px,4.3vw,18px);color:var(--terra);white-space:nowrap">${progCode()}</div><p>Sur le nouveau, tape ton prénom et ce code. Tu retrouves tes leçons et tes points, pas tes réponses.</p><div style="height:8px"></div><input id="r-name" placeholder="Ton prénom" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;margin-bottom:8px"><input id="r-code" placeholder="Ton code" autocapitalize="characters" autocomplete="off" style="width:100%;padding:12px;border:1px solid var(--filet);border-radius:10px;font:inherit;margin-bottom:10px"><button class="btn ghost" id="r-go">Retrouver</button><p id="r-out" style="margin-top:8px;color:var(--terra);font-weight:700"></p></details>
   <details class="card pli"><summary>Tout effacer</summary><p>La progression est enregistrée sur cet appareil.</p><div style="height:10px"></div><button class="btn ghost" id="p-reset">Repartir de zéro</button></details>`;
   const m=$(".moi");if(!calme()){m.onpointermove=ev=>{const r=m.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;m.classList.add("tient");m.style.setProperty("--ry",x*16+"deg");m.style.setProperty("--rx",-y*12+"deg");m.style.setProperty("--rf",70+x*110)};m.onpointerleave=m.onpointercancel=m.onpointerup=()=>{m.classList.remove("tient");["--rx","--ry","--rf"].forEach(p=>m.style.removeProperty(p))}}
   $$("#prof [data-b]").forEach(b=>b.onclick=()=>grandBadge(+b.dataset.b,b));
@@ -586,7 +599,7 @@ function renderProfile(){
   $$("#prof .cp.frag").forEach(b=>b.onclick=()=>startTraining(+b.dataset.u,+b.dataset.l));
   $("#r-go").onclick=()=>{const r=restore($("#r-code").value,$("#r-name").value);if(!r.ok){$("#r-out").textContent=r.why;return}renderPath();show("path");toast("Progression retrouvée.")};
   $("#p-name").oninput=e=>{S.name=e.target.value.slice(0,30);save();$("#p-code").textContent=progCode()};
-  $("#p-reset").onclick=()=>{const b=$("#p-reset");if(b.dataset.arm){S={xp:0,lessons:{},ex:{},weeks:[],year:S.year,name:S.name,cl:S.cl,v2:1};save();renderProfile();toast("C'est reparti.");return}b.dataset.arm="1";b.textContent="Sûr ? Appuie encore pour effacer";setTimeout(()=>{delete b.dataset.arm;b.textContent="Repartir de zéro"},3000)};
+  $("#p-reset").onclick=()=>{const b=$("#p-reset");if(b.dataset.arm){S={xp:0,lessons:{},ex:{},weeks:[],year:S.year,name:S.name,cl:S.cl,v2:1,z:Date.now()};save();renderProfile();toast("C'est reparti.");return}b.dataset.arm="1";b.textContent="Sûr ? Appuie encore pour effacer";setTimeout(()=>{delete b.dataset.arm;b.textContent="Repartir de zéro"},3000)};
 }
 
 // ---------- démarrage ----------

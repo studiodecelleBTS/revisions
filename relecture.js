@@ -149,7 +149,7 @@
 "11-5-2":{q:"Ce KPI sert plutôt à un événement ou à une boutique ?"},
 /* --- 12 --- */
 "12-0-4":{q:"Quand vérifie-t-on qu'une pub respecte les règles de l'ARPP ?"},
-"12-0-6":{m:[["loyale","loyal","loyaute","honnete","objective","objectif","pas trompeuse","trompeuse"],["vérifiable","verifie","preuve","preuves","prouver"]]},
+"12-0-6":{m:[["loyale","loyal","loyaute","honnete","objective","objectif","pas trompeuse","pas etre trompeuse","non trompeuse","pas tromper","sans tromper","ne trompe pas","pas mentir","sans mentir"],["vérifiable","verifie","preuve","preuves","prouver"]]},
 "12-0-8":{q:"Une affiche a un slogan en anglais. Sa traduction est écrite en tout petit, presque illisible. C'est en règle ?"},
 "12-1-1":{w:"Un site vitrine aussi doit dire qui le publie."},
 "12-1-2":{c:["le site collecte des données personnelles","le site montre des photos prises dans la rue","le site a un blog"]},
