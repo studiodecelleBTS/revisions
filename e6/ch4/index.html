@@ -929,7 +929,7 @@ const LIVE_URL='https://script.google.com/macros/s/AKfycby5s1sa-6Bo8wFmb_K3KzZ2j
 let _lv=0,_lvT=null;
 function livePayload(){const c=ctrlStats();return {ch:4,pid:S.pid||'',name:S.name||'',obj:S.obj||0,reqDone:c.reqDone,req:c.req,pap:c.pap,papTot:c.papTot,first:c.pct,code:c.code}}
 /* Accord de l'élève : case décochée au départ. Sans accord, rien n'est envoyé et le jeu est le même. */
-function liveBox(){return LIVE_URL?'<label class="okl"><input type="checkbox" class="okl-c"'+(S.live===true?' checked':'')+'><span>J\'accepte d\'envoyer mon prénom et mes résultats à ma prof (tableau Google, effacé en fin d\'année). <b>Facultatif : le jeu est le même.</b></span></label>':''}
+function liveBox(){return LIVE_URL?'<label class="okl"><input type="checkbox" class="okl-c"'+(S.live===true?' checked':'')+'><span>J\'envoie mon prénom et mes résultats à ma prof, pour ma note du semestre (tableau Google, effacé en fin d\'année). Sinon, je lui montre mon bilan.</span></label>':''}
 document.addEventListener('change',e=>{const c=e.target;if(!c.classList||!c.classList.contains('okl-c'))return;S.live=c.checked;if(!c.checked&&_lvT){clearTimeout(_lvT);_lvT=null}save()});
 function liveSend(){if(!LIVE_URL||S.live!==true||!S.started||!S.pid)return;const now=Date.now();const go=()=>{_lv=Date.now();_lvT=null;try{fetch(LIVE_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(livePayload()),keepalive:true}).catch(()=>{})}catch(e){}};if(now-_lv>15000)go();else if(!_lvT)_lvT=setTimeout(go,15000-(now-_lv))}
 function pidNew(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let p='';for(let i=0;i<4;i++)p+=a[Math.floor(Math.random()*a.length)];return p}
@@ -2311,7 +2311,7 @@ bilan=function(){MI=null;CUR={l:'Mon bilan',fn:bilan};const joue=nbFini()>=4||es
 cover=function(){MI=null;const va=S.started;ecran('cov');app.innerHTML='<main class="v-cov"><div><p class="v-sur">Chapitre 4</p><h1>Mets ton fast-food en affiche</h1>'+(va?'<p class="lead">Re-bonjour '+esc(S.name)+'</p><button class="btn v-gros" id="go">Reprendre</button>':'<form id="nf"><label for="nom">Ton prénom et l\'initiale de ton nom</label><input type="text" id="nom" placeholder="Léa M." autocomplete="off" required>'+liveBox()+'<div id="fb" aria-live="polite"></div><button class="btn v-gros" type="submit">Jouer</button></form>')+'<p><button class="link" type="button" id="rs">J\'ai un code de sauvegarde</button></p></div></main>';pidShow();
  if(va)document.getElementById('go').onclick=carte;else document.getElementById('nf').addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('nom').value.trim(),p=v.split(/\s+/);if(p.length<2){document.getElementById('fb').innerHTML='<div class="fb no">Ajoute l\'initiale de ton nom.</div>';return}const l=p.pop();S.name=p.join(' ')+' '+l[0].toUpperCase()+'.';S.started=true;save();carte()});
  document.getElementById('rs').onclick=restore};
-liveBox=()=>LIVE_URL?'<label class="okl"><input type="checkbox" class="okl-c"'+(S.live===true?' checked':'')+'><span>J\'envoie mon prénom et mes résultats à ma prof (tableau Google, effacé en fin d\'année). Facultatif.</span></label>':'';
+liveBox=()=>LIVE_URL?'<label class="okl"><input type="checkbox" class="okl-c"'+(S.live===true?' checked':'')+'><span>J\'envoie mon prénom et mes résultats à ma prof, pour ma note du semestre (tableau Google, effacé en fin d\'année). Sinon, je lui montre mon bilan.</span></label>':'';
 cover();
 })();
 </script>
